@@ -58,3 +58,10 @@ Top-level architectural route shells established with neutral prototype metadata
 3. **No Authentication or Fake Logins**: The prototype covers public web information architecture only. ERP, student, and staff transactional systems remain protected external services.
 4. **No Component Framework Overkill**: Core styling is handled cleanly via native semantic HTML and Tailwind CSS without heavy external UI component suites.
 5. **Accessibility from Foundation**: Every page incorporates semantic landmarks (`<header>`, `<main id="main-content">`, `<footer>`), skip-to-main-content navigation, and valid document structure targeting WCAG 2.2 AA.
+
+## Content Access Architecture (WEB-003)
+
+- **ContentRepository Contract**: Frontend components and pages must obtain all institutional data exclusively via the `ContentRepository` abstraction (`lib/content/repository.ts`).
+- **Direct Data Imports Forbidden**: Direct JSON imports, file-system reads, and raw scraping logic inside presentation components are strictly forbidden.
+- **Contract-Only Baseline**: WEB-003 defines the interface and typed entity models only. No fixture data, snapshot adapter, or CMS integration is implemented in this milestone.
+- **Pluggable Adapters**: WEB-004 will supply an in-memory fixture adapter for development; future crawler-derived normalized snapshots (`SnapshotContentRepository`) and authorized institute APIs (`BitCmsContentRepository`) will implement this identical contract without requiring UI refactoring.
