@@ -3,10 +3,11 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 foundation + CRAWL-002 migration runner.** The package
-contains no network code, no crawling logic, and no crawler business tables
-yet. It provides linting, testing, packaging foundations and a deterministic
-SQLite migration runner.
+Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
+registry persistence.** The package contains no network code, no crawling
+logic, and no crawler business tables (`links`, `snapshots`). It provides
+linting, testing, packaging foundations, a deterministic SQLite migration
+runner, and the durable crawl/URL-registry data model.
 
 ## Database migrations
 
@@ -60,6 +61,29 @@ transaction boundary and corrupt the history record it writes alongside the
 migration. Migration SQL files therefore must NOT contain their own `BEGIN`,
 `COMMIT`, or `ROLLBACK` statement.
 
+## URL registry (CRAWL-003)
+
+CRAWL-003 adds durable persistence for the crawler pipeline: `crawl_runs`,
+`urls`, and `discoveries`.
+
+- **`crawl_runs`** — one row per crawl run, storing an immutable deterministic
+  JSON configuration snapshot and lifecycle status (`created`, `running`,
+  `completed`, `failed`, `cancelled`, `review_required`).
+- **`urls`** — one row per canonical URL **identity**. `normalized_url` is the
+  unique identity key; `raw_url` keeps the first registered spelling. The URL
+  registry does not normalize URLs — CRAWL-004 handles normalization.
+- **`discoveries`** — one row per observation event; provenance is
+  many-to-one. A single normalized URL may have many discovery records (from
+  the official sitemap, recon exports, manual seeds, internal links, redirects,
+  or reviews) with different raw spellings, parent pages, and crawl runs. The
+  exact spelling of each observation is preserved in `discovered_raw_url`; it
+  is never overwritten.
+
+Access goes through `bit_crawler.registry.RegistryRepository`, typed with
+immutable dataclass records (`CrawlRun`, `UrlRecord`, `DiscoveryRecord`) and
+explicit errors (`RegistryError`, `RegistryValidationError`,
+`RegistryNotFoundError`). No live crawling exists yet.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -98,7 +122,9 @@ pytest
 - No runtime dependencies are declared yet. `httpx`, `beautifulsoup4`,
   `lxml`, and `pydantic` will be added by the tickets that require them.
 - No network calls are made or permitted.
-- No crawler business tables (`urls`, `crawl_runs`, `discoveries`, `links`)
-  exist yet; those belong to CRAWL-003 and later.
+- The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
+  business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
+- No URL normalization, sitemap parsing, HTTP fetching, or link extraction
+  exists yet; those belong to CRAWL-004+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
