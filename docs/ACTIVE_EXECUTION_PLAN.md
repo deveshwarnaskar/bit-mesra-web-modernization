@@ -48,10 +48,10 @@ Completed and merged:
 - WEB-006 — global layout
 - WEB-007 — desktop navigation
 - WEB-008 — mobile navigation
-
-Next:
 - WEB-009 — entity layout primitives
 - WEB-010 — review-mode shell
+
+Gate 2 frontend lane is complete. Do not start WEB-011 before Gate 2 exit review.
 
 ### Shared / platform
 Completed and merged:
@@ -61,18 +61,26 @@ Completed and merged:
 
 ## 2. Immediate execution order
 
-### Frontend — active lane
-While Coder A is unavailable, Gemini / Coder B may continue only through the remaining Gate 2 frontend tickets:
+### Frontend — complete for Gate 2
+WEB-004 through WEB-010 are merged. Gemini must not continue to WEB-011 until Gate 2 exits.
 
-1. WEB-009 — entity layout primitives
-2. Architecture/review check
-3. WEB-010 — review-mode shell
-4. Gate 2 frontend lane stops
+### Temporary crawler-worker reassignment
+Because OpenCode / Coder A is temporarily unavailable, Gemini may be reassigned **one crawler ticket at a time** as a temporary Coder A substitute.
 
-Do not continue to WEB-011 until the crawler lane has caught up enough for a Gate 2 exit audit.
+This is a role reassignment, not a path-boundary exception. While assigned a crawler ticket Gemini must:
+- read `docs/AI_CODER_A_PLAYBOOK.md` and follow Coder A rules;
+- ignore Coder B ownership for that ticket;
+- modify only the paths explicitly allowed by the crawler ticket, normally `services/crawler/**`;
+- make no frontend changes;
+- start from current reviewed `main`;
+- use one branch and one PR for exactly one crawler ticket;
+- stop after opening the PR;
+- wait for architecture review and merge before receiving the next crawler ticket;
+- preserve crawler safety defaults and never enable live networking unless the ticket explicitly requires it.
 
-### Crawler — resume when OpenCode returns
-Resume from:
+Do not run OpenCode and Gemini on the same crawler ticket simultaneously. If OpenCode returns while Gemini owns an active crawler ticket, OpenCode waits until that ticket is reviewed and merged or abandoned.
+
+Temporary reassignment starts at:
 1. CRAWL-007 — scope policy
 2. CRAWL-008 — robots policy
 3. CRAWL-009 — HTTP fetcher
@@ -193,20 +201,15 @@ Default ownership:
 
 ## 6. Current worker allocation
 
-### Gemini / Coder B
-ACTIVE:
-- WEB-009 next
-- WEB-010 after WEB-009 review and merge
+### Gemini
+Frontend role: Gate 2 complete; no WEB-011 yet.
 
-STOP after WEB-010 until architecture review decides the next safe frontend work.
+Temporary crawler role: may execute exactly one approved CRAWL ticket at a time, beginning with CRAWL-007, under the Coder A playbook and crawler path restrictions.
 
 ### OpenCode / Coder A
 PAUSED due to token availability.
 
-Resume at:
-- CRAWL-007
-
-Do not skip directly to networking tickets.
+When OpenCode returns, it resumes from the next unassigned crawler ticket after the currently active Gemini crawler ticket is merged or stopped. Do not duplicate work.
 
 ## 7. Current definition of success
 
@@ -241,10 +244,11 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 
 ## 9. Next action right now
 
-1. Start WEB-009 from current `main`.
-2. Open PR and stop.
-3. Review WEB-009.
-4. If approved, merge and wait for green `main` CI.
-5. Start WEB-010.
-6. When OpenCode returns, resume CRAWL-007 in parallel.
-7. Run a formal Gate 2 exit audit only after both lanes satisfy exit criteria.
+1. Assign Gemini temporarily as Coder A for CRAWL-007 only.
+2. Gemini reads `docs/AI_CODER_A_PLAYBOOK.md`, branches from current `main`, and changes only approved crawler paths.
+3. Gemini opens the CRAWL-007 PR and stops.
+4. Architecture reviewer inspects diff, tests, safety behavior, author identity, and CI.
+5. If approved, merge and wait for green `main` CI.
+6. Repeat one ticket at a time for CRAWL-008 onward only after each prior crawler ticket is reviewed.
+7. If OpenCode returns, avoid duplicate ownership: it resumes from the next unassigned crawler ticket.
+8. Run a formal Gate 2 exit audit only after CRAWL-016 and all Gate 2 exit criteria are satisfied.
