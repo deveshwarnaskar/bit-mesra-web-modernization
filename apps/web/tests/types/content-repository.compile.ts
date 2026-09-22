@@ -47,6 +47,15 @@ async function _verifyTypeSignatures(): Promise<void> {
   const notices: Notice[] = await repository.getNotices({ status: "current" });
   void notices;
 
+  if (notices[0]) {
+    const noticeDepartmentIds: readonly string[] = notices[0].departmentIds;
+    const noticeCampusIds: readonly string[] = notices[0].campusIds;
+    const noticeProgramIds: readonly string[] = notices[0].programIds;
+    void noticeDepartmentIds;
+    void noticeCampusIds;
+    void noticeProgramIds;
+  }
+
   const noticeOrNull: Notice | null = await repository.getNotice("notice-slug");
   void noticeOrNull;
 
