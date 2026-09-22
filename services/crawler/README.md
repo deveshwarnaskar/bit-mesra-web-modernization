@@ -216,9 +216,10 @@ prescribed crawl action, and machine-readable reasons.
 - **Boundary-aware token matching** — Protected terms (`login`, `signin`,
   `sign-in`, `auth`, `oauth`, `authentication`, `account`, `password`,
   `webmail`, `erp`) match discrete path segments, delimited tokens, and query
-  parameter keys/values. Words containing protected substrings like
-  `/accounting`, `/author`, `/oauthresearch`, `/students`, `/fees`,
-  `/admissions`, and `/placement` are not falsely flagged.
+  parameter keys/values across a single-pass percent-decoded safety inspection
+  view without mutating raw or canonical URL identity. Words containing
+  protected substrings like `/accounting`, `/author`, `/oauthresearch`,
+  `/students`, `/fees`, `/admissions`, and `/placement` are not falsely flagged.
 - **Host scope rules** — The exact allowed host is `bitmesra.ac.in` (and the
   canonicalized `www.bitmesra.ac.in` alias). Subdomains (`*.bitmesra.ac.in`) map
   to `DISALLOWED_SUBDOMAIN` + `REGISTER_ONLY` (`PROTECTED_SERVICE` if protected

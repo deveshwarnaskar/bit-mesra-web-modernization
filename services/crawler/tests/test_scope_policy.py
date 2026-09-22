@@ -1,8 +1,8 @@
 """Deterministic tests for URL scope policy evaluation (CRAWL-007).
 
 Offline, deterministic tests verifying host boundaries, safety precedence,
-token-boundary matching, document/asset classification, and malformed inputs.
-Zero network access and zero database interactions.
+token-boundary matching, document/asset classification, percent-encoded
+inspection views, and malformed inputs. Zero network access and zero database.
 """
 
 from __future__ import annotations
@@ -387,3 +387,70 @@ def test_constants_coverage() -> None:
     assert ".css" in STYLE_FONT_EXTENSIONS
     assert ".js" in SCRIPT_EXTENSIONS
     assert "login" in PROTECTED_TOKENS
+
+
+# =============================================================================
+# 11. Percent-Encoded Inspection View Tests (Safety Blocker Fix)
+# =============================================================================
+
+
+@pytest.mark.parametrize(
+    "raw_url",
+    [
+        "https://bitmesra.ac.in/%6Cogin",
+        "https://bitmesra.ac.in/%61uth/",
+        "https://bitmesra.ac.in/portal?next=%2Flogin",
+        "https://bitmesra.ac.in/portal?redirect=%2Faccount%2Fsignin",
+        "https://bitmesra.ac.in/%72eset-%70assword",
+        "https://bitmesra.ac.in/admin/%6Cogin.aspx",
+        "https://bitmesra.ac.in/portal?action=%73ign-in",
+    ],
+)
+def test_percent_encoded_protected_service_detection(raw_url: str) -> None:
+    """Percent-encoded tokens in path or query must be safely decoded for
+    inspection, triggering PROTECTED_SERVICE + REGISTER_ONLY without mutating
+    canonical URL identity.
+    """
+    decision = evaluate_scope(raw_url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.PROTECTED_SERVICE
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("protected_service",)
+    # Canonical URL identity must be preserved exactly
+    assert decision.raw_url == raw_url
+    assert decision.normalized_url == raw_url
+
+
+@pytest.mark.parametrize(
+    "raw_url",
+    [
+        "https://bitmesra.ac.in/%61ccounting",
+        "https://bitmesra.ac.in/%61uthor",
+        "https://bitmesra.ac.in/departments/%6Fauthresearch",
+        "https://bitmesra.ac.in/portal?subject=Research%20and%20Development",
+        "https://bitmesra.ac.in/search?q=%66ees",
+        "https://bitmesra.ac.in/news/%73tudents",
+    ],
+)
+def test_percent_encoded_non_protected_tokens_remain_page(raw_url: str) -> None:
+    """Percent-decoding for inspection must not create broad false positives.
+    Non-protected words remain PAGE + FETCH_CANDIDATE.
+    """
+    decision = evaluate_scope(raw_url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.PAGE
+    assert decision.action == ScopeAction.FETCH_CANDIDATE
+    assert decision.reasons == ("allowed_internal_page",)
+    assert decision.raw_url == raw_url
+    assert decision.normalized_url == raw_url
+
+
+def test_percent_encoded_protected_precedence_over_extension() -> None:
+    """Percent-encoded protected path must supersede extension."""
+    decision = evaluate_scope("https://bitmesra.ac.in/%6Cogin/manual.pdf")
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.PROTECTED_SERVICE
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("protected_service",)
+    assert decision.raw_url == "https://bitmesra.ac.in/%6Cogin/manual.pdf"
+    assert decision.normalized_url == "https://bitmesra.ac.in/%6Cogin/manual.pdf"

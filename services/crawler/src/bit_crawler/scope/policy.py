@@ -9,7 +9,7 @@ Zero network access, zero database operations, and strictly pure.
 from __future__ import annotations
 
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from bit_crawler.normalization.url import UrlNormalizationResult, normalize_url
 from bit_crawler.registry.enums import UrlClassification
@@ -46,21 +46,6 @@ PROTECTED_TOKENS: frozenset[str] = frozenset(
     }
 )
 
-RECOGNIZED_EXTERNAL_REFERENCES: frozenset[str] = frozenset(
-    {
-        "doi.org",
-        "dx.doi.org",
-        "ieeexplore.ieee.org",
-        "sciencedirect.com",
-        "springer.com",
-        "researchgate.net",
-        "ncbi.nlm.nih.gov",
-        "arxiv.org",
-        "wiley.com",
-        "nature.com",
-    }
-)
-
 RECOGNIZED_EXTERNAL_SERVICES: frozenset[str] = frozenset(
     {
         "forms.gle",
@@ -87,6 +72,9 @@ def _get_path_extension(path: str) -> str:
 def _has_protected_tokens(host: str, path: str, query: str) -> bool:
     """Check whether host, path, or query contains any protected service tokens.
 
+    Derives a single-pass percent-decoded inspection view solely for security
+    classification, while preserving raw and normalized URLs unchanged.
+
     Boundary-aware and token-aware to avoid false positives like 'accounting',
     'author', 'students', 'fees', or 'oauthresearch'.
     """
@@ -95,8 +83,9 @@ def _has_protected_tokens(host: str, path: str, query: str) -> bool:
     if host_labels & PROTECTED_TOKENS:
         return True
 
-    # 2. Path tokens
-    segments = [s.strip() for s in path.split("/") if s.strip()]
+    # 2. Path tokens (inspect decoded view)
+    decoded_path = unquote(path)
+    segments = [s.strip() for s in decoded_path.split("/") if s.strip()]
     for segment in segments:
         seg_lower = segment.lower()
         if seg_lower in PROTECTED_TOKENS:
@@ -108,21 +97,20 @@ def _has_protected_tokens(host: str, path: str, query: str) -> bool:
         if sub_tokens & PROTECTED_TOKENS:
             return True
 
-    # 3. Query tokens
+    # 3. Query tokens (inspect decoded view via parse_qsl)
     if query:
-        pairs = [p for p in query.split("&") if p]
-        for pair in pairs:
-            parts = pair.split("=", 1)
-            key = parts[0].strip().lower()
-            val = parts[1].strip().lower() if len(parts) > 1 else ""
-            if key in PROTECTED_TOKENS or val in PROTECTED_TOKENS:
+        pairs = parse_qsl(query, keep_blank_values=True)
+        for key, val in pairs:
+            key_lower = key.strip().lower()
+            val_lower = val.strip().lower()
+            if key_lower in PROTECTED_TOKENS or val_lower in PROTECTED_TOKENS:
                 return True
-            key_tokens = set(re.split(r"[_\-+\s.]+", key))
-            val_tokens = set(re.split(r"[_\-+\s.]+", val))
+            key_tokens = set(re.split(r"[_\-+\s.]+", key_lower))
+            val_tokens = set(re.split(r"[_\-+\s.]+", val_lower))
             if (key_tokens & PROTECTED_TOKENS) or (val_tokens & PROTECTED_TOKENS):
                 return True
-            # Also check if val has path components (e.g. redirect=/auth/login)
-            val_segments = [s.strip() for s in val.split("/") if s.strip()]
+            # Check if val contains path-like components (e.g. next=/login)
+            val_segments = [s.strip() for s in val_lower.split("/") if s.strip()]
             for vseg in val_segments:
                 if vseg in PROTECTED_TOKENS:
                     return True
@@ -133,14 +121,6 @@ def _has_protected_tokens(host: str, path: str, query: str) -> bool:
                 if vsub & PROTECTED_TOKENS:
                     return True
 
-    return False
-
-
-def _is_external_reference(host: str) -> bool:
-    lower_host = host.lower()
-    for ref in RECOGNIZED_EXTERNAL_REFERENCES:
-        if lower_host == ref or lower_host.endswith("." + ref):
-            return True
     return False
 
 
@@ -237,7 +217,6 @@ def evaluate_scope(
                 action=ScopeAction.REGISTER_ONLY,
                 reasons=("external_service",),
             )
-        # Default external reference
         return ScopeDecision(
             raw_url=raw_url,
             normalized_url=norm.normalized_url,
@@ -260,7 +239,7 @@ def evaluate_scope(
             reasons=("protected_service",),
         )
 
-    ext = _get_path_extension(path)
+    ext = _get_path_extension(unquote(path))
 
     # Priority B: Document Detection
     if ext in DOCUMENT_EXTENSIONS:
