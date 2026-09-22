@@ -102,3 +102,15 @@ Top-level architectural route shells established with neutral prototype metadata
 - **Accessible Landmarks & Lists**: Declares `<nav aria-label="Primary navigation">` with structured `<ul>` and `<li>` items.
 - **Semantic Focus & Tokens**: Consumes WEB-005 `--color-focus` with explicit, high-contrast `:focus-visible` styling, without hover-only dependencies.
 - **Responsive Viewport Control**: Visible on desktop viewports (`hidden lg:flex`), cleanly hiding on mobile and tablet widths where mobile interaction is intentionally deferred to `WEB-008`.
+
+## Accessible Mobile Navigation (WEB-008)
+
+- **Mobile Navigation Component**: Created `components/navigation/MobileNavigation.tsx` as an isolated Client Component (`"use client"`), preserving `SiteHeader` and `RootLayout` as pure Server Components.
+- **Accessible Trigger & ARIA State**: Features a native `<button type="button">` element with dynamic `aria-expanded` and `aria-controls="mobile-navigation-menu"`, hidden on desktop viewports (`lg:hidden`).
+- **Focus Management & Containment**:
+  - Automatically shifts focus into the drawer upon opening.
+  - Intercepts Escape key to cleanly dismiss the drawer and returns focus to the trigger button.
+  - Implements modal focus trap (cycling Tab and Shift+Tab) within active drawer.
+- **Scroll Locking**: Temporarily sets `document.body.style.overflow = "hidden"` while the drawer is active, preventing background scroll bleed.
+- **Shared Architecture Model**: Reuses `PRIMARY_NAV_ITEMS` and `UTILITY_NAV_ITEMS` from `lib/navigation.ts`, linking exclusively to verified existing route shells.
+- **Design Tokens**: Fully styled using WEB-005 semantic color, surface, border, and focus ring tokens (`--color-focus`).
