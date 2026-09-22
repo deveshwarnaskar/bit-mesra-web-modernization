@@ -255,3 +255,69 @@ def test_discover_migrations_sorted(migrations_dir: Path) -> None:
 def test_missing_migrations_directory_rejected(tmp_path: Path) -> None:
     with pytest.raises(MigrationDiscoveryError, match="does not exist"):
         discover_migrations(tmp_path / "nope")
+
+
+def test_migration_sequence_starting_at_2_rejected(
+    tmp_path: Path, migrations_dir: Path
+) -> None:
+    database = tmp_path / "crawler.db"
+    write_migration(migrations_dir, 2, "second", "SELECT 2;")
+    with pytest.raises(MigrationDiscoveryError, match="contiguous starting at 1"):
+        migrate(database, migrations_dir=migrations_dir)
+
+
+def test_migration_file_gap_1_3_rejected(tmp_path: Path, migrations_dir: Path) -> None:
+    database = tmp_path / "crawler.db"
+    write_bootstrap(migrations_dir)
+    write_migration(migrations_dir, 3, "third", "SELECT 3;")
+    with pytest.raises(MigrationDiscoveryError, match="missing \\[2\\]"):
+        migrate(database, migrations_dir=migrations_dir)
+
+
+def test_applied_history_gap_1_3_rejected_before_pending_executes(
+    tmp_path: Path, migrations_dir: Path
+) -> None:
+    database = tmp_path / "crawler.db"
+    write_bootstrap(migrations_dir, "CREATE TABLE t1 (id INTEGER);")
+    write_migration(migrations_dir, 2, "second", "CREATE TABLE t2 (id INTEGER);")
+    write_migration(migrations_dir, 3, "third", "CREATE TABLE t3 (id INTEGER);")
+    migrate(database, migrations_dir=migrations_dir)
+    with managed_connection(database) as connection:
+        connection.execute("DELETE FROM schema_migrations WHERE version = 2")
+    with pytest.raises(MigrationIntegrityError, match="contiguous prefix"):
+        migrate(database, migrations_dir=migrations_dir)
+    with managed_connection(database) as connection:
+        versions = [
+            row[0]
+            for row in connection.execute(
+                "SELECT version FROM schema_migrations ORDER BY version"
+            )
+        ]
+    assert versions == [1, 3]
+
+
+def test_applied_history_must_be_contiguous_prefix(
+    tmp_path: Path, migrations_dir: Path
+) -> None:
+    database = tmp_path / "crawler.db"
+    write_bootstrap(migrations_dir, "CREATE TABLE t1 (id INTEGER);")
+    write_migration(migrations_dir, 2, "second", "CREATE TABLE t2 (id INTEGER);")
+    write_migration(migrations_dir, 3, "third", "CREATE TABLE t3 (id INTEGER);")
+    migrate(database, migrations_dir=migrations_dir)
+    with managed_connection(database) as connection:
+        connection.execute("DELETE FROM schema_migrations WHERE version IN (1, 2)")
+    with pytest.raises(MigrationIntegrityError, match="contiguous prefix"):
+        migrate(database, migrations_dir=migrations_dir)
+
+
+def test_applied_migration_name_mismatch_raises(
+    tmp_path: Path, migrations_dir: Path
+) -> None:
+    database = tmp_path / "crawler.db"
+    write_bootstrap(migrations_dir)
+    migrate(database, migrations_dir=migrations_dir)
+    (migrations_dir / "0001_schema_migrations.sql").rename(
+        migrations_dir / "0001_renamed.sql"
+    )
+    with pytest.raises(MigrationIntegrityError, match="name mismatch"):
+        migrate(database, migrations_dir=migrations_dir)

@@ -28,13 +28,32 @@ migration, and applies only the unapplied ones in numeric order. Both fresh
 databases and repeated runs are handled deterministically: running `migrate()`
 twice applies nothing on the second call.
 
+Versions must form a contiguous sequence starting at `0001`; a first file at
+`0002` or a gap between files (e.g. `0001` and `0003` with no `0002`) is
+rejected at discovery time with `MigrationDiscoveryError`. The runner owns the
+integrity of `schema_migrations`: the recorded versions must be an exact
+contiguous prefix of the on-disk sequence, so a later migration can never be
+applied when an earlier one is missing. Tampered history is rejected by
+`MigrationIntegrityError` before any pending SQL executes.
+
 The first migration (`0001_schema_migrations.sql`) bootstraps the
 `schema_migrations` tracking table, which records:
 `version`, `name`, `checksum`, `applied_at` (UTC ISO-8601).
 
-**Warning:** never edit an already-applied migration. The runner rejects any
-already-applied migration whose file content changes (checksum mismatch) by
-raising `MigrationIntegrityError`. Add a new numbered migration instead.
+**Warning:** never edit or rename an already-applied migration. The runner
+rejects any already-applied migration whose file content changes (checksum
+mismatch) or whose description changes (name mismatch) by raising
+`MigrationIntegrityError`. Add a new numbered migration instead.
+
+### Transaction ownership
+
+Migration files must NOT contain their own `BEGIN`, `COMMIT`, or `ROLLBACK`
+transaction-control statements. SQLite autocommit is disabled during a run and
+the runner wraps each migration together with its `schema_migrations` history
+record in a single transaction. Keeping transaction control exclusively inside
+the runner makes rollback behavior deterministic and testable; embedding
+`BEGIN`/`COMMIT` in a migration would unwind the runner's transaction boundary
+and corrupt the history record it writes alongside the migration.
 
 ## Requirements
 

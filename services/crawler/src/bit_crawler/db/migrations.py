@@ -106,7 +106,9 @@ def discover_migrations(migrations_dir: Path) -> list[Migration]:
     """Discover, parse, and validate migration files in a directory.
 
     Raises :class:`MigrationDiscoveryError` for missing directories, malformed
-    filenames, or duplicate versions. Returns migrations sorted by version.
+    filenames, or duplicate versions. Migrations must form one contiguous
+    sequence of versions starting at 1; gaps are rejected. Returns migrations
+    sorted by version.
     """
     if not migrations_dir.is_dir():
         raise MigrationDiscoveryError(
@@ -142,7 +144,16 @@ def discover_migrations(migrations_dir: Path) -> list[Migration]:
     if not by_version:
         raise MigrationDiscoveryError(f"no migration files found in {migrations_dir}")
 
-    return [by_version[version] for version in sorted(by_version)]
+    versions = sorted(by_version)
+    expected = list(range(1, versions[-1] + 1))
+    if versions != expected:
+        missing = [version for version in expected if version not in by_version]
+        raise MigrationDiscoveryError(
+            "migration versions must be contiguous starting at 1; "
+            f"found {versions}, missing {missing}"
+        )
+
+    return [by_version[version] for version in versions]
 
 
 def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
@@ -169,6 +180,37 @@ def _read_applied(connection: sqlite3.Connection) -> dict[int, AppliedMigration]
     }
 
 
+def _verify_applied_prefix(
+    applied: dict[int, AppliedMigration],
+    migrations: list[Migration],
+) -> None:
+    """Validate recorded history is an exact contiguous prefix.
+
+    Recorded versions must equal ``1..k`` for some ``k`` (k can be 0 when no
+    migrations are applied) so a corrupted history can never let a later
+    migration apply before an earlier, missing one. Membership of each recorded
+    version in the discovered files is checked separately by
+    :func:`_verify_applied_history`; both run before any pending migration
+    executes.
+    """
+    discovered_versions = [migration.version for migration in migrations]
+    if not discovered_versions:
+        raise MigrationDiscoveryError("discovered migration sequence is empty")
+
+    applied_versions = sorted(applied)
+    if applied_versions != list(range(1, len(applied_versions) + 1)):
+        missing = [
+            version
+            for version in range(1, max(applied_versions, default=0) + 1)
+            if version not in applied
+        ]
+        raise MigrationIntegrityError(
+            "applied migration history must be a contiguous prefix "
+            "of the discovered migration sequence; "
+            f"recorded versions {applied_versions}, missing {missing}"
+        )
+
+
 def _verify_applied_history(
     applied: dict[int, AppliedMigration],
     migrations: list[Migration],
@@ -182,6 +224,13 @@ def _verify_applied_history(
             raise MigrationIntegrityError(
                 f"applied migration {version:04d} ({record.name}) has no "
                 f"matching migration file"
+            )
+        if migration.name != record.name:
+            raise MigrationIntegrityError(
+                f"migration name mismatch for already-applied migration "
+                f"{version:04d}: recorded {record.name!r} but file provides "
+                f"{migration.name!r}. Never rename an applied migration; add "
+                f"a new migration instead."
             )
         if migration.checksum != record.checksum:
             raise MigrationIntegrityError(
@@ -226,6 +275,10 @@ def migrate(database_path: Path, migrations_dir: Path | None = None) -> Migratio
     Deterministic and idempotent: a second call applies nothing. Failure of any
     pending migration rolls back that migration's transaction and re-raises as
     :class:`MigrationError`.
+
+    ``migrations_dir`` overrides the bundled migration directory and exists
+    only as an internal/testing facility. Production code should use the
+    default bundled migrations.
     """
     migrations = discover_migrations(
         migrations_dir if migrations_dir is not None else bundled_migrations_dir()
@@ -233,6 +286,7 @@ def migrate(database_path: Path, migrations_dir: Path | None = None) -> Migratio
 
     with managed_connection(database_path) as connection:
         applied = _read_applied(connection)
+        _verify_applied_prefix(applied, migrations)
         _verify_applied_history(applied, migrations)
 
         bootstrap = not applied
