@@ -51,6 +51,50 @@ test("content-repository contract - ContentRepository interface exports all requ
   }
 });
 
+test("content-repository contract - Notice interface includes explicit relationship properties", () => {
+  const typesPath = path.join(contentLibDir, "types.ts");
+  const content = fs.readFileSync(typesPath, "utf-8");
+
+  const noticeInterfaceMatch = content.match(/export interface Notice extends BaseEntity \{([\s\S]*?)\}/);
+  assert.ok(noticeInterfaceMatch, "types.ts must export Notice interface extending BaseEntity");
+
+  const noticeBody = noticeInterfaceMatch[1];
+  assert.ok(
+    noticeBody.includes("readonly departmentIds: readonly string[];"),
+    "Notice interface must declare departmentIds"
+  );
+  assert.ok(
+    noticeBody.includes("readonly campusIds: readonly string[];"),
+    "Notice interface must declare campusIds"
+  );
+  assert.ok(
+    noticeBody.includes("readonly programIds: readonly string[];"),
+    "Notice interface must declare programIds"
+  );
+  assert.ok(
+    noticeBody.includes("readonly documentIds: readonly string[];"),
+    "Notice interface must declare documentIds"
+  );
+});
+
+test("content-repository contract - EventFilters interface does not expose campusId", () => {
+  const typesPath = path.join(contentLibDir, "types.ts");
+  const content = fs.readFileSync(typesPath, "utf-8");
+
+  const eventFiltersMatch = content.match(/export interface EventFilters \{([\s\S]*?)\}/);
+  assert.ok(eventFiltersMatch, "types.ts must export EventFilters interface");
+
+  const eventFiltersBody = eventFiltersMatch[1];
+  assert.ok(
+    !eventFiltersBody.includes("campusId"),
+    "EventFilters interface must not expose campusId"
+  );
+  assert.ok(
+    eventFiltersBody.includes("readonly status?: ContentStatus;"),
+    "EventFilters interface must declare status?: ContentStatus"
+  );
+});
+
 test("content-repository contract - no fetch or direct json data imports in lib/content", () => {
   const files = fs.readdirSync(contentLibDir);
   for (const file of files) {
