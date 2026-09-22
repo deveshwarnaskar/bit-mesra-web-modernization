@@ -15,7 +15,8 @@ URL normalization from CRAWL-004 is attached only as an explicit derived result.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+import re
+from datetime import date
 from xml.etree.ElementTree import ParseError, fromstring
 
 from bit_crawler.normalization import UrlNormalizationResult, normalize_url
@@ -26,10 +27,25 @@ from bit_crawler.sitemap.models import (
     SitemapUrlRecord,
 )
 
+_LASTMOD_DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+_LASTMOD_DATETIME_RE = re.compile(
+    r"^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$"
+)
 
-def _as_string(content: str | bytes) -> str:
+
+def _as_string(content: str | bytes) -> str | None:
+    """Decode sitemap input as UTF-8.
+
+    Sitemap protocol input is UTF-8. Invalid UTF-8 bytes never escape as an
+    uncaught ``UnicodeDecodeError``; they flow into the result model as a
+    deterministic ``invalid_utf8`` document warning instead of being silently
+    replaced.
+    """
     if isinstance(content, bytes):
-        return content.decode("utf-8")
+        try:
+            return content.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
     return content
 
 
@@ -54,26 +70,70 @@ def _detect_doctype(content: str) -> bool:
 
 
 def _validate_lastmod(raw: str) -> tuple[str, ...]:
-    """Validate a raw ``lastmod`` value as a W3C datetime.
+    """Validate a raw ``lastmod`` value against the sitemap W3C datetime profile.
 
     Only the stripped value is validated; the raw text itself is preserved
-    untouched on the record. Missing/empty values are not an error. Valid
-    forms include ``YYYY-MM-DD`` and ISO-8601 datetimes with ``Z`` or an
-    offset. Anything else is flagged with ``invalid_lastmod``.
+    untouched on the record. Missing/empty values are not an error.
+
+    Accepted forms (from the sitemaps.org W3C _Datetime_ profile):
+
+    * ``YYYY-MM-DD`` (complete date)
+    * ``YYYY-MM-DDTHH:MM:SSZ`` (UTC)
+    * ``YYYY-MM-DDTHH:MM:SS+HH:MM`` and ``-HH:MM`` (offset)
+    * fractional seconds after ``SS`` (e.g. ``.123``)
+
+    Overly-permissive ISO forms that are NOT the intended sitemap profile --
+    such as ``20260922`` (basic format), ``2026-W39-2`` (week date), or a
+    timestamp without seconds and timezone such as ``2026-09-22T10:30`` --
+    are rejected with the ``invalid_lastmod`` warning. Calendar and clock
+    validity are enforced too, so ``2026-13-40`` or ``24:99:99`` never pass.
     """
     stripped = raw.strip()
     if stripped == "":
         return ()
-    candidate = stripped[:-1] + "+00:00" if stripped.endswith("Z") else stripped
-    try:
-        datetime.fromisoformat(candidate)
-        return ()
-    except ValueError:
-        try:
-            date.fromisoformat(candidate)
+    match = _LASTMOD_DATE_RE.fullmatch(stripped)
+    if match is not None:
+        year, month, day = (int(part) for part in match.groups())
+        if _valid_ymd(year, month, day):
             return ()
-        except ValueError:
+        return ("invalid_lastmod",)
+    match = _LASTMOD_DATETIME_RE.fullmatch(stripped)
+    if match is not None:
+        date_part, hh, mm, ss, zone = match.groups()
+        year, month, day = (int(part) for part in date_part.split("-"))
+        if not _valid_ymd(year, month, day):
             return ("invalid_lastmod",)
+        if not (0 <= int(hh) <= 23 and 0 <= int(mm) <= 59 and 0 <= int(ss) <= 59):
+            return ("invalid_lastmod",)
+        if not _valid_zone(zone):
+            return ("invalid_lastmod",)
+        return ()
+    return ("invalid_lastmod",)
+
+
+def _valid_ymd(year: int, month: int, day: int) -> bool:
+    try:
+        date(year, month, day)
+        return True
+    except ValueError:
+        return False
+
+
+def _valid_zone(zone: str) -> bool:
+    """Validate the UTC designator or numeric offset of a W3C datetime.
+
+    ``Z`` is valid on its own; an offset must be ``+HH:MM`` or ``-HH:MM`` with
+    ``0 <= HH <= 23`` and ``0 <= MM <= 59`` (deterministic W3C-compatible
+    bounds; the unusual ``+14:00``-style maximums are not needed by this
+    sitemap profile).
+    """
+    if zone == "Z":
+        return True
+    sign = zone[0]
+    if sign not in "+-":
+        return False
+    oh, om = (int(part) for part in zone[1:].split(":"))
+    return 0 <= oh <= 23 and 0 <= om <= 59
 
 
 def _extract_children(element) -> dict[str, str]:
@@ -179,9 +239,16 @@ def parse_sitemap(content: str | bytes) -> SitemapParseResult:
     ``content`` is supplied by the caller; this function never downloads it.
     Both ordinary ``urlset`` documents and ``sitemapindex`` documents are
     supported. Namespace handling matches local element names, so no specific
-    XML prefix is ever required.
+    XML prefix is ever required. Invalid UTF-8 byte input is reported as a
+    deterministic ``invalid_utf8`` document warning, never as a raised
+    exception, and invalid bytes are never silently replaced.
     """
     text = _as_string(content)
+    if text is None:
+        return SitemapParseResult(
+            document_type=SitemapDocumentType.UNSUPPORTED,
+            document_warnings=("invalid_utf8",),
+        )
     if _detect_doctype(text):
         return SitemapParseResult(
             document_type=SitemapDocumentType.UNSUPPORTED,

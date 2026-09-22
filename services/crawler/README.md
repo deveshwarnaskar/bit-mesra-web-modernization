@@ -137,9 +137,15 @@ result with `RegistryRepository.register_url(raw_url, normalized_url)`.
   concatenated URLs, and malformed `lastmod` values stay visible with
   machine-readable warnings (`missing_loc`, `blank_loc`,
   `invalid_lastmod`, `embedded_absolute_url`, ...) instead of being dropped.
-- **Security** — the parser rejects any document containing a `<!DOCTYPE`
-  declaration, and uses only the standard library `xml.etree`, so no external
-  entity, DTD, or schema is ever resolved or fetched.
+  `lastmod` accepts only the sitemap W3C datetime profile (`YYYY-MM-DD`, or
+  `YYYY-MM-DDTHH:MM:SS` with `Z`/numeric offset and optional fractional
+  seconds); permissive ISO forms such as `20260922`, `2026-W39-2`, or a
+  timestamp without seconds/timezone are rejected as `invalid_lastmod`.
+- **Security** — the parser rejects any document containing a `<!DOCTYPE>`
+  declaration, uses only the standard library `xml.etree`, so no external
+  entity, DTD, or schema is ever resolved or fetched, and invalid UTF-8 byte
+  input is reported as a deterministic `invalid_utf8` document warning rather
+  than an uncaught exception.
 
 No network crawling exists yet; the parser is the offline first stage of the
 discovery pipeline (CRAWL-006+).
