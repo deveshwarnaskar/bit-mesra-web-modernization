@@ -4,12 +4,14 @@ Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
 Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
-registry persistence + CRAWL-004 conservative URL normalization.** The package
-contains no network code, no crawling logic, and no crawler business tables
-(`links`, `snapshots`). It provides linting, testing, packaging foundations, a
-deterministic SQLite migration runner, the durable crawl/URL-registry data
-model, and the canonical HTTP(S) URL identity function future discovery
-tickets call before registering a URL.
+registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
+deterministic sitemap parser.** The package contains no network code, no
+crawling logic, and no crawler business tables (`links`, `snapshots`). It
+provides linting, testing, packaging foundations, a deterministic SQLite
+migration runner, the durable crawl/URL-registry data model, the canonical
+HTTP(S) URL identity function future discovery tickets call before registering
+a URL, and an offline sitemap parser that turns caller-supplied XML into
+immutable typed records.
 
 ## Database migrations
 
@@ -117,6 +119,37 @@ identity without ever mutating the caller's raw spelling.
 No network crawling exists yet; callers normalize first, then register the
 result with `RegistryRepository.register_url(raw_url, normalized_url)`.
 
+## Sitemap parser (CRAWL-005)
+
+`bit_crawler.sitemap.parse_sitemap(content)` parses caller-supplied sitemap XML
+(str or bytes) into an immutable `SitemapParseResult` without any network I/O.
+
+- **Root support** — ordinary `urlset` documents and `sitemapindex` documents
+  are recognized by local element name, so a namespace prefix is never
+  required. `sitemapindex` entries are recorded as child sitemap references
+  only; fetching or recursively parsing child sitemaps is out of scope here.
+- **Evidence preserved verbatim** — each record keeps `raw_loc` and
+  `raw_lastmod` exactly as found, in source order (`record_index`), and
+  duplicates are never deduplicated inside the parser.
+- **Derived normalization only** — the CRAWL-004 `normalize_url` result for
+  `raw_loc` is attached as `normalization`; it never replaces the raw value.
+- **Review-required rather than discard** — missing/blank `loc`, malformed
+  concatenated URLs, and malformed `lastmod` values stay visible with
+  machine-readable warnings (`missing_loc`, `blank_loc`,
+  `invalid_lastmod`, `embedded_absolute_url`, ...) instead of being dropped.
+  `lastmod` accepts only the sitemap W3C datetime profile (`YYYY-MM-DD`, or
+  `YYYY-MM-DDTHH:MM:SS` with `Z`/numeric offset and optional fractional
+  seconds); permissive ISO forms such as `20260922`, `2026-W39-2`, or a
+  timestamp without seconds/timezone are rejected as `invalid_lastmod`.
+- **Security** — the parser rejects any document containing a `<!DOCTYPE>`
+  declaration, uses only the standard library `xml.etree`, so no external
+  entity, DTD, or schema is ever resolved or fetched, and invalid UTF-8 byte
+  input is reported as a deterministic `invalid_utf8` document warning rather
+  than an uncaught exception.
+
+No network crawling exists yet; the parser is the offline first stage of the
+discovery pipeline (CRAWL-006+).
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -158,6 +191,7 @@ pytest
 - The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
   business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
 - URL normalization (`bit_crawler.normalization`) exists and is identity-only;
-  sitemap parsing, HTTP fetching, and link extraction belong to CRAWL-005+.
+  sitemap parsing (`bit_crawler.sitemap`) is offline and deterministic; HTTP
+  fetching, link extraction, and discovery scheduling belong to CRAWL-009+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
