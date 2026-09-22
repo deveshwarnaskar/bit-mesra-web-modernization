@@ -73,3 +73,10 @@ Top-level architectural route shells established with neutral prototype metadata
 - **Frontend Development & Testing Only**: The fixture adapter exists solely so subsequent frontend UI components, layouts, and tests can be developed before crawler-derived normalized data is ready.
 - **Route Shells Uncoupled**: Existing route shells do not consume fixtures yet; presentation wiring will occur in dedicated UI milestone tickets.
 - **Future Snapshot & API Migration**: In later milestones, `SnapshotContentRepository` will replace fixture data for real prototype content derived from crawler snapshots, and future authorized `BitCmsContentRepository` may connect to an approved BIT API/CMS without changing component contracts.
+
+## Accessible Design Tokens (WEB-005)
+
+- **Brand-Neutral Semantic Token System**: `app/globals.css` serves as the single source of truth for semantic design tokens (colors, typography scale, spacing, radii, elevation, focus rings, and layout container widths).
+- **Prototype Design Baseline**: Token values are professional, accessible defaults targeting WCAG 2.2 AA contrast ratios; they do not claim to represent official BIT Mesra branding.
+- **Semantic Consumption**: Future layout primitives and UI components must consume semantic token names (e.g. `--color-page`, `--color-accent`, `--color-text`, `--spacing-md`) rather than arbitrary ad-hoc numbers or palette values.
+- **Theme-Agnostic Stability**: Future authorized institutional branding can update underlying token values without altering component markup or layout contracts.
