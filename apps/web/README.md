@@ -65,3 +65,11 @@ Top-level architectural route shells established with neutral prototype metadata
 - **Direct Data Imports Forbidden**: Direct JSON imports, file-system reads, and raw scraping logic inside presentation components are strictly forbidden.
 - **Contract-Only Baseline**: WEB-003 defines the interface and typed entity models only. No fixture data, snapshot adapter, or CMS integration is implemented in this milestone.
 - **Pluggable Adapters**: WEB-004 will supply an in-memory fixture adapter for development; future crawler-derived normalized snapshots (`SnapshotContentRepository`) and authorized institute APIs (`BitCmsContentRepository`) will implement this identical contract without requiring UI refactoring.
+
+## Synthetic Fixture Adapter (WEB-004)
+
+- **In-Memory Synthetic Fixtures**: `FixtureContentRepository` (`lib/content/fixtures/fixture-repository.ts`) implements the full `ContentRepository` contract using deterministic in-memory synthetic data.
+- **Not Institutional Content**: All fixture data is unmistakably synthetic (e.g., "Fixture Campus Alpha", `https://fixture.invalid`). It contains no real BIT Mesra faculty, programmes, notices, or claims.
+- **Frontend Development & Testing Only**: The fixture adapter exists solely so subsequent frontend UI components, layouts, and tests can be developed before crawler-derived normalized data is ready.
+- **Route Shells Uncoupled**: Existing route shells do not consume fixtures yet; presentation wiring will occur in dedicated UI milestone tickets.
+- **Future Snapshot & API Migration**: In later milestones, `SnapshotContentRepository` will replace fixture data for real prototype content derived from crawler snapshots, and future authorized `BitCmsContentRepository` may connect to an approved BIT API/CMS without changing component contracts.
