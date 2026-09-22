@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteContainer } from "./SiteContainer";
 import { DesktopNavigation } from "@/components/navigation/DesktopNavigation";
+import { MobileNavigation } from "@/components/navigation/MobileNavigation";
 
 export function SiteHeader() {
   return (
@@ -16,10 +17,11 @@ export function SiteHeader() {
                 BIT Mesra Web Modernization
               </Link>
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center gap-3">
               <span className="text-body-xs font-medium px-2.5 py-1 rounded-token-sm bg-[var(--color-surface-muted)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
                 Unofficial Prototype
               </span>
+              <MobileNavigation />
             </div>
           </div>
           <DesktopNavigation />
