@@ -80,3 +80,14 @@ Top-level architectural route shells established with neutral prototype metadata
 - **Prototype Design Baseline**: Token values are professional, accessible defaults targeting WCAG 2.2 AA contrast ratios; they do not claim to represent official BIT Mesra branding.
 - **Semantic Consumption**: Future layout primitives and UI components must consume semantic token names (e.g. `--color-page`, `--color-accent`, `--color-text`, `--spacing-md`) rather than arbitrary ad-hoc numbers or palette values.
 - **Theme-Agnostic Stability**: Future authorized institutional branding can update underlying token values without altering component markup or layout contracts.
+
+## Accessible Global Layout (WEB-006)
+
+- **Reusable Layout Architecture**: Replaced foundation boilerplate with structured global layout primitives (`SiteHeader`, `SiteFooter`, `SiteContainer`) in `components/layout/`.
+- **Primary Landmark Region**: Exactly one `<main id="main-content">` landmark rendered in `RootLayout`, ensuring full screen-reader compliance and predictable DOM landmarks.
+- **Accessible Skip Navigation**: A high-contrast keyboard skip link (`href="#main-content"`) styled with WEB-005 focus ring tokens, revealed upon keyboard focus.
+- **Responsive Container Primitive**: `SiteContainer` standardizes responsive horizontal padding (`px-4 sm:px-6 lg:px-8`) and provides `standard` (64rem), `narrow` (48rem), and `wide` (80rem) variants mapped to WEB-005 container tokens without duplicating `max-w-*` strings.
+- **Clean Semantic Landmarks**: Reusable `<header>` and `<footer>` components use native HTML5 landmark elements without redundant ARIA role attributes (`role="banner"`, `role="contentinfo"`).
+- **Navigation Decoupling**: Global navigation menus and responsive drawer controls are intentionally decoupled from layout chrome:
+  - `WEB-007 = desktop navigation`
+  - `WEB-008 = mobile navigation`
