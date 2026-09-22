@@ -1,28 +1,30 @@
-# BIT Mesra Public Web Modernization — Web Application Foundation
+# BIT Mesra Public Web Modernization — Next.js 16 Application
 
-This package (`apps/web`) contains the Next.js App Router public website modernization prototype for BIT Mesra, upgraded to the supported Next.js 16 Active LTS baseline.
+Frontend prototype application for the BIT Mesra Public Web Modernization project, implementing the public information architecture, brand-neutral semantic design system, and decoupled content access layer.
 
-## Prerequisites
+## Technology Stack
 
-- **Node.js**: >= 20.9.0 (tested on Node v20.20.2 LTS; minimum supported engine: `>=20.9.0`)
-- **pnpm**: >= 10.x (declared packageManager: `pnpm@10.34.5`)
+- **Framework**: Next.js 16.3.5 (App Router, Turbopack)
+- **Runtime & UI**: React 19.3.0 / React DOM 19.3.0
+- **Language**: TypeScript 5 (strict mode)
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/postcss`) with semantic CSS custom properties
+- **Package Manager**: pnpm 10.34.5 (enforced via `packageManager`)
+- **Linting & Code Quality**: ESLint 9 (`eslint-config-next`), TypeScript `--noEmit`
+- **Testing**: Node.js built-in test runner (`node:test`, `node:assert/strict`)
 
-## Setup & Development
+## Development & Verification Commands
 
-From within `apps/web`:
+Execute from the `apps/web` directory:
 
 ```bash
-# Install dependencies and update lockfile
-pnpm install
+# Install dependencies with frozen lockfile
+CI=true pnpm install --frozen-lockfile
 
-# Start development server
-pnpm dev
-
-# Run ESLint validation (native flat config)
-pnpm lint
-
-# Run strict TypeScript check
+# Type checking
 pnpm typecheck
+
+# Code linting
+pnpm lint
 
 # Run automated tests
 pnpm test
@@ -114,3 +116,16 @@ Top-level architectural route shells established with neutral prototype metadata
 - **Scroll Locking**: Temporarily sets `document.body.style.overflow = "hidden"` while the drawer is active, preventing background scroll bleed.
 - **Shared Architecture Model**: Reuses `PRIMARY_NAV_ITEMS` and `UTILITY_NAV_ITEMS` from `lib/navigation.ts`, linking exclusively to verified existing route shells.
 - **Design Tokens**: Fully styled using WEB-005 semantic color, surface, border, and focus ring tokens (`--color-focus`).
+
+## Entity Layout Primitives (WEB-009)
+
+Reusable, accessible Server Component layout primitives established in `components/entity/` for future Department, Program, Person, Notice, Event, Campus, Document, and generic content pages:
+
+- **`PageHeader`**: Semantic `<header>` containing primary `<h1>` heading, optional eyebrow category label, optional summary paragraph, and optional text-based status badge (never color-only).
+- **`MetadataRow`**: Semantic key-value metadata list using `<dl>`, `<dt>`, and `<dd>` without tabular layouts. Accepts typed readonly items and handles empty inputs cleanly.
+- **`ContentSection`**: Semantic `<section>` container with customizable heading hierarchy (`h2`–`h4`), optional section `id` for anchor links, and optional description text.
+- **`RelatedLinks`**: Accessible list (`<ul>`/`<li>`) supporting internal Next.js `<Link>` elements and external links (`<a>` with `target="_blank"` and safe `rel="noopener noreferrer"`). External link status is communicated accessibly and textually (`↗` glyph and screen-reader announcement), never by color alone.
+- **`DocumentList`**: Presentation primitive for document attachments reusing the existing `Document` entity type from `lib/content/types`. Renders titles with safe links, optional formatted MIME labels, human-readable byte sizes (`formatByteSize`), publication dates, and archive statuses without assuming all files are PDFs.
+- **`Callout`**: Informational banner primitive supporting `info`, `warning`, `success`, and `neutral` variants. Meaning is communicated structurally and with explicit textual prefix badges (`[Notice]`, `[Warning]`, `[Success]`, `[Note]`), avoiding color-only communication and inappropriate `role="alert"` live announcements for static content.
+
+**Important Note**: These are presentation primitives only. They do not fetch content, make repository queries, or import fixtures directly. Concrete entity templates and data wiring arrive in subsequent milestone tickets.
