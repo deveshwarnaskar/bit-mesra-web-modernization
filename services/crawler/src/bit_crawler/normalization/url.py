@@ -14,13 +14,17 @@ silently would corrupt source evidence. This module therefore:
 
 * lowercases only the scheme and hostname (identity-safe),
 * maps the documented ``www.bitmesra.ac.in`` alias to ``bitmesra.ac.in``,
-* removes the URL fragment, and
-* removes only default ports.
+* removes the URL fragment,
+* removes only default ports (an explicit empty port delimiter is preserved),
+* upper-cases hex digits inside valid percent triplets everywhere including
+  the host, without ever decoding them, and
+* permits only the ``http``/``https`` scheme.
 
 It never decodes percent-encoding, never lowercases paths, never collapses
-repeated slashes or dot segments, never reorders query parameters, and never
-rebuilds query strings. Malformed, ambiguous, or review-required input is
-reported through ``UrlNormalizationResult`` instead of being repaired.
+repeated slashes or dot segments, never reorders query parameters, never
+rebuilds query strings, and never silently erases empty port delimiters.
+Malformed, ambiguous, or review-required input is reported through
+``UrlNormalizationResult`` instead of being repaired.
 """
 
 from __future__ import annotations
@@ -131,6 +135,16 @@ def _lowercase_host(host: str) -> str:
     return lowered
 
 
+def _canonical_host(parts: object) -> str:
+    """Canonical host: lowercase, alias-mapped, percent-triplet hex uppercased.
+
+    Percent-encoding is never decoded here; only the hex letters inside valid
+    triplets are uppercased, consistent with path/query handling.
+    """
+    host = _lowercase_host(parts.hostname)
+    return _uppercase_percent_hex(host)
+
+
 def _scheme_warning(raw_url: str, scheme: str) -> str:
     if scheme == "":
         # ``//bitmesra.ac.in/foo`` is an absolute URL with its scheme dropped;
@@ -145,19 +159,23 @@ def _rebuild_url(parts: object, raw_url: str) -> str:
     """Rebuild the canonical identity from split components.
 
     ``parts`` is a ``urllib.parse.SplitResult``. Host lowercasing, alias
-    mapping, fragment removal, and default-port removal are applied; path and
-    query are preserved byte-for-byte except for percent-triplet hex casing.
+    mapping, fragment removal, default-port removal, and percent-triplet hex
+    casing are applied; path and query are preserved byte-for-byte except for
+    percent-triplet hex casing. An explicit empty port delimiter is preserved.
     """
     scheme = parts.scheme.lower()
-    host = _lowercase_host(parts.hostname)
+    host = _canonical_host(parts)
     port = parts.port
     default_port = DEFAULT_PORTS[scheme]
+    empty_port_delimiter = parts.netloc.endswith(":")
 
     if ":" in host:
         authority = f"[{host}]"
     else:
         authority = host
-    if port is not None and port != default_port:
+    if empty_port_delimiter:
+        authority = f"{authority}:"
+    elif port is not None and port != default_port:
         authority = f"{authority}:{port}"
 
     path = _uppercase_percent_hex(parts.path)
@@ -178,9 +196,17 @@ def normalize_url(raw_url: str) -> UrlNormalizationResult:
     if raw_url == "":
         return _flag(raw_url, "empty_url")
 
+    if any(char in _ASCII_CONTROL_CHARS for char in raw_url):
+        return _flag(raw_url, "control_characters")
+
     stripped = raw_url.strip()
     if stripped == "":
         return _flag(raw_url, "whitespace_only_url")
+
+    if " " in stripped:
+        # A literal ASCII space anywhere in the trimmed URL is never a safe
+        # identity; we do not percent-encode it silently.
+        return _flag(raw_url, "space_character")
 
     if stripped != raw_url:
         # Removing outer whitespace is mechanically obvious, but we never
@@ -196,18 +222,25 @@ def normalize_url(raw_url: str) -> UrlNormalizationResult:
             suggested_repair=suggested,
         )
 
-    if any(char in _ASCII_CONTROL_CHARS for char in raw_url):
-        return _flag(raw_url, "control_characters")
-
     if _contains_invalid_percent(raw_url):
         return _flag(raw_url, "invalid_percent_escape")
 
     try:
         parts = urlsplit(raw_url)
+    except ValueError:
+        # Malformed authority/netloc shapes (e.g. unclosed IPv6 brackets)
+        # surface here from urllib itself, distinct from an invalid port.
+        return _flag(raw_url, "invalid_authority")
+
+    try:
         _ = parts.port  # raises ValueError on invalid ports
-        hostname = parts.hostname
     except ValueError:
         return _flag(raw_url, "invalid_port")
+
+    try:
+        hostname = parts.hostname
+    except ValueError:
+        return _flag(raw_url, "invalid_authority")
 
     if parts.scheme not in SUPPORTED_SCHEMES:
         return _flag(raw_url, _scheme_warning(raw_url, parts.scheme))

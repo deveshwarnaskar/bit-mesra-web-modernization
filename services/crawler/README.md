@@ -101,14 +101,18 @@ identity without ever mutating the caller's raw spelling.
 - **No silent repairs** — paths keep their case, repeated slashes, dot
   segments, trailing slash, query ordering, duplicate keys, blank values, and
   parameter case. Percent-encoding is only uppercased inside valid triplets and
-  never decoded; an explicit empty query delimiter (`.../path?`) is kept.
+  never decoded; an explicit empty query delimiter (`.../path?`) and an
+  explicit empty port delimiter (`https://host:/path`) are kept.
 - **Malformed URLs require review** — empty/whitespace input, outer whitespace,
   missing scheme/hostname, relative URLs, unsupported schemes, userinfo,
-  invalid ports, invalid percent escapes, control characters, and suspicious
+  invalid ports, unparseable authorities (e.g. unclosed IPv6 brackets), invalid
+  percent escapes, control characters, literal interior spaces, and suspicious
   concatenated absolute URLs produce `review_required=True` with deterministic
-  machine-readable warnings instead of a guessed identity. A mechanically
-  obvious repair (such as stripping outer whitespace) appears only in
-  `suggested_repair` and is never substituted for the raw URL.
+  machine-readable warnings instead of a guessed identity. Control characters
+  always take precedence over whitespace repair, and interior spaces are never
+  silently percent-encoded. A mechanically obvious repair (such as stripping
+  outer whitespace) appears only in `suggested_repair` and is never
+  substituted for the raw URL.
 
 No network crawling exists yet; callers normalize first, then register the
 result with `RegistryRepository.register_url(raw_url, normalized_url)`.
