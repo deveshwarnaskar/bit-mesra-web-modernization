@@ -4,10 +4,12 @@ Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
 Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
-registry persistence.** The package contains no network code, no crawling
-logic, and no crawler business tables (`links`, `snapshots`). It provides
-linting, testing, packaging foundations, a deterministic SQLite migration
-runner, and the durable crawl/URL-registry data model.
+registry persistence + CRAWL-004 conservative URL normalization.** The package
+contains no network code, no crawling logic, and no crawler business tables
+(`links`, `snapshots`). It provides linting, testing, packaging foundations, a
+deterministic SQLite migration runner, the durable crawl/URL-registry data
+model, and the canonical HTTP(S) URL identity function future discovery
+tickets call before registering a URL.
 
 ## Database migrations
 
@@ -84,6 +86,37 @@ immutable dataclass records (`CrawlRun`, `UrlRecord`, `DiscoveryRecord`) and
 explicit errors (`RegistryError`, `RegistryValidationError`,
 `RegistryNotFoundError`). No live crawling exists yet.
 
+## URL normalization (CRAWL-004)
+
+`bit_crawler.normalization.normalize_url(raw_url)` derives a canonical HTTP(S)
+identity without ever mutating the caller's raw spelling.
+
+- **Plain transformations only** — lowercase scheme and hostname, map the
+  documented `www.bitmesra.ac.in` alias to `bitmesra.ac.in`, strip the URL
+  fragment, and remove default ports (`http:80`, `https:443`).
+- **Source spelling is preserved** — `raw_url` on the result always equals the
+  exact caller input; it is immutable evidence.
+- **Identity-only** — normalization never decides whether a host is internal,
+  external, protected, or crawlable; host scope is a later ticket.
+- **No silent repairs** — paths keep their case, repeated slashes, dot
+  segments, trailing slash, query ordering, duplicate keys, blank values, and
+  parameter case. Percent-encoding is only uppercased inside valid triplets and
+  never decoded; an explicit empty query delimiter (`.../path?`) and an
+  explicit empty port delimiter (`https://host:/path`) are kept.
+- **Malformed URLs require review** — empty/whitespace input, outer whitespace,
+  missing scheme/hostname, relative URLs, unsupported schemes, userinfo,
+  invalid ports, unparseable authorities (e.g. unclosed IPv6 brackets), invalid
+  percent escapes, control characters, literal interior spaces, and suspicious
+  concatenated absolute URLs produce `review_required=True` with deterministic
+  machine-readable warnings instead of a guessed identity. Control characters
+  always take precedence over whitespace repair, and interior spaces are never
+  silently percent-encoded. A mechanically obvious repair (such as stripping
+  outer whitespace) appears only in `suggested_repair` and is never
+  substituted for the raw URL.
+
+No network crawling exists yet; callers normalize first, then register the
+result with `RegistryRepository.register_url(raw_url, normalized_url)`.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -124,7 +157,7 @@ pytest
 - No network calls are made or permitted.
 - The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
   business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
-- No URL normalization, sitemap parsing, HTTP fetching, or link extraction
-  exists yet; those belong to CRAWL-004+.
+- URL normalization (`bit_crawler.normalization`) exists and is identity-only;
+  sitemap parsing, HTTP fetching, and link extraction belong to CRAWL-005+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
