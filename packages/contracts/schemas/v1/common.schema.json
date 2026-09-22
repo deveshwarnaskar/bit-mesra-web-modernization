@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:common",
+  "title": "BIT Mesra Modernization Common Content Model",
+  "description": "Common definitions and base entity schema for the BIT Mesra modernization project.",
+  "$defs": {
+    "verificationState": {
+      "type": "string",
+      "enum": [
+        "automatic",
+        "human-reviewed",
+        "bit-verified"
+      ]
+    },
+    "contentStatus": {
+      "type": "string",
+      "enum": [
+        "current",
+        "archive",
+        "review"
+      ]
+    },
+    "sourceProvenance": {
+      "type": "object",
+      "required": [
+        "sourceUrl",
+        "sourceSnapshotId",
+        "sourceSha256",
+        "extractedAt",
+        "extractorId",
+        "extractorVersion",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sourceUrl": {
+          "type": "string"
+        },
+        "sourceSnapshotId": {
+          "type": "string"
+        },
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "extractedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extractorId": {
+          "type": "string"
+        },
+        "extractorVersion": {
+          "type": "string"
+        },
+        "verification": {
+          "$ref": "#/$defs/verificationState"
+        }
+      }
+    },
+    "baseEntity": {
+      "type": "object",
+      "required": [
+        "id",
+        "slug",
+        "entityType",
+        "title",
+        "provenance",
+        "status",
+        "tags",
+        "audienceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "entityType": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "bodyHtml": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceProvenance"
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/contentStatus"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "audienceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

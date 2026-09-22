@@ -1,0 +1,7 @@
+{
+  "contractVersion": 1,
+  "jsonSchemaDraft": "2020-12",
+  "schemas": [
+    "schemas/v1/common.schema.json"
+  ]
+}
