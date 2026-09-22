@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -107,11 +108,49 @@ def struct_validate_url_parts(raw_url: str, normalized_url: str) -> ParsedUrlPar
     )
 
 
+def canonical_utc_iso(value: datetime) -> str:
+    """Validate and normalize a timezone-aware datetime to canonical UTC text.
+
+    Naive datetimes are rejected with :class:`RegistryValidationError`; aware
+    datetimes are shifted to UTC and rendered as canonical ISO-8601 text
+    (``YYYY-MM-DDTHH:MM:SS.ffffff+00:00``), the single persisted timestamp form.
+    """
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise RegistryValidationError(
+            "timestamp must be timezone-aware; naive datetimes are rejected"
+        )
+    return value.astimezone(UTC).isoformat()
+
+
+def resolve_timestamp(value: datetime | None) -> str:
+    """Return canonical UTC ISO-8601 text for a supplied or current instant.
+
+    ``None`` resolves to ``datetime.now(UTC)``; supplied values are validated
+    by :func:`canonical_utc_iso`.
+    """
+    if value is None:
+        return datetime.now(UTC).isoformat()
+    return canonical_utc_iso(value)
+
+
+def parse_utc_iso(text: str) -> datetime:
+    """Parse canonical UTC ISO-8601 text back into a timezone-aware datetime."""
+    parsed = datetime.fromisoformat(text)
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise RegistryValidationError(
+            f"stored timestamp is not timezone-aware: {text!r}"
+        )
+    return parsed
+
+
 __all__ = [
     "ParsedUrlParts",
     "RegistryError",
     "RegistryNotFoundError",
     "RegistryValidationError",
+    "canonical_utc_iso",
+    "parse_utc_iso",
+    "resolve_timestamp",
     "serialize_config_deterministic",
     "struct_validate_url_parts",
 ]
