@@ -20,7 +20,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-bit_crawler = ["py.typed"]
+bit_crawler = ["py.typed", "db/sql/*.sql"]
 
 [tool.ruff]
 line-length = 88
