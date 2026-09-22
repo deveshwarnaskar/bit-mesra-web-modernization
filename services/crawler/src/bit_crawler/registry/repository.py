@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from bit_crawler.registry.enums import (
@@ -23,6 +23,9 @@ from bit_crawler.registry.models import CrawlRun, DiscoveryRecord, UrlRecord
 from bit_crawler.registry.validation import (
     RegistryNotFoundError,
     RegistryValidationError,
+    canonical_utc_iso,
+    parse_utc_iso,
+    resolve_timestamp,
     serialize_config_deterministic,
     struct_validate_url_parts,
 )
@@ -48,12 +51,7 @@ UrlRow = tuple[
     str | None,
     str | None,
 ]
-CrawlRunRow = tuple[int, str, int, str, str | None, str | None, str | None]
 DiscoveryRow = tuple[int, int, int | None, str, str, int | None, str, str]
-
-
-def _utc_now_iso() -> str:
-    return datetime.now(UTC).isoformat()
 
 
 def _build_url_record(row: UrlRow) -> UrlRecord:
@@ -149,7 +147,7 @@ class RegistryRepository:
     ) -> CrawlRun:
         """Create a crawl run with deterministic canonical config JSON."""
         config_json = serialize_config_deterministic(config)
-        created_at = _utc_now_iso()
+        created_at = resolve_timestamp(None)
         cursor = self._connection.execute(
             "INSERT INTO crawl_runs (created_at, status, config_json, notes) "
             "VALUES (?, ?, ?, ?)",
@@ -207,26 +205,32 @@ class RegistryRepository:
         *,
         classification: UrlClassification = UrlClassification.UNKNOWN,
         crawl_state: CrawlState = CrawlState.PENDING,
-        seen_at: str | None = None,
+        seen_at: datetime | None = None,
     ) -> UrlRecord:
         """Register a normalized URL identity.
 
         ``normalized_url`` is the identity key; the caller has already selected
         it (normalization itself belongs to CRAWL-004). Re-registration returns
         the existing identity and never overwrites the original ``raw_url``.
-        Time bounds are updated deterministically:
+        Time bounds are updated chronologically:
         ``first_seen_at = min(existing, incoming)`` and
-        ``last_seen_at = max(existing, incoming)``. Classification and crawl
-        state are preserved on duplicates; later tickets provide explicit
-        update operations for those.
+        ``last_seen_at = max(existing, incoming)`` as real UTC instants.
+        Classification and crawl state are preserved on duplicates; later
+        tickets provide explicit update operations for those.
+
+        ``seen_at`` must be a timezone-aware :class:`datetime`; naive values are
+        rejected with :class:`RegistryValidationError`. Aware values are
+        normalized to UTC and persisted as canonical ISO-8601 text.
         """
         parts = struct_validate_url_parts(raw_url, normalized_url)
-        seen_at = _utc_now_iso() if seen_at is None else seen_at
+        incoming = parse_utc_iso(resolve_timestamp(seen_at))
 
         existing = self.get_url_by_normalized_url_or_none(normalized_url)
         if existing is not None:
-            first_seen = min(existing.first_seen_at, seen_at)
-            last_seen = max(existing.last_seen_at, seen_at)
+            existing_first = parse_utc_iso(existing.first_seen_at)
+            existing_last = parse_utc_iso(existing.last_seen_at)
+            first_seen = canonical_utc_iso(min(existing_first, incoming))
+            last_seen = canonical_utc_iso(max(existing_last, incoming))
             needs_time_update = (
                 first_seen != existing.first_seen_at
                 or last_seen != existing.last_seen_at
@@ -238,6 +242,7 @@ class RegistryRepository:
                 )
             return self.get_url(existing.id)
 
+        seen_at_text = canonical_utc_iso(incoming)
         cursor = self._connection.execute(
             "INSERT INTO urls ("
             "raw_url, normalized_url, scheme, host, path, query, "
@@ -252,8 +257,8 @@ class RegistryRepository:
                 parts.query,
                 classification.value,
                 crawl_state.value,
-                seen_at,
-                seen_at,
+                seen_at_text,
+                seen_at_text,
             ),
         )
         url_id = cursor.lastrowid
@@ -314,7 +319,7 @@ class RegistryRepository:
         crawl_run_id: int | None = None,
         source_ref: str = "",
         parent_url_id: int | None = None,
-        discovered_at: str | None = None,
+        discovered_at: datetime | None = None,
     ) -> DiscoveryRecord:
         """Record one discovery observation event.
 
@@ -322,8 +327,12 @@ class RegistryRepository:
         existing record and inserts nothing; the original ``discovered_at`` is
         preserved. Different source types, parent URLs, raw spellings, and
         crawl runs remain separate.
+
+        ``discovered_at`` must be a timezone-aware :class:`datetime`; naive
+        values are rejected with :class:`RegistryValidationError`. Aware values
+        are normalized to UTC and persisted as canonical ISO-8601 text.
         """
-        discovered_at = _utc_now_iso() if discovered_at is None else discovered_at
+        discovered_at_text = resolve_timestamp(discovered_at)
         identity_columns = (
             "url_id",
             "COALESCE(crawl_run_id, 0)",
@@ -360,7 +369,7 @@ class RegistryRepository:
                 source_ref,
                 parent_url_id,
                 discovered_raw_url,
-                discovered_at,
+                discovered_at_text,
             ),
         )
         discovery_id = cursor.lastrowid

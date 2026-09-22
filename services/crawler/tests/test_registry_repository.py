@@ -9,6 +9,7 @@ used.
 from __future__ import annotations
 
 import sqlite3
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -41,9 +42,16 @@ def repo(tmp_path: Path) -> tuple[RegistryRepository, sqlite3.Connection]:
         connection.close()
 
 
-FIXED = "2026-01-01T00:00:00+00:00"
-EARLY = "2026-01-01T00:00:00+00:00"
-LATE = "2026-01-02T00:00:00+00:00"
+FIXED = datetime(2026, 1, 1, tzinfo=UTC)
+EARLY = datetime(2026, 1, 1, tzinfo=UTC)
+LATE = datetime(2026, 1, 2, tzinfo=UTC)
+
+
+def canonical(dt: datetime) -> str:
+    """Canonical UTC ISO-8601 text for a timezone-aware datetime."""
+    return dt.astimezone(UTC).isoformat()
+
+
 HOME = "https://bitmesra.ac.in/"
 ADMISSIONS = "https://bitmesra.ac.in/admission"
 
@@ -146,14 +154,14 @@ def test_duplicate_registration_updates_first_seen_at_earliest(
     repository, _ = repo
     repository.register_url(HOME, HOME, seen_at=LATE)
     record = repository.register_url(HOME, HOME, seen_at=EARLY)
-    assert record.first_seen_at == EARLY
+    assert record.first_seen_at == canonical(EARLY)
 
 
 def test_duplicate_registration_updates_last_seen_at_latest(repo: object) -> None:
     repository, _ = repo
     repository.register_url(HOME, HOME, seen_at=EARLY)
     record = repository.register_url(HOME, HOME, seen_at=LATE)
-    assert record.last_seen_at == LATE
+    assert record.last_seen_at == canonical(LATE)
 
 
 def test_duplicate_registration_does_not_downgrade_classification(
@@ -358,7 +366,7 @@ def test_duplicate_discovery_preserves_original_discovered_at(repo: object) -> N
         url.id, DiscoverySourceType.OFFICIAL_SITEMAP, HOME, discovered_at=LATE
     )
     assert second.id == first.id
-    assert second.discovered_at == EARLY
+    assert second.discovered_at == canonical(EARLY)
 
 
 def test_discovery_preserves_crawl_run_partitioning(repo: object) -> None:
@@ -443,3 +451,101 @@ def test_not_found_discovery_raises(repo: object) -> None:
     repository, _ = repo
     with pytest.raises(RegistryNotFoundError):
         repository.get_discovery(123456)
+
+
+# ----------------------------------------------------------------------
+# Canonical UTC timestamp policy
+# ----------------------------------------------------------------------
+
+
+def test_aware_utc_datetime_is_accepted_and_persisted(repo: object) -> None:
+    repository, _ = repo
+    record = repository.register_url(HOME, HOME, seen_at=FIXED)
+    assert record.first_seen_at == canonical(FIXED)
+    assert record.last_seen_at == canonical(FIXED)
+
+
+def test_aware_non_utc_datetime_is_normalized_to_utc(repo: object) -> None:
+    repository, _ = repo
+    shifted = datetime(
+        2026, 1, 1, 5, 30, tzinfo=timezone(timedelta(hours=5, minutes=30))
+    )
+    record = repository.register_url(HOME, HOME, seen_at=shifted)
+    assert record.first_seen_at == "2026-01-01T00:00:00+00:00"
+
+
+def test_naive_datetime_is_rejected_for_url(repo: object) -> None:
+    repository, _ = repo
+    with pytest.raises(RegistryValidationError, match="timezone-aware"):
+        repository.register_url(HOME, HOME, seen_at=datetime(2026, 1, 1))
+
+
+def test_first_seen_at_is_chronological_not_textual(repo: object) -> None:
+    repository, _ = repo
+    later_instant = datetime(2026, 1, 1, 12, tzinfo=timezone(timedelta(hours=-5)))
+    earlier_instant = datetime(2026, 1, 1, 13, tzinfo=timezone(timedelta(hours=2)))
+    assert "2026-01-01T13:00:00+02:00" > "2026-01-01T12:00:00-05:00"
+    repository.register_url(HOME, HOME, seen_at=later_instant)
+    record = repository.register_url(HOME, HOME, seen_at=earlier_instant)
+    assert record.first_seen_at == "2026-01-01T11:00:00+00:00"
+    assert record.last_seen_at == "2026-01-01T17:00:00+00:00"
+
+
+def test_last_seen_at_is_chronological_not_textual(repo: object) -> None:
+    repository, _ = repo
+    earlier_instant = datetime(2026, 1, 1, 13, tzinfo=timezone(timedelta(hours=2)))
+    later_instant = datetime(2026, 1, 1, 12, tzinfo=timezone(timedelta(hours=-5)))
+    repository.register_url(HOME, HOME, seen_at=earlier_instant)
+    record = repository.register_url(HOME, HOME, seen_at=later_instant)
+    assert record.first_seen_at == "2026-01-01T11:00:00+00:00"
+    assert record.last_seen_at == "2026-01-01T17:00:00+00:00"
+
+
+def test_duplicate_registration_keeps_earliest_and_latest_across_offsets(
+    repo: object,
+) -> None:
+    repository, _ = repo
+    earliest = datetime(2026, 1, 1, tzinfo=UTC)
+    latest = datetime(2026, 1, 2, 3, 0, tzinfo=timezone(timedelta(hours=5, minutes=30)))
+    repository.register_url(HOME, HOME, seen_at=latest)
+    record = repository.register_url(HOME, HOME, seen_at=earliest)
+    assert record.first_seen_at == canonical(earliest)
+    assert record.last_seen_at == canonical(latest)
+
+
+def test_discovery_timestamp_is_canonicalized_to_utc(repo: object) -> None:
+    repository, _ = repo
+    url = repository.register_url(HOME, HOME, seen_at=FIXED)
+    shifted = datetime(
+        2026, 1, 1, 5, 30, tzinfo=timezone(timedelta(hours=5, minutes=30))
+    )
+    discovery = repository.record_discovery(
+        url.id, DiscoverySourceType.OFFICIAL_SITEMAP, HOME, discovered_at=shifted
+    )
+    assert discovery.discovered_at == "2026-01-01T00:00:00+00:00"
+
+
+def test_naive_datetime_is_rejected_for_discovery(repo: object) -> None:
+    repository, _ = repo
+    url = repository.register_url(HOME, HOME, seen_at=FIXED)
+    with pytest.raises(RegistryValidationError, match="timezone-aware"):
+        repository.record_discovery(
+            url.id,
+            DiscoverySourceType.OFFICIAL_SITEMAP,
+            HOME,
+            discovered_at=datetime(2026, 1, 1),
+        )
+
+
+def test_generated_timestamps_are_aware_utc_canonical_text(repo: object) -> None:
+    repository, _ = repo
+    run = repository.create_crawl_run({"a": 1})
+    parsed = datetime.fromisoformat(run.created_at)
+    assert parsed.tzinfo is not None
+    assert run.created_at.endswith("+00:00")
+    record = repository.register_url(HOME, HOME)
+    assert record.first_seen_at.endswith("+00:00")
+    discovery = repository.record_discovery(
+        record.id, DiscoverySourceType.OFFICIAL_SITEMAP, HOME
+    )
+    assert discovery.discovered_at.endswith("+00:00")
