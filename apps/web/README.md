@@ -5,7 +5,7 @@ This package (`apps/web`) contains the Next.js App Router public website moderni
 ## Prerequisites
 
 - **Node.js**: >= 20.9.0 (tested on Node v20.20.2 LTS; minimum supported engine: `>=20.9.0`)
-- **pnpm**: >= 9.x / 12.x (declared packageManager: `pnpm@12.5.1`)
+- **pnpm**: >= 10.x (declared packageManager: `pnpm@10.34.5`)
 
 ## Setup & Development
 
