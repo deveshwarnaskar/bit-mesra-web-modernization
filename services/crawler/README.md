@@ -234,6 +234,26 @@ prescribed crawl action, and machine-readable reasons.
   `raw_url` must match the caller's `raw_url` exactly or `ValueError` is raised.
 - **Pure and offline** — Zero network access and zero database interactions.
 
+## Robots policy (CRAWL-008)
+
+`bit_crawler.robots.evaluate_robots_response(status_code, body=None, *, retry_after=None)`
+and `bit_crawler.robots.evaluate_robots_failure(reason=...)` interpret observed
+robots HTTP response outcomes and network failures deterministically, returning
+an immutable `RobotsDecision`.
+
+- **Master spec status mapping** —
+  - `HTTP 200` -> `PARSE_AND_OBEY` (`AVAILABLE`): Parses supplied body and obeys rules.
+  - `HTTP 404 / 410` -> `CONTINUE_PUBLIC_ONLY` (`MISSING`): Records missing robots; crawler continues under public-only scope policy.
+  - `HTTP 401 / 403` -> `STOP_HOST_REVIEW` (`ACCESS_DENIED`): Halts crawling on host; flags review required.
+  - `HTTP 429` -> `BACK_OFF` (`RATE_LIMITED`): Preserves caller-supplied `Retry-After` without inventing arbitrary delays.
+  - `HTTP 500-599` -> `STOP_HOST_REVIEW` (`SERVER_ERROR`): Halts host crawl; requires human review.
+  - Unexpected statuses / redirects -> `REVIEW` (`UNEXPECTED_STATUS`).
+- **Terminal network failure** — `evaluate_robots_failure()` returns `REVIEW` (`NETWORK_FAILURE`).
+- **Core safety invariant** — A robots failure NEVER grants unrestricted crawling permission. `is_path_allowed()` returns `False` for any failed robots evaluation.
+- **Crawler user-agent** — Uses default project-neutral identifier `bit-mesra-modernization-crawler` (`DEFAULT_USER_AGENT`), never impersonating external search engines or browsers. Exact user-agent group matching takes precedence over wildcard `*`.
+- **Parser and matching scope** — Implements the deterministic robots matching subset required by CRAWL-008, including case-sensitive path matching, longest-match precedence, and Allow-over-Disallow tie handling without live network access. Supports `User-agent`, `Disallow`, `Allow`, `Sitemap`, comments, CRLF/LF line endings, and surfaces syntax errors. An empty `Disallow:` directive contributes no restriction of its own and does NOT erase previously declared Disallow rules in the same group.
+- **Pure and offline** — Zero network calls and zero database operations.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -277,7 +297,8 @@ pytest
 - URL normalization (`bit_crawler.normalization`) exists and is identity-only;
   sitemap parsing (`bit_crawler.sitemap`) is offline and deterministic;
   scope policy (`bit_crawler.scope`) evaluates boundaries deterministically
-  and offline; HTTP fetching, link extraction, and discovery scheduling
+  and offline; robots policy (`bit_crawler.robots`) interprets robots outcomes
+  offline; HTTP fetching, link extraction, and discovery scheduling
   belong to CRAWL-009+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
