@@ -251,7 +251,7 @@ an immutable `RobotsDecision`.
 - **Terminal network failure** — `evaluate_robots_failure()` returns `REVIEW` (`NETWORK_FAILURE`).
 - **Core safety invariant** — A robots failure NEVER grants unrestricted crawling permission. `is_path_allowed()` returns `False` for any failed robots evaluation.
 - **Crawler user-agent** — Uses default project-neutral identifier `bit-mesra-modernization-crawler` (`DEFAULT_USER_AGENT`), never impersonating external search engines or browsers. Exact user-agent group matching takes precedence over wildcard `*`.
-- **Parser scope** — Conforms to RFC 9309 path prefix and longest-match precedence without live network access. Supports `User-agent`, `Disallow`, `Allow`, empty `Disallow` resets, comments, CRLF/LF line endings, and case-sensitive path evaluation.
+- **Parser and matching scope** — Implements the deterministic robots matching subset required by CRAWL-008, including case-sensitive path matching, longest-match precedence, and Allow-over-Disallow tie handling without live network access. Supports `User-agent`, `Disallow`, `Allow`, `Sitemap`, comments, CRLF/LF line endings, and surfaces syntax errors. An empty `Disallow:` directive contributes no restriction of its own and does NOT erase previously declared Disallow rules in the same group.
 - **Pure and offline** — Zero network calls and zero database operations.
 
 ## Requirements
