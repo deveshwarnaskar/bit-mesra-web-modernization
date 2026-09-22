@@ -1,24 +1,24 @@
 # BIT Mesra Public Web Modernization — Web Application Foundation
 
-This package (`apps/web`) contains the Next.js App Router public website modernization prototype for BIT Mesra.
+This package (`apps/web`) contains the Next.js App Router public website modernization prototype for BIT Mesra, upgraded to the supported Next.js 16 Active LTS baseline.
 
 ## Prerequisites
 
-- **Node.js**: >= 20.x LTS (tested on Node v20.20.2)
-- **pnpm**: >= 9.x / 12.x (tested on pnpm v12.5.1)
+- **Node.js**: >= 20.9.0 (tested on Node v20.20.2 LTS; minimum supported engine: `>=20.9.0`)
+- **pnpm**: >= 10.x (declared packageManager: `pnpm@10.34.5`)
 
 ## Setup & Development
 
 From within `apps/web`:
 
 ```bash
-# Install dependencies
+# Install dependencies and update lockfile
 pnpm install
 
 # Start development server
 pnpm dev
 
-# Run ESLint validation
+# Run ESLint validation (native flat config)
 pnpm lint
 
 # Run strict TypeScript check
