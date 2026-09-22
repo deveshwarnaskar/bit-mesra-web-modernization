@@ -3,14 +3,14 @@ import { RouteShell } from "@/components/RouteShell";
 
 export const metadata: Metadata = {
   title: "Academics | BIT Mesra Modernization Prototype",
-  description: "Prototype route shell for academic departments and programmes. Awaiting verified public institutional content.",
+  description: "Prototype route for verified public academic information. Content pending integration.",
 };
 
 export default function AcademicsPage() {
   return (
     <RouteShell
       title="Academics"
-      description="Prototype route shell for academic departments, degree programmes, curriculum structures, and faculties."
+      description="Prototype route for verified public academic information. Content pending integration."
     />
   );
 }

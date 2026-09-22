@@ -39,16 +39,16 @@ pnpm start
 Top-level architectural route shells established with neutral prototype metadata and the reusable `<RouteShell />` presentation component:
 
 - `/` — Modernization prototype homepage shell
-- `/about` — Institute overview and governance shell
-- `/admissions` — Admissions guidelines and schedules shell
-- `/academics` — Academic departments and programmes shell
-- `/research` — Research centres and publications shell
-- `/campus-life` — Student life and facilities shell
-- `/placements` — Career services and recruitment shell
-- `/notices` — Official circulars and notifications shell
-- `/events` — Institutional conferences and seminars shell
-- `/campuses` — Main and extension campuses shell
-- `/faculty` — Public faculty directory shell
+- `/about` — Institutional information shell
+- `/admissions` — Admissions information shell
+- `/academics` — Academic information shell
+- `/research` — Research information shell
+- `/campus-life` — Campus-life information shell
+- `/placements` — Placement and career-services shell
+- `/notices` — Notices and announcements shell
+- `/events` — Event information shell
+- `/campuses` — Campus information shell
+- `/faculty` — Faculty information shell
 - `/search` — Site search boundary shell
 
 ## Architectural Rules

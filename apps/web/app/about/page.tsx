@@ -3,14 +3,14 @@ import { RouteShell } from "@/components/RouteShell";
 
 export const metadata: Metadata = {
   title: "About | BIT Mesra Modernization Prototype",
-  description: "Prototype route shell for institute overview and governance. Awaiting verified public institutional content.",
+  description: "Prototype route for verified public institutional information. Content pending integration.",
 };
 
 export default function AboutPage() {
   return (
     <RouteShell
       title="About BIT Mesra"
-      description="Prototype route shell for institute background, leadership, governance, and institutional structure."
+      description="Prototype route for verified public institutional information. Content pending integration."
     />
   );
 }

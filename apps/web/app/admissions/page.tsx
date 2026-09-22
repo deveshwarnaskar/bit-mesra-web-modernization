@@ -3,14 +3,14 @@ import { RouteShell } from "@/components/RouteShell";
 
 export const metadata: Metadata = {
   title: "Admissions | BIT Mesra Modernization Prototype",
-  description: "Prototype route shell for admissions information. Awaiting verified public institutional content.",
+  description: "Prototype route for verified public admissions information. Content pending integration.",
 };
 
 export default function AdmissionsPage() {
   return (
     <RouteShell
       title="Admissions"
-      description="Prototype route shell for undergraduate, postgraduate, and doctoral admission guidelines and schedules."
+      description="Prototype route for verified public admissions information. Content pending integration."
     />
   );
 }
