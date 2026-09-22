@@ -34,6 +34,23 @@ pnpm build
 pnpm start
 ```
 
+## Public Route Structure (WEB-002)
+
+Top-level architectural route shells established with neutral prototype metadata and the reusable `<RouteShell />` presentation component:
+
+- `/` — Modernization prototype homepage shell
+- `/about` — Institutional information shell
+- `/admissions` — Admissions information shell
+- `/academics` — Academic information shell
+- `/research` — Research information shell
+- `/campus-life` — Campus-life information shell
+- `/placements` — Placement and career-services shell
+- `/notices` — Notices and announcements shell
+- `/events` — Event information shell
+- `/campuses` — Campus information shell
+- `/faculty` — Faculty information shell
+- `/search` — Site search boundary shell
+
 ## Architectural Rules
 
 1. **Server Components by Default**: All layout and page components render on the server. The `"use client"` directive is restricted to interactive controls requiring browser events.
