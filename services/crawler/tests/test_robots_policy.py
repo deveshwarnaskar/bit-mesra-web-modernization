@@ -1,9 +1,9 @@
 """Deterministic tests for robots.txt decision policy and parser (CRAWL-008).
 
-Verifies master-spec HTTP status transitions, RFC 9309 parsing semantics,
+Verifies master-spec HTTP status transitions, robots parsing semantics,
 longest-match rule precedence, exact vs wildcard agent precedence, and the
-core safety invariant that robots failures never grant unrestricted access.
-Pure offline tests with zero networking and zero database operations.
+core safety invariant that robots failures and parse syntax errors never grant
+unrestricted access. Pure offline tests with zero networking and zero database.
 """
 
 from __future__ import annotations
@@ -173,7 +173,7 @@ def test_unexpected_http_status_triggers_review(status_code: int) -> None:
 
 
 # =============================================================================
-# 7. Core Safety Invariant: Failure != Permission
+# 7. Core Safety Invariant: Failure & Malformed != Permission
 # =============================================================================
 
 
@@ -186,6 +186,8 @@ def test_unexpected_http_status_triggers_review(status_code: int) -> None:
         evaluate_robots_response(403),
         evaluate_robots_response(429),
         evaluate_robots_response(301),
+        evaluate_robots_response(200, "User-agent: *\nTHIS HAS NO COLON"),
+        evaluate_robots_response(200, "THIS FILE HAS NO VALID ROBOTS DIRECTIVES"),
         evaluate_robots_failure(),
         None,
     ],
@@ -274,7 +276,7 @@ def test_multiple_user_agents_in_one_group() -> None:
 
 
 # =============================================================================
-# 9. Disallow and Allow Rules Semantics
+# 9. Disallow and Allow Rules Semantics (Blocker 1 Fixes)
 # =============================================================================
 
 
@@ -296,16 +298,29 @@ def test_disallow_specific_path() -> None:
     assert is_path_allowed(parsed, "/") is True
 
 
-def test_empty_disallow_clears_restrictions() -> None:
-    """Empty Disallow: means unrestricted access."""
-    body = f"""
-    User-agent: {DEFAULT_USER_AGENT}
-    Disallow: /
+def test_empty_disallow_does_not_clear_prior_disallows() -> None:
+    """Empty Disallow: must NOT erase or replace earlier Disallow rules in the group."""
+    body = """
+    User-agent: *
+    Disallow: /private
     Disallow:
     """
-    parsed = parse_robots_txt(body)
-    assert is_path_allowed(parsed, "/", user_agent=DEFAULT_USER_AGENT) is True
-    assert is_path_allowed(parsed, "/admin", user_agent=DEFAULT_USER_AGENT) is True
+    decision = evaluate_robots_response(200, body)
+    assert decision.action == RobotsAction.PARSE_AND_OBEY
+    assert is_path_allowed(decision, "/private") is False
+    assert is_path_allowed(decision, "/public") is True
+
+
+def test_empty_disallow_by_itself() -> None:
+    """Empty Disallow by itself imposes no restriction; public paths are allowed."""
+    body = """
+    User-agent: *
+    Disallow:
+    """
+    decision = evaluate_robots_response(200, body)
+    assert decision.action == RobotsAction.PARSE_AND_OBEY
+    assert is_path_allowed(decision, "/public") is True
+    assert is_path_allowed(decision, "/anything") is True
 
 
 def test_allow_override() -> None:
@@ -338,7 +353,7 @@ def test_longest_matching_rule_precedence() -> None:
 
 
 def test_tie_between_allow_and_disallow_favors_allow() -> None:
-    """RFC 9309: When Allow and Disallow have equal length, Allow wins."""
+    """When Allow and Disallow have equal length, Allow wins."""
     body = """
     User-agent: *
     Disallow: /path
@@ -363,7 +378,7 @@ def test_path_case_is_preserved() -> None:
 
 
 # =============================================================================
-# 10. Parser Edge Cases: Comments, Formatting, Malformed Lines
+# 10. Parser Edge Cases: Comments, Formatting, Malformed Lines (Blocker 2 Fixes)
 # =============================================================================
 
 
@@ -415,33 +430,60 @@ def test_unknown_directives_preserved_without_crashing() -> None:
     assert any("request-rate" in w for w in parsed.warnings)
 
 
-def test_malformed_lines_handled_conservatively() -> None:
+def test_malformed_syntax_triggers_conservative_review() -> None:
+    """HTTP 200 with syntax errors must result in REVIEW and disallow crawling."""
     body = """
     User-agent: *
     THIS LINE HAS NO COLON
-    Disallow: /blocked
+    Disallow: /private
     """
     parsed = parse_robots_txt(body)
     assert parsed.has_syntax_errors is True
     assert any("malformed_line" in w for w in parsed.warnings)
-    assert is_path_allowed(parsed, "/blocked") is False
 
     decision = evaluate_robots_response(200, body)
-    assert decision.action == RobotsAction.PARSE_AND_OBEY
+    assert decision.action == RobotsAction.REVIEW
+    assert decision.availability == RobotsAvailability.AVAILABLE
     assert "syntax_errors_present" in decision.reasons
     assert len(decision.warnings) > 0
+    # Must NOT permit crawling!
+    assert is_path_allowed(decision, "/private") is False
+    assert is_path_allowed(decision, "/public") is False
 
 
-def test_rule_without_user_agent_recorded_in_warnings() -> None:
+def test_file_with_no_valid_robots_directives_triggers_review() -> None:
+    """File with no valid directives triggers REVIEW and rejects crawling."""
+    body = "THIS FILE HAS NO VALID ROBOTS DIRECTIVES"
+    decision = evaluate_robots_response(200, body)
+    assert decision.action == RobotsAction.REVIEW
+    assert decision.availability == RobotsAvailability.AVAILABLE
+    assert is_path_allowed(decision, "/public") is False
+    assert is_path_allowed(decision, "/anything") is False
+
+
+def test_valid_robots_remains_parse_and_obey() -> None:
+    """A cleanly formatted robots.txt must remain PARSE_AND_OBEY."""
+    body = """
+    User-agent: *
+    Disallow: /private
+    """
+    decision = evaluate_robots_response(200, body)
+    assert decision.action == RobotsAction.PARSE_AND_OBEY
+    assert is_path_allowed(decision, "/private") is False
+    assert is_path_allowed(decision, "/public") is True
+
+
+def test_rule_without_user_agent_triggers_review() -> None:
     body = """
     Disallow: /orphan
     User-agent: *
     Disallow: /proper
     """
-    parsed = parse_robots_txt(body)
-    assert parsed.has_syntax_errors is True
-    assert any("rule_without_user_agent" in w for w in parsed.warnings)
-    assert is_path_allowed(parsed, "/proper") is False
+    decision = evaluate_robots_response(200, body)
+    assert decision.action == RobotsAction.REVIEW
+    assert any("rule_without_user_agent" in w for w in decision.warnings)
+    assert is_path_allowed(decision, "/proper") is False
+    assert is_path_allowed(decision, "/public") is False
 
 
 # =============================================================================

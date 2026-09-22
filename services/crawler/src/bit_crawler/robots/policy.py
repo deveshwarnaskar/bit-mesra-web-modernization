@@ -27,7 +27,7 @@ def _is_path_allowed_by_rules(
 ) -> bool:
     """Evaluate path against matching user-agent rules in ParsedRobots.
 
-    Precedence follows RFC 9309:
+    Precedence:
         1. Specific user-agent group matching takes precedence over wildcard '*'.
         2. Within the active group, the matching rule with the longest path
            pattern wins.
@@ -99,15 +99,16 @@ def is_path_allowed(
     """Determine whether path is allowed under the evaluated robots policy.
 
     Safety Invariant:
-        A failed robots evaluation (5xx, 401, 403, 429, network failure, or
-        None) NEVER grants unrestricted crawling permission; it returns False.
+        A failed robots evaluation (5xx, 401, 403, 429, network failure,
+        syntax errors / review required, or None) NEVER grants unrestricted
+        crawling permission; it returns False.
     """
     if target is None:
         return False
 
     if isinstance(target, RobotsDecision):
         if target.action == RobotsAction.PARSE_AND_OBEY:
-            if target.parsed_robots is None:
+            if target.parsed_robots is None or target.parsed_robots.has_syntax_errors:
                 return False
             return _is_path_allowed_by_rules(
                 target.parsed_robots, path, user_agent=user_agent
@@ -119,6 +120,9 @@ def is_path_allowed(
         else:
             # STOP_HOST_REVIEW, BACK_OFF, REVIEW -> access disallowed
             return False
+
+    if target.has_syntax_errors:
+        return False
 
     return _is_path_allowed_by_rules(target, path, user_agent=user_agent)
 
@@ -132,7 +136,9 @@ def evaluate_robots_response(
     """Evaluate an observed robots.txt HTTP response deterministically.
 
     Master Spec Transition Rules:
-        - HTTP 200: Parse supplied body and obey parsed rules.
+        - HTTP 200: Parse supplied body and obey parsed rules if valid. If syntax
+          errors or malformed directives are present, conservatively return REVIEW
+          to prevent unrestricted crawl permission.
         - HTTP 404 / 410: Record missing; continue with public-only policy.
         - HTTP 401 / 403: Stop host; mark review-required.
         - HTTP 429: Stop host / back off; preserve Retry-After if supplied.
@@ -140,15 +146,25 @@ def evaluate_robots_response(
         - Unexpected HTTP status: Conservative review-required.
 
     Safety Invariant:
-        No HTTP failure silently becomes unrestricted crawling.
+        No HTTP failure or parse error silently becomes unrestricted crawling.
     """
-    # 1. HTTP 200: Parse and obey
+    # 1. HTTP 200: Parse and obey (or conservative Review if syntax errors)
     if status_code == 200:
         body_content = body if body is not None else ""
         parsed = parse_robots_txt(body_content)
         reasons: list[str] = ["http_200", "robots_available"]
+
         if parsed.has_syntax_errors:
             reasons.append("syntax_errors_present")
+            return RobotsDecision(
+                action=RobotsAction.REVIEW,
+                availability=RobotsAvailability.AVAILABLE,
+                status_code=200,
+                reasons=tuple(reasons),
+                retry_after=None,
+                parsed_robots=parsed,
+                warnings=parsed.warnings,
+            )
 
         return RobotsDecision(
             action=RobotsAction.PARSE_AND_OBEY,

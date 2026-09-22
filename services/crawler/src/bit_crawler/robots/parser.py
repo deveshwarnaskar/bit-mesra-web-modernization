@@ -1,7 +1,8 @@
 """Deterministic, offline parser for robots.txt files (CRAWL-008).
 
-Conforms to RFC 9309 semantics without network requests. Parses user-agent
-groups, Disallow and Allow directives, comments, sitemaps, and malformed lines.
+Implements the required subset of robots parsing without network requests.
+Parses user-agent groups, Disallow and Allow directives, comments, sitemaps,
+and surfaces malformed lines.
 """
 
 from __future__ import annotations
@@ -21,9 +22,9 @@ def parse_robots_txt(content: str | bytes) -> ParsedRobots:
         - Supports CRLF and LF line breaks.
         - Handles multiple User-agent lines sharing a single rule group.
         - Multiple rule groups separated by new User-agent lines.
-        - Empty 'Disallow:' clears prior disallow rules for the current group.
+        - Empty 'Disallow:' contributes no restriction and does not erase prior rules.
         - Unknown directives safely recorded in warnings without crashing.
-        - Malformed lines (missing colon) recorded in warnings.
+        - Malformed lines (missing colon or agent) flagged as syntax errors.
         - Zero network access.
     """
     warnings: list[str] = []
@@ -102,10 +103,9 @@ def parse_robots_txt(content: str | bytes) -> ParsedRobots:
                 continue
 
             if not value:
-                # Empty Disallow clears all previous Disallow directives
-                # in the current record (RFC 9309 section 2.2.1)
-                current_rules = [r for r in current_rules if r.is_allow]
-                current_rules.append(PathRule(path_pattern="", is_allow=True))
+                # Empty Disallow contributes no restriction and does NOT
+                # erase or replace earlier Disallow rules in the group.
+                pass
             else:
                 current_rules.append(PathRule(path_pattern=value, is_allow=False))
 
@@ -132,6 +132,13 @@ def parse_robots_txt(content: str | bytes) -> ParsedRobots:
             warnings.append(f"unknown_directive:{directive}")
 
     flush_current_group()
+
+    # If there was non-comment text, but no User-agent directives were ever found:
+    has_any_user_agent = any(g.user_agents for g in groups)
+    has_non_comment_lines = any(line.split("#", 1)[0].strip() for line in lines)
+    if has_non_comment_lines and not has_any_user_agent:
+        warnings.append("no_user_agent_groups_found")
+        has_syntax_errors = True
 
     return ParsedRobots(
         raw_text=text,
