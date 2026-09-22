@@ -90,6 +90,9 @@ export interface Notice extends BaseEntity {
   readonly entityType: "notice";
   readonly publishedAt?: string;
   readonly documentIds: readonly string[];
+  readonly departmentIds: readonly string[];
+  readonly campusIds: readonly string[];
+  readonly programIds: readonly string[];
 }
 
 /**
@@ -136,7 +139,6 @@ export interface NoticeFilters {
  * Minimal filter criteria for event queries.
  */
 export interface EventFilters {
-  readonly campusId?: string;
   readonly status?: ContentStatus;
 }
 
