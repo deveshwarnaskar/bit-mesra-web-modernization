@@ -199,6 +199,41 @@ records, outlink rows/destinations, unique normalized identities touched, and
 review issues. It uses only the existing sitemap parser, URL normalizer, and
 `RegistryRepository.register_url` / `record_discovery`; no migrations are added.
 
+## Scope policy (CRAWL-007)
+
+`bit_crawler.scope.evaluate_scope(raw_url, *, normalization_result=None)`
+evaluates a URL against crawl boundary rules deterministically and offline,
+returning an immutable `ScopeDecision` with host scope, classification,
+prescribed crawl action, and machine-readable reasons.
+
+- **Precedence order** — Classification strictly enforces safety precedence:
+  malformed input → host scope → protected-service detection → document
+  detection → asset detection → public page fallback.
+- **Safety precedence** — Protected-service evidence strictly supersedes
+  file-extension matching. For example, `/login/manual.pdf`, `/erp/app.js`, and
+  `/webmail/help.css` classify as `PROTECTED_SERVICE` + `REGISTER_ONLY`, never
+  as `DOCUMENT` or `ASSET`.
+- **Boundary-aware token matching** — Protected terms (`login`, `signin`,
+  `sign-in`, `auth`, `oauth`, `authentication`, `account`, `password`,
+  `webmail`, `erp`) match discrete path segments, delimited tokens, and query
+  parameter keys/values across a single-pass percent-decoded safety inspection
+  view without mutating raw or canonical URL identity. Words containing
+  protected substrings like `/accounting`, `/author`, `/oauthresearch`,
+  `/students`, `/fees`, `/admissions`, and `/placement` are not falsely flagged.
+- **Host scope rules** — The exact allowed host is `bitmesra.ac.in` (and the
+  canonicalized `www.bitmesra.ac.in` alias). Subdomains (`*.bitmesra.ac.in`) map
+  to `DISALLOWED_SUBDOMAIN` + `REGISTER_ONLY` (`PROTECTED_SERVICE` if protected
+  tokens exist, otherwise `OTHER`). External hosts map to `EXTERNAL` +
+  `REGISTER_ONLY` (`EXTERNAL_SERVICE` for recognized service hosts, otherwise
+  `EXTERNAL_REFERENCE`).
+- **Documents & assets** — Case-insensitive document extensions (`.pdf`, `.doc`,
+  `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`) map to `DOCUMENT` + `REGISTER_ONLY`.
+  Images and scripts map to `ASSET` + `REGISTER_ONLY`. Styles and fonts map to
+  `ASSET` + `IGNORE_CONTENT`.
+- **Normalization consistency** — When a `normalization_result` is passed, its
+  `raw_url` must match the caller's `raw_url` exactly or `ValueError` is raised.
+- **Pure and offline** — Zero network access and zero database interactions.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -240,7 +275,9 @@ pytest
 - The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
   business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
 - URL normalization (`bit_crawler.normalization`) exists and is identity-only;
-  sitemap parsing (`bit_crawler.sitemap`) is offline and deterministic; HTTP
-  fetching, link extraction, and discovery scheduling belong to CRAWL-009+.
+  sitemap parsing (`bit_crawler.sitemap`) is offline and deterministic;
+  scope policy (`bit_crawler.scope`) evaluates boundaries deterministically
+  and offline; HTTP fetching, link extraction, and discovery scheduling
+  belong to CRAWL-009+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
