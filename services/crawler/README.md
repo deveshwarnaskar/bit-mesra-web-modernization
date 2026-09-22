@@ -47,13 +47,18 @@ mismatch) or whose description changes (name mismatch) by raising
 
 ### Transaction ownership
 
-Migration files must NOT contain their own `BEGIN`, `COMMIT`, or `ROLLBACK`
-transaction-control statements. SQLite autocommit is disabled during a run and
-the runner wraps each migration together with its `schema_migrations` history
-record in a single transaction. Keeping transaction control exclusively inside
-the runner makes rollback behavior deterministic and testable; embedding
-`BEGIN`/`COMMIT` in a migration would unwind the runner's transaction boundary
-and corrupt the history record it writes alongside the migration.
+The connection is opened with `sqlite3.connect(..., autocommit=True)`, so there
+is no implicit SQLite transaction around individual statements. The migration
+runner explicitly executes `BEGIN` before each migration, runs the migration
+SQL and writes its `schema_migrations` history record, then closes the
+transaction with `COMMIT` (or `ROLLBACK` on failure). While that explicit
+transaction is active, the migration SQL and its history record are committed
+atomically. Keeping transaction control exclusively inside the runner makes
+rollback behavior deterministic and testable; embedding
+`BEGIN`/`COMMIT`/`ROLLBACK` in a migration would unwind the runner's
+transaction boundary and corrupt the history record it writes alongside the
+migration. Migration SQL files therefore must NOT contain their own `BEGIN`,
+`COMMIT`, or `ROLLBACK` statement.
 
 ## Requirements
 
