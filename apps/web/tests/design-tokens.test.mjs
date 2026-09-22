@@ -248,3 +248,59 @@ test("design-tokens - invariant: package.json dependencies remain unchanged", ()
     "No new runtime dependencies may be added"
   );
 });
+
+// 16. Tailwind v4 @theme font-size namespace mappings (--text-body-*)
+test("design-tokens - @theme contains --text-body-* font-size mappings", () => {
+  const themeMatch = cssContent.match(/@theme\s*(?:inline\s*)?\{([\s\S]*?)\}/);
+  assert.ok(themeMatch, "globals.css must declare an @theme block");
+  const themeBlock = themeMatch[1];
+
+  const bodySizes = ["xs", "sm", "md", "lg"];
+  for (const size of bodySizes) {
+    const token = `--text-body-${size}`;
+    assert.ok(
+      themeBlock.includes(`${token}: var(--font-size-body-${size});`),
+      `@theme must map ${token} to var(--font-size-body-${size})`
+    );
+  }
+});
+
+// 17. Tailwind v4 @theme font-size namespace mappings (--text-heading-*)
+test("design-tokens - @theme contains --text-heading-* font-size mappings", () => {
+  const themeMatch = cssContent.match(/@theme\s*(?:inline\s*)?\{([\s\S]*?)\}/);
+  assert.ok(themeMatch, "globals.css must declare an @theme block");
+  const themeBlock = themeMatch[1];
+
+  const headingSizes = ["sm", "md", "lg", "xl"];
+  for (const size of headingSizes) {
+    const token = `--text-heading-${size}`;
+    assert.ok(
+      themeBlock.includes(`${token}: var(--font-size-heading-${size});`),
+      `@theme must map ${token} to var(--font-size-heading-${size})`
+    );
+  }
+});
+
+// 18. Invariant: Absence of incorrect --font-body-* in @theme
+test("design-tokens - @theme does not contain incorrect --font-body-* font-size mappings", () => {
+  const themeMatch = cssContent.match(/@theme\s*(?:inline\s*)?\{([\s\S]*?)\}/);
+  assert.ok(themeMatch, "globals.css must declare an @theme block");
+  const themeBlock = themeMatch[1];
+
+  assert.ok(
+    !themeBlock.includes("--font-body-"),
+    "@theme must not contain incorrect --font-body-* mappings for font sizes"
+  );
+});
+
+// 19. Invariant: Absence of incorrect --font-heading-* in @theme
+test("design-tokens - @theme does not contain incorrect --font-heading-* font-size mappings", () => {
+  const themeMatch = cssContent.match(/@theme\s*(?:inline\s*)?\{([\s\S]*?)\}/);
+  assert.ok(themeMatch, "globals.css must declare an @theme block");
+  const themeBlock = themeMatch[1];
+
+  assert.ok(
+    !themeBlock.includes("--font-heading-"),
+    "@theme must not contain incorrect --font-heading-* mappings for font sizes"
+  );
+});
