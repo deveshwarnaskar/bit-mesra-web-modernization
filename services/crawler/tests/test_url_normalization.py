@@ -305,3 +305,107 @@ def test_integration_normalize_then_register(repo: object) -> None:
     assert record.raw_url == raw
     assert record.normalized_url == outcome.normalized_url
     assert repository.get_url_by_normalized_url(outcome.normalized_url) == record
+
+
+# ----------------------------------------------------------------------
+# Review fixes: empty port delimiter, control/whitespace precedence,
+# authority-vs-port error split, host percent case, internal spaces
+# ----------------------------------------------------------------------
+
+
+def test_empty_port_delimiter_preserved_https() -> None:
+    outcome = result("https://example.org:/a")
+    assert outcome.review_required is False
+    assert outcome.normalized_url == "https://example.org:/a"
+
+
+def test_empty_port_delimiter_preserved_http() -> None:
+    outcome = result("http://example.org:/a")
+    assert outcome.review_required is False
+    assert outcome.normalized_url == "http://example.org:/a"
+
+
+def test_empty_port_delimiter_preserved_ipv6() -> None:
+    outcome = result("https://[::1]:/a")
+    assert outcome.review_required is False
+    assert outcome.normalized_url == "https://[::1]:/a"
+
+
+def test_leading_tab_is_control_not_whitespace_repair() -> None:
+    outcome = result("\thttps://bitmesra.ac.in/a")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "control_characters" in outcome.warnings
+    assert outcome.suggested_repair is None
+
+
+def test_trailing_newline_is_control_not_whitespace_repair() -> None:
+    outcome = result("https://bitmesra.ac.in/a\n")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "control_characters" in outcome.warnings
+    assert outcome.suggested_repair is None
+
+
+def test_trailing_tab_is_control_not_whitespace_repair() -> None:
+    outcome = result("https://bitmesra.ac.in/a\t")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "control_characters" in outcome.warnings
+    assert outcome.suggested_repair is None
+
+
+def test_plain_outer_spaces_still_allow_repair() -> None:
+    outcome = result(" https://bitmesra.ac.in/foo ")
+    assert outcome.warnings == ("outer_whitespace",)
+    assert outcome.suggested_repair == "https://bitmesra.ac.in/foo"
+
+
+def test_unmatched_ipv6_bracket_is_authority_error() -> None:
+    outcome = result("https://[::1/a")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "invalid_authority" in outcome.warnings
+    assert "invalid_port" not in outcome.warnings
+
+
+def test_invalid_port_is_still_port_error() -> None:
+    outcome = result("https://example.org:notaport/a")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "invalid_port" in outcome.warnings
+    assert "invalid_authority" not in outcome.warnings
+
+
+def test_host_percent_triplet_hex_uppercased() -> None:
+    outcome = result("https://%af.example.org/a")
+    assert outcome.review_required is False
+    assert outcome.normalized_url == "https://%AF.example.org/a"
+
+
+def test_host_percent_encoding_not_decoded() -> None:
+    outcome = result("https://a%62.example.org/a")
+    assert outcome.review_required is False
+    assert outcome.normalized_url == "https://a%62.example.org/a"
+    assert "ab.example.org" not in (outcome.normalized_url or "")
+
+
+def test_host_percent_case_survives_alias_mapping() -> None:
+    outcome = result("https://www.%61itmesra.ac.in/Show_profile/1")
+    assert outcome.review_required is False
+    assert outcome.normalized_url == "https://www.%61itmesra.ac.in/Show_profile/1"
+
+
+def test_internal_literal_space_requires_review() -> None:
+    outcome = result("https://example.org/a b")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "space_character" in outcome.warnings
+    assert outcome.suggested_repair is None
+
+
+def test_internal_space_in_query_requires_review() -> None:
+    outcome = result("https://example.org/a?x=y z")
+    assert outcome.review_required is True
+    assert outcome.normalized_url is None
+    assert "space_character" in outcome.warnings
