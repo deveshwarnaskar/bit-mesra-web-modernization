@@ -86,17 +86,29 @@ Status date: **2026-09-22**
 - WEB-003 - `ContentRepository` contract
 - WEB-003A - relationship/filter consistency correction
 
-## 2.2 Current gate
-
-**Gate 1 - Repository foundation and contracts: IN PROGRESS**
-
-Gate 1 is **not complete yet** because the formal exit criteria require a shared JSON Schema package.
-
-Remaining required Gate 1 work:
-
+### Shared contract lane
 - CONTRACT-001 - shared JSON Schema common foundation
 
-## 2.3 Next after Gate 1 closes
+## 2.2 Current gate
+
+**Gate 1 - Repository foundation and contracts: PASS**
+
+The Gate 1 exit audit was completed after CONTRACT-001 merged.
+
+Audit evidence:
+- crawler lint/test verification was reported green on the reviewed crawler PRs;
+- frontend lint, typecheck, tests, and production build were reported green on the reviewed frontend PRs;
+- `packages/contracts` now exists with the shared Draft 2020-12 common schema foundation;
+- changed-file review across Gate 1 PRs confirms crawler/frontend/shared-contract ownership boundaries were respected;
+- Gate 1 introduced no live crawler networking;
+- route-shell copy was reviewed to remain prototype-neutral rather than asserting unverified institutional facts.
+
+Important limitation:
+- GitHub Actions CI is not configured yet, so Gate 1 verification relied on reviewed implementation plus worker-run command results rather than independent GitHub-hosted checks. INFRA-001 is scheduled early in Gate 2 to close that process gap.
+
+## 2.3 Current transition
+
+**Gate 2 - READY TO START**
 
 Crawler:
 - CRAWL-005 - deterministic sitemap parser
@@ -104,7 +116,10 @@ Crawler:
 Frontend:
 - WEB-004 - synthetic `FixtureContentRepository`
 
-Both may run in parallel after Gate 1 is formally reviewed and closed.
+Platform:
+- INFRA-001 - baseline GitHub Actions, scheduled early in Gate 2
+
+Crawler and frontend tickets may run in parallel because their ownership paths do not overlap.
 
 ---
 
@@ -263,7 +278,7 @@ New evidence receives a new immutable snapshot rather than replacing the old evi
 
 # 8. Gate 1 - Repository foundation and contracts
 
-Status: **IN PROGRESS**
+Status: **PASS - CLOSED 2026-09-22**
 
 ## Objective
 
@@ -288,7 +303,7 @@ Completed:
 
 ## Shared contract work
 
-Remaining:
+Completed:
 - CONTRACT-001 - shared JSON Schema common foundation
 
 ### CONTRACT-001 required minimum
@@ -323,7 +338,19 @@ Must verify:
 - no real institutional facts were hard-coded into the route shells;
 - current `main` is coherent after all merged PRs.
 
-Gate 1 closes only after a high-reasoning review records PASS.
+### Gate 1 audit result
+
+**PASS**
+
+The formal Gate 1 exit criteria are satisfied:
+- Python lint/tests were reported green on the reviewed crawler work;
+- frontend lint/build were reported green, with typecheck/tests also passing;
+- the shared JSON Schema package exists on `main`;
+- reviewed changed-file scopes show no crawler/frontend ownership crossover.
+
+Process caveat: independent GitHub-hosted CI was not yet present during Gate 1. This does not contradict the formal Gate 1 exit criteria, but it is an enterprise-process gap. INFRA-001 is therefore an early Gate 2 priority.
+
+Gate 1 is closed.
 
 ---
 
@@ -1087,7 +1114,7 @@ Template tickets may run in limited parallel only if they do not overlap files o
 
 ## CONTRACT-001 - Gate 1 common schema foundation
 
-Status: next required shared ticket.
+Status: **COMPLETE / MERGED**
 
 Defines only stable common primitives.
 
@@ -1696,17 +1723,14 @@ Clear boundaries, recoverability, auditability, and maintainability are the goal
 
 As of this document version:
 
-1. Keep OpenCode paused.
-2. Run CONTRACT-001 on a dedicated `contracts/CONTRACT-001-schema-foundation` branch.
-3. Review CONTRACT-001 PR.
-4. Merge only after architecture review.
-5. Perform complete Gate 1 exit audit.
-6. Record Gate 1 PASS.
-7. Start Gate 2:
-   - OpenCode -> CRAWL-005
-   - Gemini -> WEB-004
-8. Add INFRA-001 early in Gate 2 so future PRs have independent GitHub CI.
-9. Continue one ticket / one PR / review-before-merge.
+1. Gate 1 is closed with PASS.
+2. Start Gate 2 from the current reviewed `main`.
+3. Run in parallel:
+   - OpenCode -> CRAWL-005 deterministic sitemap parser
+   - Gemini -> WEB-004 synthetic `FixtureContentRepository`
+4. Add INFRA-001 early in Gate 2 so future PRs have independent GitHub Actions checks.
+5. Keep one ticket / one branch / one PR / review-before-merge.
+6. Do not allow CRAWL-006 or WEB-005 to start automatically after the first Gate 2 PRs; each receives a fresh approved ticket.
 
 ---
 
@@ -1714,8 +1738,8 @@ As of this document version:
 
 ```text
 Gate 0  Evidence lock and charter                 PASS
-Gate 1  Repository foundation and contracts       IN PROGRESS
-Gate 2  Deterministic discovery crawler           NOT STARTED
+Gate 1  Repository foundation and contracts       PASS
+Gate 2  Deterministic discovery crawler           READY TO START
 Gate 3  Complete public discovery inventory       NOT STARTED
 Gate 4  Content contracts and extraction          NOT STARTED
 Gate 5  IA and migration mapping                  NOT STARTED
