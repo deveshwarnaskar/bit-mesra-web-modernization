@@ -91,3 +91,14 @@ Top-level architectural route shells established with neutral prototype metadata
 - **Navigation Decoupling**: Global navigation menus and responsive drawer controls are intentionally decoupled from layout chrome:
   - `WEB-007 = desktop navigation`
   - `WEB-008 = mobile navigation`
+
+## Accessible Desktop Navigation (WEB-007)
+
+- **Desktop Navigation Component**: Created `components/navigation/DesktopNavigation.tsx`, integrated directly within `SiteHeader` wrapped by `SiteContainer`.
+- **Architectural Public Routes Only**: Exclusively targets verified, existing top-level route shells:
+  - Primary Sections: `/about`, `/admissions`, `/academics`, `/research`, `/campus-life`, `/placements`, `/campuses`
+  - Utility/Secondary Links: `/faculty`, `/notices`, `/events`, `/search`
+- **Server Component Architecture**: Implemented 100% as a Server Component without `"use client"`, avoiding client-side hydration cost and eliminating unnecessary pathname-tracking rerenders.
+- **Accessible Landmarks & Lists**: Declares `<nav aria-label="Primary navigation">` with structured `<ul>` and `<li>` items.
+- **Semantic Focus & Tokens**: Consumes WEB-005 `--color-focus` with explicit, high-contrast `:focus-visible` styling, without hover-only dependencies.
+- **Responsive Viewport Control**: Visible on desktop viewports (`hidden lg:flex`), cleanly hiding on mobile and tablet widths where mobile interaction is intentionally deferred to `WEB-008`.
