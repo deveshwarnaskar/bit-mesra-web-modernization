@@ -66,6 +66,36 @@ def test_accepts_bytes_input() -> None:
     assert record.raw_lastmod is None
 
 
+def test_invalid_utf8_bytes_rejected_deterministically() -> None:
+    content = STANDARD_HEADER.encode("utf-8")[:-5] + b"\xff\xfe" + b"<url></url>"
+    result = parse_sitemap(content)
+    assert result.document_type == SitemapDocumentType.UNSUPPORTED
+    assert result.document_warnings == ("invalid_utf8",)
+    assert result.url_records == ()
+    assert result.index_records == ()
+
+
+def test_invalid_utf8_bytes_do_not_escape_as_exception() -> None:
+    """Invalid UTF-8 input is a first-class result, never an exception body."""
+    result = parse_sitemap(b"\xff\xff\xff")
+    assert result.document_type == SitemapDocumentType.UNSUPPORTED
+    assert result.document_warnings == ("invalid_utf8",)
+    assert result.url_records == ()
+    assert result.index_records == ()
+
+
+def test_invalid_utf8_mid_document() -> None:
+    raw_bytes = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/</loc></url>"
+        + STANDARD_FOOTER
+    ).encode("utf-8")
+    corrupted = raw_bytes[:40] + b"\xc3" + raw_bytes[40:]
+    result = parse_sitemap(corrupted)
+    assert result.document_warnings == ("invalid_utf8",)
+    assert result.url_records == ()
+
+
 def test_multiple_url_records_and_deterministic_order() -> None:
     content = (
         STANDARD_HEADER
@@ -140,6 +170,136 @@ def test_lastmod_malformed_flagged_not_rewritten() -> None:
     )
     record = parse_sitemap(content).url_records[0]
     assert record.raw_lastmod == "not-a-date"
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_basic_format_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>20260922</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "20260922"
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_week_date_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-W39-2</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-W39-2"
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_datetime_without_seconds_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-09-22T10:30</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-09-22T10:30"
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_datetime_without_timezone_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-09-22T10:30:00</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-09-22T10:30:00"
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_offset_timezone_accepted() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-09-22T10:30:00+05:30</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-09-22T10:30:00+05:30"
+    assert record.review_required is False
+    assert not record.warnings
+
+
+def test_lastmod_negative_offset_timezone_accepted() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-09-22T10:30:00-05:30</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-09-22T10:30:00-05:30"
+    assert record.review_required is False
+
+
+def test_lastmod_fractional_seconds_with_zone_accepted() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-09-22T10:30:00.123Z</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-09-22T10:30:00.123Z"
+    assert record.review_required is False
+
+
+def test_lastmod_fractional_seconds_with_offset_accepted() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc>"
+        + "<lastmod>2026-09-22T10:30:00.5+05:30</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-09-22T10:30:00.5+05:30"
+    assert record.review_required is False
+
+
+def test_lastmod_impossible_calendar_date_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc><lastmod>2026-13-40</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert record.raw_lastmod == "2026-13-40"
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_impossible_clock_time_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc>"
+        + "<lastmod>2026-09-22T24:00:00Z</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
+    assert "invalid_lastmod" in record.warnings
+    assert record.review_required is True
+
+
+def test_lastmod_impossible_offset_rejected() -> None:
+    content = (
+        STANDARD_HEADER
+        + "<url><loc>https://bitmesra.ac.in/a</loc>"
+        + "<lastmod>2026-09-22T10:30:00+30:75</lastmod></url>"
+        + STANDARD_FOOTER
+    )
+    record = parse_sitemap(content).url_records[0]
     assert "invalid_lastmod" in record.warnings
     assert record.review_required is True
 
