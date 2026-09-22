@@ -12,6 +12,38 @@ permissions:
   contents: read
 
 jobs:
+  author-identity:
+    name: Author identity guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Reject stale worker Git identity
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            AUTHORS="$(git log "${BASE_SHA}..HEAD" --format='%an <%ae>')"
+          else
+            AUTHORS="$(git log -1 --format='%an <%ae>')"
+          fi
+
+          echo "Commit author identities checked:"
+          echo "${AUTHORS}"
+
+          if grep -Eiq 'epicstudiohelpdesk-arch|epicstudiohelpdesk@gmail\.com' <<<"${AUTHORS}"; then
+            echo "::error::A commit still uses the stale epicstudiohelpdesk-arch worker identity."
+            echo "::error::Set repository-local Git identity to deveshwarnaskar before committing."
+            exit 1
+          fi
+
   crawler:
     name: Crawler (Python 3.12)
     runs-on: ubuntu-latest
