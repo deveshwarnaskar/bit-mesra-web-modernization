@@ -5,13 +5,15 @@ prototype (unofficial).
 
 Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
 registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
-deterministic sitemap parser.** The package contains no network code, no
-crawling logic, and no crawler business tables (`links`, `snapshots`). It
-provides linting, testing, packaging foundations, a deterministic SQLite
-migration runner, the durable crawl/URL-registry data model, the canonical
-HTTP(S) URL identity function future discovery tickets call before registering
-a URL, and an offline sitemap parser that turns caller-supplied XML into
-immutable typed records.
+deterministic sitemap parser + CRAWL-006 deterministic recon seed importer.**
+The package contains no network code, no crawling logic, and no crawler
+business tables (`links`, `snapshots`). It provides linting, testing, packaging
+foundations, a deterministic SQLite migration runner, the durable
+crawl/URL-registry data model, the canonical HTTP(S) URL identity function
+future discovery tickets call before registering a URL, an offline sitemap
+parser that turns caller-supplied XML into immutable typed records, and an
+offline importer that seeds the registry from a caller-supplied reconnaissance
+evidence folder.
 
 ## Database migrations
 
@@ -149,6 +151,53 @@ result with `RegistryRepository.register_url(raw_url, normalized_url)`.
 
 No network crawling exists yet; the parser is the offline first stage of the
 discovery pipeline (CRAWL-006+).
+
+## Recon seed importer (CRAWL-006)
+
+`bit_crawler.recon.import_recon_seeds(evidence_dir, repository, *,
+observed_at=...)` reads a **caller-supplied evidence directory** and imports
+initial discovery seeds into the CRAWL-003 URL registry, fully offline.
+
+- **Caller-supplied folder** — the evidence path is an argument; it is never
+  hard-coded. The directory must contain exactly five files: `sitemap.xml`,
+  `list_mode_export.csv`, `internal_all.csv`, `external_all.csv`, and
+  `all_outlinks.csv`. Missing files fail with `ReconEvidenceMissingError`;
+  malformed CSV structure fails with `ReconEvidenceFormatError`;
+  `ReconImportError` is the base error type.
+- **Seeds come from two files** — `sitemap.xml` and `all_outlinks.csv` create
+  seeds. The other three files are validated as present/readable but are not
+  parsed by this ticket and no parsing behavior is invented for them.
+- **Sitemap import** — `sitemap.xml` is read as bytes and passed through
+  `parse_sitemap`. `urlset` records and `sitemapindex` children are registered
+  as discovered identities with `official_sitemap` provenance; child sitemaps
+  are never fetched or recursively parsed. A malformed `lastmod` alone does not
+  block a valid loc from becoming a seed, and no `lastmod` is ever rewritten.
+- **Outlink import** — `all_outlinks.csv` is read BOM-safe (`utf-8-sig`) with
+  `csv.DictReader`. Rows are deduplicated to one seed per **exact raw
+  Destination** string using the first occurrence (the header row is line 1, so
+  data `source_ref` values read `all_outlinks.csv:row:2`, `:3`, ...). Raw
+  destinations are preserved verbatim before `normalize_url` is applied; the
+  `Source` column is evidence context only (the link graph is CRAWL-012).
+- **No networking** — the importer performs zero network requests and adds no
+  runtime dependencies.
+- **Malformed URLs become review issues** — any loc/destination whose
+  normalization is `review_required` or lacks a `normalized_url` is never
+  guessed or registered; it produces a `ReconImportIssue` with the exact raw
+  URL, deterministic warnings, and (when present) a repair suggestion in
+  `suggested_repair` that is never auto-applied. Raw evidence files are never
+  modified.
+- **Scope and classification deferred** — seeds are registered as
+  `UrlClassification.UNKNOWN` with `CrawlState.PENDING`; page/document/asset/
+  external/protected/junk classification belongs to CRAWL-007/CRAWL-014.
+- **Determinism and idempotency** — `observed_at` must be timezone-aware and
+  drives every `seen_at`/`discovered_at`; system local time is never used. The
+  same evidence, `observed_at`, and `crawl_run_id` re-run creates no duplicate
+  discovery events.
+
+The importer returns an immutable `ReconImportResult` with counts for sitemap
+records, outlink rows/destinations, unique normalized identities touched, and
+review issues. It uses only the existing sitemap parser, URL normalizer, and
+`RegistryRepository.register_url` / `record_discovery`; no migrations are added.
 
 ## Requirements
 
