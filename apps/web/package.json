@@ -12,8 +12,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/health.test.mjs tests/routes.test.mjs tests/content-repository.test.mjs tests/fixture-content-repository.test.mjs tests/design-tokens.test.mjs tests/global-layout.test.mjs tests/desktop-navigation.test.mjs tests/mobile-navigation.test.mjs tests/entity-primitives.test.mjs",
-    "test:entity": "node --test tests/entity-primitives.test.mjs"
+    "test": "node --test tests/health.test.mjs tests/routes.test.mjs tests/content-repository.test.mjs tests/fixture-content-repository.test.mjs tests/design-tokens.test.mjs tests/global-layout.test.mjs tests/desktop-navigation.test.mjs tests/mobile-navigation.test.mjs tests/entity-primitives.test.mjs tests/review-mode.test.mjs",
+    "test:entity": "node --test tests/entity-primitives.test.mjs",
+    "test:review": "node --test tests/review-mode.test.mjs"
   },
   "dependencies": {
     "next": "16.3.5",

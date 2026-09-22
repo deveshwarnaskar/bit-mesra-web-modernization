@@ -129,3 +129,13 @@ Reusable, accessible Server Component layout primitives established in `componen
 - **`Callout`**: Informational banner primitive supporting `info`, `warning`, `success`, and `neutral` variants. Meaning is communicated structurally and with explicit textual prefix badges (`[Notice]`, `[Warning]`, `[Success]`, `[Note]`), avoiding color-only communication and inappropriate `role="alert"` live announcements for static content.
 
 **Important Note**: These are presentation primitives only. They do not fetch content, make repository queries, or import fixtures directly. Concrete entity templates and data wiring arrive in subsequent milestone tickets.
+
+## Development Review Mode Shell (WEB-010)
+
+Development-only provenance inspection UI shell established in `features/review-mode/` (`ReviewModePanel`):
+
+- **Development-Only Guarantee**: Strictly guarded with server-side `process.env.NODE_ENV === "production"` check returning `null`; no provenance data or review UI is rendered in production builds.
+- **Server Component Architecture**: Pure Server Component without `"use client"`; uses native HTML `<details>` and `<summary>` for collapsible disclosure without client JavaScript or hydration overhead.
+- **Audit Provenance Display**: Visibly displays caller-supplied entity metadata (Entity ID, Entity Type, Content Status), source provenance records (source URL, snapshot ID, full SHA-256 hash, extraction timestamp, extractor ID and version, textual verification state), and optional review warnings.
+- **No Crawler or Repository Access**: Purely presentational; does not call `ContentRepository`, query the crawler database, or import fixture data directly.
+- **Future Integration**: Future entity templates (Department, Program, Notice, etc.) will pass entity provenance to `ReviewModePanel` during development inspection.
