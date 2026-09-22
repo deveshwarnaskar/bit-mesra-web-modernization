@@ -98,14 +98,15 @@
   --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
 
-  --font-body-xs: var(--font-size-body-xs);
-  --font-body-sm: var(--font-size-body-sm);
-  --font-body-md: var(--font-size-body-md);
-  --font-body-lg: var(--font-size-body-lg);
-  --font-heading-sm: var(--font-size-heading-sm);
-  --font-heading-md: var(--font-size-heading-md);
-  --font-heading-lg: var(--font-size-heading-lg);
-  --font-heading-xl: var(--font-size-heading-xl);
+  --text-body-xs: var(--font-size-body-xs);
+  --text-body-sm: var(--font-size-body-sm);
+  --text-body-md: var(--font-size-body-md);
+  --text-body-lg: var(--font-size-body-lg);
+
+  --text-heading-sm: var(--font-size-heading-sm);
+  --text-heading-md: var(--font-size-heading-md);
+  --text-heading-lg: var(--font-size-heading-lg);
+  --text-heading-xl: var(--font-size-heading-xl);
 
   --radius-small: var(--radius-sm);
   --radius-medium: var(--radius-md);
