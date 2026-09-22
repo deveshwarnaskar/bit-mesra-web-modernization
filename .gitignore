@@ -1,0 +1,26 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Web
+node_modules/
+.next/
+out/
+build/
+dist/
+.turbo/
+
+# SQLite databases & temp files
+*.sqlite3
+*.sqlite3-journal
+*.db-journal
