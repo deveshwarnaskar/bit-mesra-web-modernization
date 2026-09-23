@@ -30,6 +30,7 @@ from typing import Any
 from bit_crawler.http.models import FetchResult
 from bit_crawler.snapshots.errors import (
     InvalidRunIdError,
+    InvalidSnapshotHashError,
     SnapshotIntegrityError,
     SnapshotStoreError,
     UnsupportedSnapshotError,
@@ -37,7 +38,23 @@ from bit_crawler.snapshots.errors import (
 from bit_crawler.snapshots.models import SnapshotContentMetadata, SnapshotRecord
 
 RUN_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 SUPPORTED_MEDIA_TYPES = frozenset({"text/html", "application/xhtml+xml"})
+
+
+def validate_sha256(value: str) -> str:
+    """Validate that value is a strictly canonical 64-char lowercase hex SHA-256 hash.
+
+    Rejects non-string types, empty strings, uppercase hex, non-hex, wrong length,
+    path traversal attempts, slashes, and whitespace.
+    Does NOT silently lowercase or mutate arbitrary values.
+    """
+    if not isinstance(value, str) or not SHA256_PATTERN.match(value):
+        raise InvalidSnapshotHashError(
+            f"Invalid snapshot hash '{value}'. "
+            "Must be exactly 64 lowercase hex characters."
+        )
+    return value
 
 
 def validate_run_id(run_id: str, storage_root: Path) -> str:
@@ -220,7 +237,7 @@ class SnapshotStore:
                     )
                 deduplicated_body = True
 
-        # 2. Store/verify content metadata sidecar
+        # 2. Store/verify content metadata sidecar (exact canonical match)
         meta_dict = {
             "byteLength": len(raw_bytes),
             "mediaType": primary_media_type,
@@ -230,16 +247,10 @@ class SnapshotStore:
 
         if metadata_file.exists():
             existing_text = metadata_file.read_text(encoding="utf-8")
-            try:
-                existing_dict = json.loads(existing_text)
-            except Exception as exc:
-                raise SnapshotIntegrityError(
-                    f"Corrupted metadata JSON at {metadata_file}: {exc}"
-                ) from exc
-            if existing_dict != meta_dict:
+            if existing_text != canonical_meta_text:
                 raise SnapshotIntegrityError(
                     f"Mismatched metadata at {metadata_file}: "
-                    f"expected {meta_dict}, got {existing_dict}"
+                    "existing file violates exact canonical serialization."
                 )
         else:
             try:
@@ -247,16 +258,10 @@ class SnapshotStore:
                     mf.write(canonical_meta_text)
             except FileExistsError:
                 existing_text = metadata_file.read_text(encoding="utf-8")
-                try:
-                    existing_dict = json.loads(existing_text)
-                except Exception as exc:
-                    raise SnapshotIntegrityError(
-                        f"Corrupted metadata JSON at {metadata_file}: {exc}"
-                    ) from exc
-                if existing_dict != meta_dict:
+                if existing_text != canonical_meta_text:
                     raise SnapshotIntegrityError(
                         f"Mismatched metadata at {metadata_file}: "
-                        f"expected {meta_dict}, got {existing_dict}"
+                        "existing file violates exact canonical serialization."
                     )
 
         # 3. Append to URL observation manifest (serialized via thread lock)
@@ -298,24 +303,26 @@ class SnapshotStore:
 
     def has_body(self, sha256: str, *, run_id: str | None = None) -> bool:
         """Check if an HTML body with sha256 exists in the run."""
+        valid_sha = validate_sha256(sha256)
         effective_run_id = self._resolve_run_id(run_id)
-        shard = sha256[:2]
+        shard = valid_sha[:2]
         body_file = (
-            self.storage_root / effective_run_id / "html" / shard / f"{sha256}.html"
+            self.storage_root / effective_run_id / "html" / shard / f"{valid_sha}.html"
         )
         return body_file.is_file()
 
     def get_body(self, sha256: str, *, run_id: str | None = None) -> bytes:
         """Retrieve the exact raw HTML bytes, verifying content integrity."""
+        valid_sha = validate_sha256(sha256)
         effective_run_id = self._resolve_run_id(run_id)
-        shard = sha256[:2]
+        shard = valid_sha[:2]
         body_file = (
-            self.storage_root / effective_run_id / "html" / shard / f"{sha256}.html"
+            self.storage_root / effective_run_id / "html" / shard / f"{valid_sha}.html"
         )
         if not body_file.is_file():
             raise FileNotFoundError(f"Snapshot body file not found: {body_file}")
         data = body_file.read_bytes()
-        if hashlib.sha256(data).hexdigest() != sha256:
+        if hashlib.sha256(data).hexdigest() != valid_sha:
             raise SnapshotIntegrityError(f"Corrupted snapshot body file at {body_file}")
         return data
 
@@ -323,18 +330,45 @@ class SnapshotStore:
         self, sha256: str, *, run_id: str | None = None
     ) -> SnapshotContentMetadata:
         """Retrieve and parse the content metadata object, verifying integrity."""
+        valid_sha = validate_sha256(sha256)
         effective_run_id = self._resolve_run_id(run_id)
-        shard = sha256[:2]
+        shard = valid_sha[:2]
         meta_file = (
-            self.storage_root / effective_run_id / "metadata" / shard / f"{sha256}.json"
+            self.storage_root
+            / effective_run_id
+            / "metadata"
+            / shard
+            / f"{valid_sha}.json"
         )
         if not meta_file.is_file():
             raise FileNotFoundError(f"Snapshot metadata file not found: {meta_file}")
-        data = json.loads(meta_file.read_text(encoding="utf-8"))
-        if data.get("sha256") != sha256:
+        raw_text = meta_file.read_text(encoding="utf-8")
+        try:
+            data = json.loads(raw_text)
+        except Exception as exc:
+            raise SnapshotIntegrityError(
+                f"Corrupted metadata JSON at {meta_file}: {exc}"
+            ) from exc
+        if data.get("sha256") != valid_sha:
             raise SnapshotIntegrityError(f"Metadata file at {meta_file} hash mismatch")
+        canonical_expected = (
+            json.dumps(
+                {
+                    "byteLength": data["byteLength"],
+                    "mediaType": data["mediaType"],
+                    "sha256": valid_sha,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n"
+        )
+        if raw_text != canonical_expected:
+            raise SnapshotIntegrityError(
+                f"Metadata file at {meta_file} violates canonical exact serialization."
+            )
         return SnapshotContentMetadata(
-            sha256=sha256,
+            sha256=valid_sha,
             byte_length=data["byteLength"],
             media_type=data["mediaType"],
         )

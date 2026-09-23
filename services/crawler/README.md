@@ -291,7 +291,9 @@ by `FetchResult`.
 - **Content addressing & sharding** -- Response bodies are hashed with SHA-256
   over exact raw bytes and sharded into subdirectories by the first two
   hexadecimal characters (`aa = sha256[:2]`). Raw URLs are never used as
-  filenames.
+  filenames. Caller-supplied snapshot hashes require canonical 64-character
+  lowercase hex SHA-256 (`^[0-9a-f]{64}$`); non-canonical, path-traversal,
+  or uppercase hashes are strictly rejected.
 - **Exact byte preservation** -- Stored HTML bytes match `FetchResult.body`
   byte-for-byte without re-encoding, HTML normalization, or line ending conversions.
 - **Immutable objects & deduplication** -- Body files and content metadata sidecars
@@ -301,6 +303,9 @@ by `FetchResult`.
 - **Content metadata sidecar** -- Stored at `metadata/<shard>/<sha256>.json`, capturing
   intrinsic object properties (`sha256`, `byteLength`, `mediaType`) in canonical
   sorted JSON with EOF newline without URL-specific observation provenance.
+  Existing metadata is verified byte-for-byte against exact canonical
+  serialization; whitespace differences, key reordering, or missing EOF
+  newlines raise `SnapshotIntegrityError`.
 - **Append-only URL provenance manifest** -- Appends one canonical JSON object per
   successful observation to `manifests/urls.jsonl` recording `runId`,
   `requestedUrl`, `normalizedUrl`, `responseUrl`, `fetchedAt`, `sha256`,
