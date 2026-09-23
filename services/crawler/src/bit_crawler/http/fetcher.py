@@ -3,7 +3,7 @@
 Enforces strict safety boundaries:
 - Outbound networking disabled by default (explicit live flag required).
 - Content fetches gated by CRAWL-007 scope policy and CRAWL-008 robots policy.
-- Narrow bootstrap path strictly restricted to '/robots.txt' on allowed host.
+- Narrow bootstrap path strictly restricted to '/robots.txt' on bitmesra.ac.in.
 - GET and HEAD methods only.
 - Redirects disabled (follow_redirects=False).
 - Cookies disabled; no persistent cookie jar.
@@ -38,7 +38,7 @@ from bit_crawler.registry.enums import UrlClassification
 from bit_crawler.robots.models import RobotsAction, RobotsDecision
 from bit_crawler.robots.policy import is_path_allowed
 from bit_crawler.scope.models import HostScope, ScopeAction
-from bit_crawler.scope.policy import evaluate_scope
+from bit_crawler.scope.policy import ALLOWED_HOST, evaluate_scope
 
 ALLOWED_METHODS = frozenset({"GET", "HEAD"})
 
@@ -214,11 +214,11 @@ class SafeFetcher:
         target_url = norm.normalized_url
         split = urllib.parse.urlsplit(target_url)
 
-        # 3. Host boundary check (exact allowed host)
-        if split.hostname != self.config.allowed_host:
+        # 3. Host boundary check (architectural constant bitmesra.ac.in)
+        if split.hostname != ALLOWED_HOST:
             raise ScopeBlockedError(
                 f"Robots bootstrap only permitted for allowed host "
-                f"'{self.config.allowed_host}', got '{split.hostname}'."
+                f"'{ALLOWED_HOST}', got '{split.hostname}'."
             )
 
         # 4. Scheme check
@@ -290,24 +290,25 @@ class SafeFetcher:
                     last_exc = exc
                     if attempt < max_attempts:
                         continue
+                    reason = exc.__class__.__name__
                     raise TransportFailureError(
-                        f"Transport error on attempt {attempt}: "
-                        f"{exc.__class__.__name__}: {exc}",
+                        f"HTTP transport failed after {attempt} attempts: {reason}",
                         attempts=attempt,
-                        reason=exc.__class__.__name__,
+                        reason=reason,
                     ) from exc
                 except Exception as exc:
+                    reason = exc.__class__.__name__
                     raise TransportFailureError(
-                        f"Unexpected failure for '{target_url}': "
-                        f"{exc.__class__.__name__}: {exc}",
+                        f"HTTP transport failed after {attempt} attempts: {reason}",
                         attempts=attempt,
-                        reason=exc.__class__.__name__,
+                        reason=reason,
                     ) from exc
 
+            reason = last_exc.__class__.__name__ if last_exc else "unknown"
             raise TransportFailureError(
-                f"Transport failure: {last_exc}",
+                f"HTTP transport failed after {max_attempts} attempts: {reason}",
                 attempts=max_attempts,
-                reason=last_exc.__class__.__name__ if last_exc else "unknown",
+                reason=reason,
             )
 
 

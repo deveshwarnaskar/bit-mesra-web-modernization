@@ -812,3 +812,149 @@ def test_no_database_persistence_or_tables_touched(
     # SafeFetcher does not hold or reference any database connection
     assert not hasattr(fetcher, "db")
     assert not hasattr(fetcher, "repository")
+
+
+# =============================================================================
+# Safety Boundary Hardening Tests (Review Feedback Fixes)
+# =============================================================================
+
+
+def test_allowed_host_cannot_differ_from_bitmesra_ac_in() -> None:
+    with pytest.raises(
+        ValueError, match="allowed_host cannot differ from 'bitmesra.ac.in'"
+    ):
+        FetchConfig(allowed_host="evil.example")
+
+
+def test_follow_subdomains_true_rejected() -> None:
+    with pytest.raises(ValueError, match="follow_subdomains must be False"):
+        FetchConfig(follow_subdomains=True)
+
+
+def test_requests_per_second_zero_rejected() -> None:
+    with pytest.raises(
+        ValueError, match="requests_per_second must satisfy 0 < rps <= 0.5"
+    ):
+        FetchConfig(requests_per_second=0)
+
+
+def test_negative_requests_per_second_rejected() -> None:
+    with pytest.raises(
+        ValueError, match="requests_per_second must satisfy 0 < rps <= 0.5"
+    ):
+        FetchConfig(requests_per_second=-1.0)
+
+
+def test_requests_per_second_greater_than_half_rejected() -> None:
+    with pytest.raises(
+        ValueError, match="requests_per_second must satisfy 0 < rps <= 0.5"
+    ):
+        FetchConfig(requests_per_second=0.6)
+    with pytest.raises(
+        ValueError, match="requests_per_second must satisfy 0 < rps <= 0.5"
+    ):
+        FetchConfig(requests_per_second=1000)
+
+
+def test_timeout_less_than_or_equal_to_zero_rejected() -> None:
+    with pytest.raises(
+        ValueError, match="timeout_seconds must satisfy 0 < timeout <= 20.0"
+    ):
+        FetchConfig(timeout_seconds=0)
+    with pytest.raises(
+        ValueError, match="timeout_seconds must satisfy 0 < timeout <= 20.0"
+    ):
+        FetchConfig(timeout_seconds=-5.0)
+
+
+def test_timeout_greater_than_twenty_rejected() -> None:
+    with pytest.raises(
+        ValueError, match="timeout_seconds must satisfy 0 < timeout <= 20.0"
+    ):
+        FetchConfig(timeout_seconds=20.1)
+    with pytest.raises(
+        ValueError, match="timeout_seconds must satisfy 0 < timeout <= 20.0"
+    ):
+        FetchConfig(timeout_seconds=999)
+
+
+def test_max_retries_negative_rejected() -> None:
+    with pytest.raises(ValueError, match="max_retries must satisfy 0 <= retries <= 2"):
+        FetchConfig(max_retries=-1)
+
+
+def test_max_retries_greater_than_two_rejected() -> None:
+    with pytest.raises(ValueError, match="max_retries must satisfy 0 <= retries <= 2"):
+        FetchConfig(max_retries=3)
+    with pytest.raises(ValueError, match="max_retries must satisfy 0 <= retries <= 2"):
+        FetchConfig(max_retries=100)
+
+
+def test_altered_impersonating_user_agent_rejected() -> None:
+    with pytest.raises(ValueError, match="user_agent cannot differ from"):
+        FetchConfig(user_agent="Googlebot")
+    with pytest.raises(ValueError, match="user_agent cannot differ from"):
+        FetchConfig(user_agent="Mozilla/5.0")
+
+
+def test_evil_example_robots_bootstrap_impossible() -> None:
+    with pytest.raises(ValueError):
+        FetchConfig(allowed_host="evil.example")
+
+    transport_called = False
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        nonlocal transport_called
+        transport_called = True
+        return httpx.Response(200, text="User-agent: *\nDisallow:")
+
+    fetcher = SafeFetcher(
+        config=FetchConfig(live_network_enabled=True),
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(ScopeBlockedError):
+        fetcher.fetch_robots("https://evil.example/robots.txt")
+
+    assert transport_called is False
+
+
+def test_invalid_config_fails_before_transport() -> None:
+    transport_called = False
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        nonlocal transport_called
+        transport_called = True
+        return httpx.Response(200)
+
+    with pytest.raises(ValueError):
+        SafeFetcher(
+            config=FetchConfig(requests_per_second=5.0),
+            transport=httpx.MockTransport(handler),
+        )
+
+    assert transport_called is False
+
+
+def test_transport_error_does_not_leak_query_contents(
+    permissive_robots_decision: RobotsDecision,
+) -> None:
+    def handler(req: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectTimeout("Connection timed out to host")
+
+    fetcher = SafeFetcher(
+        config=FetchConfig(live_network_enabled=True),
+        transport=httpx.MockTransport(handler),
+    )
+
+    sensitive_url = "https://bitmesra.ac.in/search?q=TOP_SECRET_VALUE"
+    with pytest.raises(TransportFailureError) as exc_info:
+        fetcher.fetch(sensitive_url, robots_decision=permissive_robots_decision)
+
+    err_msg = str(exc_info.value)
+    assert "TOP_SECRET_VALUE" not in err_msg
+    assert "search" not in err_msg
+    assert "bitmesra.ac.in" not in err_msg
+    assert "https://" not in err_msg
+    assert err_msg == "HTTP transport failed after 3 attempts: ConnectTimeout"
+    assert exc_info.value.attempts == 3
+    assert exc_info.value.reason == "ConnectTimeout"
