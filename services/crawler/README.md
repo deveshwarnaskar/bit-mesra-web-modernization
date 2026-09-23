@@ -272,6 +272,56 @@ an immutable `RobotsDecision`.
 - **No live unit tests** — All tests use `httpx.MockTransport` and deterministic clock injection; zero real network requests are made.
 - **No persistence or crawl command** — This ticket builds the reusable transport layer only; snapshot persistence is CRAWL-010 and the live smoke CLI is CRAWL-016. The crawler is NOT ready for unrestricted live crawling.
 
+## Snapshot storage (CRAWL-010)
+
+`bit_crawler.snapshots.SnapshotStore` provides deterministic, immutable,
+content-addressed filesystem storage for raw HTML response bodies produced
+by `FetchResult`.
+
+- **Authoritative storage layout** --
+  ```text
+  <storage-root>/<run-id>/
+  +-- html/
+  |   +-- aa/<sha256>.html
+  +-- metadata/
+  |   +-- aa/<sha256>.json
+  +-- manifests/
+      +-- urls.jsonl
+  ```
+- **Content addressing & sharding** -- Response bodies are hashed with SHA-256
+  over exact raw bytes and sharded into subdirectories by the first two
+  hexadecimal characters (`aa = sha256[:2]`). Raw URLs are never used as
+  filenames.
+- **Exact byte preservation** -- Stored HTML bytes match `FetchResult.body`
+  byte-for-byte without re-encoding, HTML normalization, or line ending conversions.
+- **Immutable objects & deduplication** -- Body files and content metadata sidecars
+  are immutable. Duplicate responses with identical SHA-256 hashes are deduplicated
+  and never overwritten. If an existing file on disk has mismatched content,
+  `SnapshotIntegrityError` is raised.
+- **Content metadata sidecar** -- Stored at `metadata/<shard>/<sha256>.json`, capturing
+  intrinsic object properties (`sha256`, `byteLength`, `mediaType`) in canonical
+  sorted JSON with EOF newline without URL-specific observation provenance.
+- **Append-only URL provenance manifest** -- Appends one canonical JSON object per
+  successful observation to `manifests/urls.jsonl` recording `runId`,
+  `requestedUrl`, `normalizedUrl`, `responseUrl`, `fetchedAt`, `sha256`,
+  `storagePath`, `statusCode`, `contentType`, and `attemptCount`. Writes are
+  serialized to prevent corruption. Two URLs with identical bodies share body and
+  metadata files while maintaining distinct manifest provenance observations.
+- **Caller-supplied timestamp** -- `fetched_at` requires a timezone-aware `datetime`
+  canonicalized deterministically to UTC ISO-8601 (`YYYY-MM-DDTHH:MM:SS[.fraction]Z`).
+  Naive datetimes are rejected; `datetime.now()` is never called internally.
+- **Run ID path safety** -- `run_id` is restricted to conservative tokens
+  (`[A-Za-z0-9][A-Za-z0-9._-]{0,127}`), strictly forbidding empty strings, `.`,
+  `..`, separators, absolute paths, and storage root escaping.
+- **Supported evidence scope** -- Handles GET requests with non-empty bodies and
+  HTML media types (`text/html`, `application/xhtml+xml`). Binary documents (PDFs),
+  images, CSS, JS, HEAD responses, and missing Content-Type headers raise
+  `UnsupportedSnapshotError`.
+- **Pure filesystem operations** -- Zero network access and zero database persistence.
+  Does not create or modify SQL tables or migrations.
+- **Tests** -- All tests use `tmp_path` only; no artifacts are written to project
+  `data/`. HTML link extraction and discovery scheduling belong to later tickets.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -319,6 +369,6 @@ pytest
   scope policy (`bit_crawler.scope`) evaluates boundaries deterministically
   and offline; robots policy (`bit_crawler.robots`) interprets robots outcomes
   offline; HTTP fetching (`bit_crawler.http`) is safe and offline-by-default;
-  snapshot storage, link extraction, and discovery scheduling belong to CRAWL-010+.
+  snapshot storage (`bit_crawler.snapshots`) is immutable, content-addressed, and offline; link extraction, link graph persistence, and discovery scheduling belong to CRAWL-011+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
