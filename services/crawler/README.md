@@ -309,7 +309,9 @@ pytest
 
 - Runtime dependency `httpx` is declared for safe HTTP transport;
   `beautifulsoup4`, `lxml`, and `pydantic` will be added by the tickets that require them.
-- No network calls are made or permitted.
+- Live network access is disabled by default. CRAWL-009 introduces controlled
+  HTTP capability only when explicitly enabled through validated FetchConfig;
+  automated tests make no live network requests.
 - The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
   business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
 - URL normalization (`bit_crawler.normalization`) exists and is identity-only;
