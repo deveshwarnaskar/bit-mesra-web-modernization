@@ -254,6 +254,22 @@ an immutable `RobotsDecision`.
 - **Parser and matching scope** — Implements the deterministic robots matching subset required by CRAWL-008, including case-sensitive path matching, longest-match precedence, and Allow-over-Disallow tie handling without live network access. Supports `User-agent`, `Disallow`, `Allow`, `Sitemap`, comments, CRLF/LF line endings, and surfaces syntax errors. An empty `Disallow:` directive contributes no restriction of its own and does NOT erase previously declared Disallow rules in the same group.
 - **Pure and offline** — Zero network calls and zero database operations.
 
+## HTTP transport (CRAWL-009)
+
+`bit_crawler.http.SafeFetcher` provides a controlled, safe HTTP transport for the crawler.
+
+- **Networking OFF by default** — `live_network_enabled=False` by default. Any attempt to send a request fails before transport invocation with `LiveNetworkDisabledError`. Explicit caller configuration is required; no environment variables may silently enable networking.
+- **Ordinary fetch requires dual gates** — Every content fetch via `fetch()` must pass both CRAWL-007 scope policy (`HostScope.ALLOWED`, `UrlClassification.PAGE`, `ScopeAction.FETCH_CANDIDATE`) and caller-supplied CRAWL-008 `RobotsDecision` (`is_path_allowed()` must return `True`). Documents, assets, external hosts, subdomains, protected services, and robots disallow/review states are blocked before transport.
+- **Robots bootstrap exception** — `fetch_robots(url)` provides a narrow bootstrap path strictly restricted to the exact allowed host (`bitmesra.ac.in`) and the exact path `/robots.txt`. It cannot be reused to fetch ordinary pages.
+- **Method policy** — `GET` and `HEAD` only. Other methods (`POST`, `PUT`, `DELETE`, etc.) raise `MethodNotAllowedError`. No form submission.
+- **No authentication / credentials** — The fetcher never accepts or generates credentials (`auth=None`, `trust_env=False`, no `Authorization` or `Proxy-Authorization` headers). Callers cannot pass custom headers.
+- **Cookies disabled** — No persistent cookie jar is maintained across requests. `Set-Cookie` responses are never sent on subsequent requests.
+- **Redirects disabled** — `follow_redirects=False`. 3xx responses are returned directly with `Location` visible for subsequent scope and robots evaluation. External redirect targets are never automatically contacted.
+- **Concurrency & rate limiting** — Concurrency is serialized to 1 per fetcher instance (`threading.Lock`). Rate limiting enforces at least 2.0s spacing between outbound request starts (0.5 req/s default), including between retry attempts.
+- **Timeouts & retries** — Explicit timeout (default 20s). At most 2 retries (maximum 3 attempts total) strictly for transient transport failures. HTTP status responses (`429`, `401`, `403`, `5xx`) are never retried automatically and return immediately.
+- **No live unit tests** — All tests use `httpx.MockTransport` and deterministic clock injection; zero real network requests are made.
+- **No persistence or crawl command** — This ticket builds the reusable transport layer only; snapshot persistence is CRAWL-010 and the live smoke CLI is CRAWL-016. The crawler is NOT ready for unrestricted live crawling.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -289,8 +305,8 @@ pytest
 
 ## Notes
 
-- No runtime dependencies are declared yet. `httpx`, `beautifulsoup4`,
-  `lxml`, and `pydantic` will be added by the tickets that require them.
+- Runtime dependency `httpx` is declared for safe HTTP transport;
+  `beautifulsoup4`, `lxml`, and `pydantic` will be added by the tickets that require them.
 - No network calls are made or permitted.
 - The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
   business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
@@ -298,7 +314,7 @@ pytest
   sitemap parsing (`bit_crawler.sitemap`) is offline and deterministic;
   scope policy (`bit_crawler.scope`) evaluates boundaries deterministically
   and offline; robots policy (`bit_crawler.robots`) interprets robots outcomes
-  offline; HTTP fetching, link extraction, and discovery scheduling
-  belong to CRAWL-009+.
+  offline; HTTP fetching (`bit_crawler.http`) is safe and offline-by-default;
+  snapshot storage, link extraction, and discovery scheduling belong to CRAWL-010+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
