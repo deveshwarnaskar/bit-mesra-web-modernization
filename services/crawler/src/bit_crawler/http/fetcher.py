@@ -6,7 +6,7 @@ Enforces strict safety boundaries:
 - Narrow bootstrap path strictly restricted to '/robots.txt' on bitmesra.ac.in.
 - GET and HEAD methods only.
 - Redirects disabled (follow_redirects=False).
-- Cookies disabled; no persistent cookie jar.
+- Cookies disabled; no persistent cookie jar; Set-Cookie stripped from results.
 - Authentication disabled (auth=None, trust_env=False).
 - Serialized execution (concurrency 1) and deterministic rate limiting.
 - Configurable timeouts and retries on transient transport failures.
@@ -24,6 +24,7 @@ import httpx
 
 from bit_crawler.http.models import (
     DEFAULT_REQUESTS_PER_SECOND,
+    SAFE_RESPONSE_HEADERS,
     CaseInsensitiveMapping,
     FetchConfig,
     FetchResult,
@@ -86,21 +87,27 @@ class SafeFetcher:
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], float] = time.monotonic,
         sleep_fn: Callable[[float], None] = time.sleep,
-        rate_limiter: RateLimiter | None = None,
     ) -> None:
         self.config = config if config is not None else FetchConfig()
+
+        is_mock = isinstance(transport, httpx.MockTransport)
+        has_custom_clock = clock is not time.monotonic
+        has_custom_sleep = sleep_fn is not time.sleep
+
+        if not is_mock and (has_custom_clock or has_custom_sleep):
+            raise ValueError(
+                "Custom clock/sleep only permitted with httpx.MockTransport."
+            )
+
         self._transport = transport
         self._clock = clock
         self._sleep_fn = sleep_fn
         self._lock = threading.Lock()
-        if rate_limiter is not None:
-            self._rate_limiter = rate_limiter
-        else:
-            self._rate_limiter = RateLimiter(
-                requests_per_second=self.config.requests_per_second,
-                clock=clock,
-                sleep_fn=sleep_fn,
-            )
+        self._rate_limiter = RateLimiter(
+            requests_per_second=self.config.requests_per_second,
+            clock=clock,
+            sleep_fn=sleep_fn,
+        )
 
     def fetch(
         self,
@@ -134,9 +141,7 @@ class SafeFetcher:
         # 3. URL Normalization
         norm = normalize_url(url)
         if norm.normalized_url is None:
-            raise ScopeBlockedError(
-                f"URL '{url}' is malformed and could not be normalized."
-            )
+            raise ScopeBlockedError("Malformed URL blocked by scope policy.")
 
         # 4. Scope policy gate
         scope_decision = evaluate_scope(url, normalization_result=norm)
@@ -146,10 +151,7 @@ class SafeFetcher:
             or scope_decision.action != ScopeAction.FETCH_CANDIDATE
         ):
             raise ScopeBlockedError(
-                f"URL '{url}' blocked by scope policy: "
-                f"host_scope={scope_decision.host_scope}, "
-                f"classification={scope_decision.classification}, "
-                f"action={scope_decision.action}",
+                "URL blocked by scope policy.",
                 decision=scope_decision,
             )
 
@@ -179,7 +181,7 @@ class SafeFetcher:
             robots_decision, target_path, user_agent=self.config.user_agent
         ):
             raise RobotsBlockedError(
-                f"Path '{target_path}' is disallowed under robots policy.",
+                "Target disallowed by robots policy.",
                 decision=robots_decision,
             )
 
@@ -209,7 +211,7 @@ class SafeFetcher:
         # 2. URL Normalization
         norm = normalize_url(url)
         if norm.normalized_url is None:
-            raise ScopeBlockedError(f"Malformed robots URL: '{url}'")
+            raise ScopeBlockedError("Malformed robots URL blocked by scope policy.")
 
         target_url = norm.normalized_url
         split = urllib.parse.urlsplit(target_url)
@@ -217,21 +219,16 @@ class SafeFetcher:
         # 3. Host boundary check (architectural constant bitmesra.ac.in)
         if split.hostname != ALLOWED_HOST:
             raise ScopeBlockedError(
-                f"Robots bootstrap only permitted for allowed host "
-                f"'{ALLOWED_HOST}', got '{split.hostname}'."
+                f"Robots bootstrap only permitted for allowed host '{ALLOWED_HOST}'."
             )
 
         # 4. Scheme check
         if split.scheme not in ("http", "https"):
-            raise ScopeBlockedError(
-                f"Robots bootstrap requires http or https scheme, got '{split.scheme}'."
-            )
+            raise ScopeBlockedError("Robots bootstrap requires http or https scheme.")
 
         # 5. Path check (exact /robots.txt)
         if split.path != "/robots.txt":
-            raise ScopeBlockedError(
-                f"Robots bootstrap path must be '/robots.txt', got '{split.path}'."
-            )
+            raise ScopeBlockedError("Robots bootstrap path must be '/robots.txt'.")
 
         # 6. Query check (no query allowed)
         if split.query:
@@ -276,13 +273,18 @@ class SafeFetcher:
                         )
                         response = client.send(request)
                         body_bytes = response.content if method != "HEAD" else b""
+                        safe_headers = {
+                            k: v
+                            for k, v in response.headers.items()
+                            if k.lower() in SAFE_RESPONSE_HEADERS
+                        }
                         return FetchResult(
                             requested_url=raw_url,
                             normalized_url=target_url,
                             method=method,
                             status_code=response.status_code,
                             response_url=str(response.url),
-                            headers=CaseInsensitiveMapping(response.headers),
+                            headers=CaseInsensitiveMapping(safe_headers),
                             body=body_bytes,
                             attempt_count=attempt,
                         )

@@ -336,7 +336,7 @@ def test_robots_disallow_blocks_before_transport() -> None:
             robots_decision=decision,
         )
 
-    assert "disallowed under robots policy" in str(exc_info.value)
+    assert "disallowed by robots policy" in str(exc_info.value)
     assert transport_called is False
 
 
@@ -958,3 +958,134 @@ def test_transport_error_does_not_leak_query_contents(
     assert err_msg == "HTTP transport failed after 3 attempts: ConnectTimeout"
     assert exc_info.value.attempts == 3
     assert exc_info.value.reason == "ConnectTimeout"
+
+
+# =============================================================================
+# Second Review Blocker Fixes: Rate Limit Bypass, Header Filtering, Sanitized Errors
+# =============================================================================
+
+
+def test_real_transport_cannot_inject_custom_sleep() -> None:
+    with pytest.raises(
+        ValueError,
+        match="Custom clock/sleep only permitted with httpx.MockTransport",
+    ):
+        SafeFetcher(sleep_fn=lambda s: None)
+
+
+def test_real_transport_cannot_inject_custom_clock() -> None:
+    with pytest.raises(
+        ValueError,
+        match="Custom clock/sleep only permitted with httpx.MockTransport",
+    ):
+        SafeFetcher(clock=lambda: 100.0)
+
+
+def test_real_transport_with_http_transport_rejects_custom_hooks() -> None:
+    with pytest.raises(
+        ValueError,
+        match="Custom clock/sleep only permitted with httpx.MockTransport",
+    ):
+        SafeFetcher(
+            config=FetchConfig(live_network_enabled=True),
+            transport=httpx.HTTPTransport(),
+            sleep_fn=lambda s: None,
+        )
+
+
+def test_real_transport_rejects_rate_limiter_argument() -> None:
+    with pytest.raises(TypeError):
+        SafeFetcher(rate_limiter=None)  # type: ignore[call-arg]
+
+
+def test_fetch_result_strips_set_cookie_and_sensitive_headers(
+    permissive_robots_decision: RobotsDecision,
+) -> None:
+    fetcher = SafeFetcher(
+        config=FetchConfig(live_network_enabled=True),
+        transport=httpx.MockTransport(
+            lambda req: httpx.Response(
+                200,
+                headers={
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Length": "42",
+                    "Location": "https://bitmesra.ac.in/dest",
+                    "Retry-After": "30",
+                    "ETag": '"etag-val"',
+                    "Last-Modified": "Wed, 21 Oct 2025 07:28:00 GMT",
+                    "Set-Cookie": "session=SUPER_SECRET_COOKIE_DATA",
+                    "Set-Cookie2": "secret2",
+                    "WWW-Authenticate": "Basic realm=secret",
+                    "Proxy-Authenticate": "Basic",
+                    "X-Custom-Secret": "sensitive_val",
+                },
+                text="<html>Body</html>",
+            )
+        ),
+    )
+    result = fetcher.fetch(
+        "https://bitmesra.ac.in/about",
+        robots_decision=permissive_robots_decision,
+    )
+
+    # Allowed headers are preserved
+    assert result.headers["Content-Type"] == "text/html; charset=utf-8"
+    assert result.headers["Content-Length"] == "42"
+    assert result.headers["Location"] == "https://bitmesra.ac.in/dest"
+    assert result.headers["Retry-After"] == "30"
+    assert result.headers["ETag"] == '"etag-val"'
+    assert result.headers["Last-Modified"] == "Wed, 21 Oct 2025 07:28:00 GMT"
+
+    # Disallowed/sensitive headers are stripped
+    assert "set-cookie" not in result.headers
+    assert "Set-Cookie" not in result.headers
+    assert "set-cookie2" not in result.headers
+    assert "www-authenticate" not in result.headers
+    assert "proxy-authenticate" not in result.headers
+    assert "x-custom-secret" not in result.headers
+
+    # Sensitive values must NOT appear anywhere in result headers
+    assert "SUPER_SECRET_COOKIE_DATA" not in str(result.headers)
+    assert "SUPER_SECRET_COOKIE_DATA" not in list(result.headers.values())
+    assert "sensitive_val" not in str(result.headers)
+
+
+def test_robots_blocked_exception_does_not_leak_query() -> None:
+    body = """
+    User-agent: *
+    Disallow: /search?
+    """
+    decision = evaluate_robots_response(200, body)
+    fetcher = SafeFetcher(
+        config=FetchConfig(live_network_enabled=True),
+        transport=httpx.MockTransport(lambda req: httpx.Response(200)),
+    )
+
+    sensitive_url = "https://bitmesra.ac.in/search?q=TOP_SECRET_VALUE"
+    with pytest.raises(RobotsBlockedError) as exc_info:
+        fetcher.fetch(sensitive_url, robots_decision=decision)
+
+    err_msg = str(exc_info.value)
+    assert "TOP_SECRET_VALUE" not in err_msg
+    assert "search" not in err_msg
+    assert err_msg == "Target disallowed by robots policy."
+    assert exc_info.value.decision is decision
+
+
+def test_scope_blocked_exception_does_not_leak_query(
+    permissive_robots_decision: RobotsDecision,
+) -> None:
+    fetcher = SafeFetcher(
+        config=FetchConfig(live_network_enabled=True),
+        transport=httpx.MockTransport(lambda req: httpx.Response(200)),
+    )
+
+    sensitive_url = "https://bitmesra.ac.in/login?token=TOP_SECRET_VALUE"
+    with pytest.raises(ScopeBlockedError) as exc_info:
+        fetcher.fetch(sensitive_url, robots_decision=permissive_robots_decision)
+
+    err_msg = str(exc_info.value)
+    assert "TOP_SECRET_VALUE" not in err_msg
+    assert "login" not in err_msg
+    assert err_msg == "URL blocked by scope policy."
+    assert exc_info.value.decision is not None

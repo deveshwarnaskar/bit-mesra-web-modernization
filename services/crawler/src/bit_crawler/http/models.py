@@ -1,7 +1,7 @@
 """Typed models, configurations, and structured errors for HTTP fetching (CRAWL-009).
 
 Defines immutable configuration with mandatory safety boundary validation,
-result containers, case-insensitive response headers, and structured exceptions.
+result containers with safe header filtering, and structured exceptions.
 Pure models with zero live networking.
 """
 
@@ -23,6 +23,17 @@ DEFAULT_REQUESTS_PER_SECOND: float = 0.5
 DEFAULT_TIMEOUT_SECONDS: float = 20.0
 DEFAULT_MAX_RETRIES: int = 2
 DEFAULT_CONCURRENCY: int = 1
+
+SAFE_RESPONSE_HEADERS: frozenset[str] = frozenset(
+    {
+        "content-type",
+        "content-length",
+        "location",
+        "retry-after",
+        "etag",
+        "last-modified",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -128,8 +139,9 @@ class CaseInsensitiveMapping(Mapping[str, str]):
 class FetchResult:
     """Immutable result of an executed HTTP fetch.
 
-    Preserves essential response metadata for subsequent processing
-    and snapshot persistence (CRAWL-010).
+    Preserves safe response metadata for subsequent processing
+    and snapshot persistence (CRAWL-010). Sensitive headers such as
+    Set-Cookie and auth tokens are stripped via SAFE_RESPONSE_HEADERS.
     """
 
     requested_url: str
@@ -155,11 +167,14 @@ class MethodNotAllowedError(FetcherError):
 
 
 class ScopeBlockedError(FetcherError):
-    """Raised when a URL is rejected by CRAWL-007 scope policy or bootstrap rules."""
+    """Raised when a URL is rejected by CRAWL-007 scope policy or bootstrap rules.
+
+    Public message is sanitized and never echoes sensitive URL/query contents.
+    """
 
     def __init__(
         self,
-        message: str,
+        message: str = "URL blocked by scope policy.",
         *,
         decision: ScopeDecision | None = None,
     ) -> None:
@@ -168,11 +183,14 @@ class ScopeBlockedError(FetcherError):
 
 
 class RobotsBlockedError(FetcherError):
-    """Raised when a URL is rejected or uncertain under CRAWL-008 robots policy."""
+    """Raised when a URL is rejected or uncertain under CRAWL-008 robots policy.
+
+    Public message is sanitized and never echoes target path or query data.
+    """
 
     def __init__(
         self,
-        message: str,
+        message: str = "Target disallowed by robots policy.",
         *,
         decision: RobotsDecision | None = None,
     ) -> None:
@@ -205,6 +223,7 @@ __all__ = [
     "DEFAULT_MAX_RETRIES",
     "DEFAULT_REQUESTS_PER_SECOND",
     "DEFAULT_TIMEOUT_SECONDS",
+    "SAFE_RESPONSE_HEADERS",
     "CaseInsensitiveMapping",
     "FetchConfig",
     "FetchResult",
