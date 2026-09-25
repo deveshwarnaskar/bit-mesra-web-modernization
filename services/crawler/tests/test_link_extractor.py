@@ -348,7 +348,7 @@ def test_mixed_case_html() -> None:
     assert len(links) == 1
     assert links[0].raw_href == "/Mixed_Case"
     assert links[0].target == "_BLANK"
-    assert links[0].rel == ("nofollow",)
+    assert links[0].rel == ("NOFOLLOW",)
 
 
 # 34. unicode href/text
@@ -396,6 +396,45 @@ def test_unsupported_source_scheme_rejected() -> None:
     ]:
         with pytest.raises(InvalidSourceUrlError):
             validate_source_url(invalid)
+
+
+def test_source_url_whitespace_rejected() -> None:
+    for invalid in [
+        " https://bitmesra.ac.in/page",
+        "https://bitmesra.ac.in/page ",
+        " https://bitmesra.ac.in/page ",
+    ]:
+        with pytest.raises(InvalidSourceUrlError):
+            validate_source_url(invalid)
+
+
+def test_source_url_requires_actual_hostname() -> None:
+    for invalid in ["https://:443/path", "https://@/path"]:
+        with pytest.raises(InvalidSourceUrlError):
+            validate_source_url(invalid)
+
+
+def test_source_url_invalid_port_rejected() -> None:
+    for invalid in [
+        "https://bitmesra.ac.in:notaport/page",
+        "https://bitmesra.ac.in:99999/page",
+    ]:
+        with pytest.raises(InvalidSourceUrlError):
+            validate_source_url(invalid)
+
+
+def test_valid_source_url_returned_unchanged() -> None:
+    for valid in [
+        "http://bitmesra.ac.in/Page?Q=One#Frag",
+        "https://bitmesra.ac.in/Page?Q=One#Frag",
+    ]:
+        assert validate_source_url(valid) == valid
+
+
+def test_rel_token_case_preserved() -> None:
+    html = '<a href="/a" rel="NOFOLLOW NoOpener">Link</a>'
+    links = extract_links(html, source_url=SOURCE)
+    assert links[0].rel == ("NOFOLLOW", "NoOpener")
 
 
 # 39. bytes input

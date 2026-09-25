@@ -20,26 +20,34 @@ SUPPORTED_SOURCE_SCHEMES = frozenset({"http", "https"})
 
 
 def validate_source_url(source_url: str) -> str:
-    """Validate that source_url is a usable absolute HTTP or HTTPS URL.
+    """Validate a source URL without silently repairing or normalizing it.
 
-    Requires scheme in ('http', 'https') and a non-empty host.
-    Rejects relative URLs, non-HTTP schemes, empty strings, and values without hosts.
+    Requires an absolute HTTP/HTTPS URL with a parsed hostname and valid port.
+    Leading/trailing whitespace and malformed authorities are rejected.
     """
-    if not isinstance(source_url, str) or not source_url.strip():
+    if not isinstance(source_url, str) or not source_url:
         raise InvalidSourceUrlError("source_url must be a non-empty string.")
+    if source_url != source_url.strip():
+        raise InvalidSourceUrlError(
+            "source_url must not contain leading or trailing whitespace."
+        )
 
-    parts = urlsplit(source_url.strip())
+    try:
+        parts = urlsplit(source_url)
+        hostname = parts.hostname
+        _ = parts.port
+    except ValueError as exc:
+        raise InvalidSourceUrlError("source_url is malformed.") from exc
+
     if parts.scheme.lower() not in SUPPORTED_SOURCE_SCHEMES:
         raise InvalidSourceUrlError(
             f"Unsupported source URL scheme '{parts.scheme}'. "
             "Only HTTP and HTTPS are supported."
         )
-    if not parts.netloc:
-        raise InvalidSourceUrlError(
-            f"source_url '{source_url}' lacks a host / network location."
-        )
+    if not hostname:
+        raise InvalidSourceUrlError("source_url lacks a valid hostname.")
 
-    return source_url.strip()
+    return source_url
 
 
 def extract_links(
@@ -102,14 +110,14 @@ def extract_links(
         raw_text = tag.get_text(" ")
         anchor_text = " ".join(raw_text.split())
 
-        # Rel attribute tokens (case-insensitive in HTML, normalized to lower-case)
+        # Preserve parsed rel token spelling and document order as evidence.
         rel_val = tag.get("rel")
         if rel_val is None:
             rel_tuple: tuple[str, ...] = ()
         elif isinstance(rel_val, list):
-            rel_tuple = tuple(str(x).strip().lower() for x in rel_val if str(x).strip())
+            rel_tuple = tuple(str(x).strip() for x in rel_val if str(x).strip())
         elif isinstance(rel_val, str):
-            rel_tuple = tuple(x.lower() for x in rel_val.split())
+            rel_tuple = tuple(x for x in rel_val.split() if x)
         else:
             rel_tuple = ()
 

@@ -8,8 +8,9 @@ registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
 deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
 CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
 CRAWL-010 snapshot store + CRAWL-011 HTML link extractor.**
-The package contains no network code, no crawling logic, and no crawler
-business tables (`links`, `snapshots`). It provides linting, testing, packaging
+Live network access remains disabled by default; controlled HTTP transport exists
+from CRAWL-009. CRAWL-011 itself remains offline and introduces no crawl command.
+The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
 future discovery tickets call before registering a URL, an offline sitemap
@@ -343,10 +344,11 @@ HTML markup deterministically, purely offline, and in exact document order.
 - **Target discovery** — Extracts all `<a>` tags with an `href` attribute. Anchors
   lacking an `href` attribute (destinationless anchors) and non-anchor link tags
   (`<link>`, `<area>`, etc.) are ignored.
-- **Evidence preservation (`raw_href`)** — The exact, unnormalized `href` attribute
-  string is preserved verbatim on `ExtractedLink.raw_href`, maintaining original case,
-  quoting, whitespace, fragments, and empty strings. CRAWL-004 URL normalization is
-  deliberately not applied here; raw evidence is preserved for subsequent discovery.
+- **Evidence preservation (`raw_href`)** — The parsed `href` attribute value is
+  preserved on `ExtractedLink.raw_href` without CRAWL-004 URL normalization,
+  percent-decoding, case folding, fragment removal, or query removal. Parser-level
+  HTML decoding may already have occurred; original lexical quote syntax is not claimed
+  to be preserved.
 - **Effective base resolution** — Relative destinations are resolved against the
   document's effective base URL via standard `urllib.parse.urljoin`. If the document
   contains a `<base href="...">` tag, the first occurrence with a non-empty `href`
@@ -356,8 +358,8 @@ HTML markup deterministically, purely offline, and in exact document order.
   with whitespace (spaces, tabs, newlines, CRLF) collapsed to single spaces and
   outer whitespace trimmed (`" ".join(text.split())`). Tags with no text yield an empty string.
 - **Link metadata** —
-  - `rel`: whitespace-separated tokens normalized to lowercase in a `tuple[str, ...]`,
-    empty tuple if absent or blank.
+  - `rel`: parsed whitespace-separated tokens preserved in order and spelling in a
+    `tuple[str, ...]`, empty tuple if absent or blank.
   - `target`: raw target attribute string if present, `None` if omitted.
 - **Document order and duplicates** — Extracted links are returned in exact top-to-bottom
   source order as an immutable `tuple[ExtractedLink, ...]`. Duplicate links pointing to
