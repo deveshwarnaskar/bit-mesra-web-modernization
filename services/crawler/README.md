@@ -5,7 +5,9 @@ prototype (unofficial).
 
 Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
 registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
-deterministic sitemap parser + CRAWL-006 deterministic recon seed importer.**
+deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
+CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
+CRAWL-010 snapshot store + CRAWL-011 HTML link extractor.**
 The package contains no network code, no crawling logic, and no crawler
 business tables (`links`, `snapshots`). It provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
@@ -327,6 +329,43 @@ by `FetchResult`.
 - **Tests** -- All tests use `tmp_path` only; no artifacts are written to project
   `data/`. HTML link extraction and discovery scheduling belong to later tickets.
 
+## HTML link extraction (CRAWL-011)
+
+`bit_crawler.links.extract_links(html, *, source_url)` extracts anchor links from
+HTML markup deterministically, purely offline, and in exact document order.
+
+- **Offline and pure** — Zero network access, zero database persistence, and zero
+  JavaScript execution. Operates strictly on caller-supplied HTML (`bytes` or `str`)
+  and an absolute HTTP/HTTPS `source_url`.
+- **Source URL validation** — Requires scheme in (`http`, `https`) and a non-empty
+  network location (host). Unsupported schemes, relative URLs, missing hosts, or
+  empty values raise `InvalidSourceUrlError`.
+- **Target discovery** — Extracts all `<a>` tags with an `href` attribute. Anchors
+  lacking an `href` attribute (destinationless anchors) and non-anchor link tags
+  (`<link>`, `<area>`, etc.) are ignored.
+- **Evidence preservation (`raw_href`)** — The exact, unnormalized `href` attribute
+  string is preserved verbatim on `ExtractedLink.raw_href`, maintaining original case,
+  quoting, whitespace, fragments, and empty strings. CRAWL-004 URL normalization is
+  deliberately not applied here; raw evidence is preserved for subsequent discovery.
+- **Effective base resolution** — Relative destinations are resolved against the
+  document's effective base URL via standard `urllib.parse.urljoin`. If the document
+  contains a `<base href="...">` tag, the first occurrence with a non-empty `href`
+  defines the effective base (resolved against `source_url`). Subsequent `<base>`
+  tags are ignored per HTML specification.
+- **Normalized anchor text** — Anchor text is extracted from all descendant text nodes,
+  with whitespace (spaces, tabs, newlines, CRLF) collapsed to single spaces and
+  outer whitespace trimmed (`" ".join(text.split())`). Tags with no text yield an empty string.
+- **Link metadata** —
+  - `rel`: whitespace-separated tokens normalized to lowercase in a `tuple[str, ...]`,
+    empty tuple if absent or blank.
+  - `target`: raw target attribute string if present, `None` if omitted.
+- **Document order and duplicates** — Extracted links are returned in exact top-to-bottom
+  source order as an immutable `tuple[ExtractedLink, ...]`. Duplicate links pointing to
+  the same destination are preserved verbatim; deduplication is deferred to later graph
+  and scheduling tickets.
+- **Robust parsing** — Uses `beautifulsoup4` with the `lxml` parser to handle arbitrary
+  real-world web markup, broken tags, unclosed elements, and varied encodings gracefully.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -362,8 +401,8 @@ pytest
 
 ## Notes
 
-- Runtime dependency `httpx` is declared for safe HTTP transport;
-  `beautifulsoup4`, `lxml`, and `pydantic` will be added by the tickets that require them.
+- Runtime dependencies `httpx`, `beautifulsoup4`, and `lxml` are declared;
+  `pydantic` will be added by the tickets that require it.
 - Live network access is disabled by default. CRAWL-009 introduces controlled
   HTTP capability only when explicitly enabled through validated FetchConfig;
   automated tests make no live network requests.
@@ -374,6 +413,8 @@ pytest
   scope policy (`bit_crawler.scope`) evaluates boundaries deterministically
   and offline; robots policy (`bit_crawler.robots`) interprets robots outcomes
   offline; HTTP fetching (`bit_crawler.http`) is safe and offline-by-default;
-  snapshot storage (`bit_crawler.snapshots`) is immutable, content-addressed, and offline; link extraction, link graph persistence, and discovery scheduling belong to CRAWL-011+.
+  snapshot storage (`bit_crawler.snapshots`) is immutable, content-addressed, and offline;
+  link extraction (`bit_crawler.links`) is pure, deterministic, and offline;
+  link graph persistence and discovery scheduling belong to CRAWL-012+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
