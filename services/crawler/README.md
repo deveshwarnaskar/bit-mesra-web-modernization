@@ -7,7 +7,8 @@ Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
 registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
 deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
 CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
-CRAWL-010 snapshot store + CRAWL-011 HTML link extractor + CRAWL-012 link graph persistence.**
+CRAWL-010 snapshot store + CRAWL-011 HTML link extractor + CRAWL-012 link graph persistence +
+CRAWL-013 deterministic scheduler and crash/resume state machine.**
 Live network access remains disabled by default; controlled HTTP transport exists
 from CRAWL-009. CRAWL-011 itself remains offline and introduces no crawl command.
 The package provides linting, testing, packaging
@@ -382,6 +383,36 @@ into the SQLite `links` table while preserving source evidence.
 - Discovery timestamps are canonical UTC and require timezone-aware caller datetimes.
 - No networking, URL registration, scheduling, classification, or fetching occurs here.
 
+## Crawler scheduler (CRAWL-013)
+
+`bit_crawler.scheduler.CrawlScheduler` implements the deterministic SQLite-backed
+URL state machine, atomic queue claiming, and crash recovery.
+
+- **Caller-owned SQLite connections only** — The scheduler accepts an existing `sqlite3.Connection`
+  and never owns or closes caller connections.
+- **Strict state transitions** — Centralized transition table enforces allowed lifecycle progressions:
+  - `PENDING -> QUEUED`
+  - `FAILED_RETRYABLE -> QUEUED`
+  - `QUEUED -> FETCHING`
+  - `FETCHING -> FETCHED` (clears errors, records canonical UTC timestamp)
+  - `FETCHING -> FAILED_RETRYABLE` (preserves or updates error code/detail)
+  - `FETCHING -> FAILED_TERMINAL`
+  - `FETCHING -> REVIEW_REQUIRED`
+  - `FETCHING -> EXCLUDED`
+  - Illegal transitions fail loudly with `InvalidStateTransitionError` without modifying persisted state.
+- **Permanent completion** — `FETCHED`, `FAILED_TERMINAL`, `REVIEW_REQUIRED`, and `EXCLUDED` URLs
+  are permanent terminal/review states that cannot be requeued or transitioned.
+- **Queue ordering & batching** — `queue_ready(limit=...)` transitions eligible `PENDING` and
+  `FAILED_RETRYABLE` URLs to `QUEUED` in ascending `urls.id` order. If no eligible URLs exist,
+  it cleanly returns an empty tuple.
+- **Atomic claim** — `claim_next()` claims the lowest-id `QUEUED` URL, atomically transitions it
+  to `FETCHING`, and increments `urls.fetch_count` by 1. Returns `None` if the queue is empty.
+- **Crash recovery** — `recover_interrupted()` detects URLs left in `FETCHING` after an unexpected
+  process interruption and transitions them to `FAILED_RETRYABLE` without modifying `fetch_count`.
+  `FETCHED` URLs are never touched. Repeated recovery calls are idempotent.
+- **Pure state management** — Zero network requests, zero URL classification, zero content extraction,
+  and zero snapshot writing. Classification belongs to CRAWL-014.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -432,6 +463,7 @@ pytest
   snapshot storage (`bit_crawler.snapshots`) is immutable, content-addressed, and offline;
   link extraction (`bit_crawler.links`) is pure, deterministic, and offline;
   link graph persistence (`bit_crawler.link_graph`) is pure, deterministic, and offline;
-  discovery scheduling and crawl orchestration belong to CRAWL-013+.
+  scheduler (`bit_crawler.scheduler`) is pure, deterministic, and offline;
+  URL classification and crawl orchestration belong to CRAWL-014+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
