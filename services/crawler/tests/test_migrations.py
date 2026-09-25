@@ -53,8 +53,8 @@ def migrations_dir(tmp_path: Path) -> Path:
 def test_fresh_database_initializes(tmp_path: Path) -> None:
     database = tmp_path / "crawler.db"
     result = migrate(database)
-    assert result.applied_versions == (1, 2)
-    assert result.current_version == 2
+    assert result.applied_versions == (1, 2, 3)
+    assert result.current_version == 3
 
 
 def test_migration_table_exists_after_first_run(tmp_path: Path) -> None:

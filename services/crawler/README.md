@@ -7,7 +7,7 @@ Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
 registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
 deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
 CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
-CRAWL-010 snapshot store + CRAWL-011 HTML link extractor.**
+CRAWL-010 snapshot store + CRAWL-011 HTML link extractor + CRAWL-012 link graph persistence.**
 Live network access remains disabled by default; controlled HTTP transport exists
 from CRAWL-009. CRAWL-011 itself remains offline and introduces no crawl command.
 The package provides linting, testing, packaging
@@ -368,6 +368,20 @@ HTML markup deterministically, purely offline, and in exact document order.
 - **Robust parsing** — Uses `beautifulsoup4` with the `lxml` parser to handle arbitrary
   real-world web markup, broken tags, unclosed elements, and varied encodings gracefully.
 
+## Link graph persistence (CRAWL-012)
+
+`bit_crawler.link_graph.LinkGraphRepository` persists CRAWL-011 anchor observations
+into the SQLite `links` table while preserving source evidence.
+
+- Caller-owned SQLite connections only; the repository never owns or closes them.
+- `destination_raw` stores the parsed `raw_href` exactly as supplied by CRAWL-011 or caller input.
+- `rel` tokens use compact deterministic JSON array text and preserve token order and spelling.
+- Duplicate anchor observations remain separate rows; persistence does not deduplicate them.
+- `destination_url_id` is optional and refers only to an already-registered URL identity.
+- `is_internal` is explicit caller input at this layer; CRAWL-012 does not classify scope.
+- Discovery timestamps are canonical UTC and require timezone-aware caller datetimes.
+- No networking, URL registration, scheduling, classification, or fetching occurs here.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -408,8 +422,8 @@ pytest
 - Live network access is disabled by default. CRAWL-009 introduces controlled
   HTTP capability only when explicitly enabled through validated FetchConfig;
   automated tests make no live network requests.
-- The registry tables (`crawl_runs`, `urls`, `discoveries`) exist; crawler
-  business tables (`links`, `snapshots`) belong to CRAWL-012 and later.
+- The registry tables (`crawl_runs`, `urls`, `discoveries`) and link graph table (`links`) exist;
+  crawler business tables (`snapshots`) belong to future schema migrations.
 - URL normalization (`bit_crawler.normalization`) exists and is identity-only;
   sitemap parsing (`bit_crawler.sitemap`) is offline and deterministic;
   scope policy (`bit_crawler.scope`) evaluates boundaries deterministically
@@ -417,6 +431,7 @@ pytest
   offline; HTTP fetching (`bit_crawler.http`) is safe and offline-by-default;
   snapshot storage (`bit_crawler.snapshots`) is immutable, content-addressed, and offline;
   link extraction (`bit_crawler.links`) is pure, deterministic, and offline;
-  link graph persistence and discovery scheduling belong to CRAWL-012+.
+  link graph persistence (`bit_crawler.link_graph`) is pure, deterministic, and offline;
+  discovery scheduling and crawl orchestration belong to CRAWL-013+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
