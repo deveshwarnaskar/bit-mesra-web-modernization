@@ -611,3 +611,70 @@ def test_scheduler_not_found_and_invalid_ids(
 
     with pytest.raises(SchedulerNotFoundError):
         scheduler.mark_fetched(99999, fetched_at=FIXED_TIME)
+
+
+# 36. transition QUEUED -> FETCHING increments fetch_count from 0 to 1
+def test_transition_queued_to_fetching_increments_fetch_count_from_zero(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn, "https://bitmesra.ac.in/p1", state=CrawlState.QUEUED, fetch_count=0
+    )
+    scheduler = CrawlScheduler(conn)
+
+    record = scheduler.transition(url_id, CrawlState.FETCHING)
+    assert record.crawl_state == CrawlState.FETCHING
+    assert record.fetch_count == 1
+    assert scheduler.get_url(url_id).fetch_count == 1
+
+
+# 37. transition QUEUED -> FETCHING increments fetch_count from 3 to 4
+def test_transition_queued_to_fetching_increments_fetch_count_from_three(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn, "https://bitmesra.ac.in/p2", state=CrawlState.QUEUED, fetch_count=3
+    )
+    scheduler = CrawlScheduler(conn)
+
+    record = scheduler.transition(url_id, CrawlState.FETCHING)
+    assert record.crawl_state == CrawlState.FETCHING
+    assert record.fetch_count == 4
+    assert scheduler.get_url(url_id).fetch_count == 4
+
+
+# 38. PENDING -> FETCHING remains rejected and fetch_count remains unchanged
+def test_transition_pending_to_fetching_rejected_fetch_count_unchanged(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn, "https://bitmesra.ac.in/p3", state=CrawlState.PENDING, fetch_count=2
+    )
+    scheduler = CrawlScheduler(conn)
+
+    with pytest.raises(InvalidStateTransitionError):
+        scheduler.transition(url_id, CrawlState.FETCHING)
+
+    persisted = scheduler.get_url(url_id)
+    assert persisted.crawl_state == CrawlState.PENDING
+    assert persisted.fetch_count == 2
+
+
+# 39. claim_next() increments exactly once, not twice
+def test_claim_next_increments_exactly_once(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn, "https://bitmesra.ac.in/p4", state=CrawlState.QUEUED, fetch_count=1
+    )
+    scheduler = CrawlScheduler(conn)
+
+    claimed = scheduler.claim_next()
+    assert claimed is not None
+    assert claimed.id == url_id
+    assert claimed.fetch_count == 2
+    assert scheduler.get_url(url_id).fetch_count == 2

@@ -212,6 +212,7 @@ class CrawlScheduler:
         error_code: str | None = None,
         error_detail: str | None = None,
         clear_errors: bool = False,
+        increment_fetch_count: bool = False,
     ) -> UrlRecord:
         validated_id = _validate_positive_int(url_id, "url_id")
         cursor = self._connection.cursor()
@@ -234,6 +235,9 @@ class CrawlScheduler:
 
             updates = ["crawl_state = ?"]
             params: list[Any] = [target_state.value]
+
+            if increment_fetch_count:
+                updates.append("fetch_count = fetch_count + 1")
 
             if fetched_at is not None:
                 updates.append("fetched_at = ?")
@@ -305,6 +309,7 @@ class CrawlScheduler:
         if error_detail is not None and not isinstance(error_detail, str):
             raise SchedulerValidationError("error_detail must be a string or None")
 
+        increment_fetch_count = target_state == CrawlState.FETCHING
         return self._transition(
             url_id,
             target_state,
@@ -312,6 +317,7 @@ class CrawlScheduler:
             error_code=error_code,
             error_detail=error_detail,
             clear_errors=clear_errors,
+            increment_fetch_count=increment_fetch_count,
         )
 
     def mark_fetched(self, url_id: int, *, fetched_at: datetime) -> UrlRecord:
