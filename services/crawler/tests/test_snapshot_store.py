@@ -14,12 +14,14 @@ import pytest
 from bit_crawler.http.models import CaseInsensitiveMapping, FetchResult
 from bit_crawler.snapshots import (
     InvalidRunIdError,
+    InvalidSnapshotHashError,
     SnapshotIntegrityError,
     SnapshotStore,
     SnapshotStoreError,
     UnsupportedSnapshotError,
     canonicalize_fetched_at,
     validate_run_id,
+    validate_sha256,
 )
 
 DEFAULT_BODY = (
@@ -707,3 +709,162 @@ def test_canonicalize_fetched_at_fraction() -> None:
 def test_canonicalize_fetched_at_non_datetime() -> None:
     with pytest.raises(SnapshotStoreError, match="must be a datetime"):
         canonicalize_fetched_at("not-a-datetime")  # type: ignore[arg-type]
+
+
+# --- CRAWL-010A Integrity Hardening Tests ---
+
+
+def test_valid_sha256_accepted() -> None:
+    assert validate_sha256("a" * 64) == "a" * 64
+    assert validate_sha256("0" * 64) == "0" * 64
+    canonical = "0123456789abcdef" * 4
+    assert validate_sha256(canonical) == canonical
+
+
+def test_empty_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("")
+
+
+def test_63_char_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("0" * 63)
+
+
+def test_65_char_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("0" * 65)
+
+
+def test_uppercase_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("A" * 64)
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("0123456789ABCDEF" * 4)
+
+
+def test_non_hex_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("g" * 64)
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("z" * 64)
+
+
+def test_slash_path_like_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("a/b")
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("a" * 30 + "/" + "b" * 33)
+
+
+def test_backslash_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256(r"a\b")
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("a" * 30 + "\\" + "b" * 33)
+
+
+def test_dot_dot_traversal_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("../etc/passwd")
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("../../escape")
+
+
+def test_whitespace_sha_rejected() -> None:
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256(" " + "a" * 63)
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("a" * 63 + " ")
+    with pytest.raises(InvalidSnapshotHashError):
+        validate_sha256("a" * 32 + " " + "a" * 31)
+
+
+def test_invalid_hash_blocked_in_has_body(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.has_body("../etc/passwd")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.has_body("not-a-hash")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.has_body("A" * 64)
+
+
+def test_invalid_hash_blocked_in_get_body(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.get_body("../../escape")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.get_body("A" * 64)
+    with pytest.raises(InvalidSnapshotHashError):
+        store.get_body("")
+
+
+def test_invalid_hash_blocked_in_get_metadata(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.get_metadata("not-a-hash")
+    with pytest.raises(InvalidSnapshotHashError):
+        store.get_metadata("g" * 64)
+    with pytest.raises(InvalidSnapshotHashError):
+        store.get_metadata("../escape")
+
+
+def test_canonical_existing_metadata_accepted(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    dt = datetime(2026, 9, 23, 12, 0, 0, tzinfo=UTC)
+    res = make_fetch_result(body=b"<html>Canonical Metadata OK</html>")
+
+    rec1 = store.store(res, fetched_at=dt)
+    rec2 = store.store(res, fetched_at=dt)
+    assert rec1.sha256 == rec2.sha256
+    assert rec2.deduplicated_body is True
+
+
+def test_same_json_with_changed_whitespace_rejected(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    dt = datetime(2026, 9, 23, 12, 0, 0, tzinfo=UTC)
+    res = make_fetch_result(body=b"<html>Whitespace Mutate Test</html>")
+
+    rec = store.store(res, fetched_at=dt)
+    # Reformat JSON with 4-space indent instead of canonical 2-space
+    parsed = json.loads(rec.metadata_path.read_text(encoding="utf-8"))
+    bad_ws_json = json.dumps(parsed, indent=4) + "\n"
+    rec.metadata_path.write_text(bad_ws_json, encoding="utf-8")
+
+    with pytest.raises(SnapshotIntegrityError, match="exact canonical"):
+        store.store(res, fetched_at=dt)
+
+
+def test_same_json_with_changed_key_ordering_rejected(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    dt = datetime(2026, 9, 23, 12, 0, 0, tzinfo=UTC)
+    res = make_fetch_result(body=b"<html>Order Mutate Test</html>")
+
+    rec = store.store(res, fetched_at=dt)
+    # Unsorted keys: sha256 first, then byteLength, then mediaType
+    bad_order_json = (
+        '{\n  "sha256": "'
+        + rec.sha256
+        + '",\n  "byteLength": '
+        + str(len(res.body))
+        + ',\n  "mediaType": "text/html"\n}\n'
+    )
+    rec.metadata_path.write_text(bad_order_json, encoding="utf-8")
+
+    with pytest.raises(SnapshotIntegrityError, match="exact canonical"):
+        store.store(res, fetched_at=dt)
+
+
+def test_metadata_missing_eof_newline_rejected(tmp_path: Path) -> None:
+    store = SnapshotStore(tmp_path, run_id="run-001")
+    dt = datetime(2026, 9, 23, 12, 0, 0, tzinfo=UTC)
+    res = make_fetch_result(body=b"<html>EOF Newline Test</html>")
+
+    rec = store.store(res, fetched_at=dt)
+    # Strip the trailing newline
+    no_newline = rec.metadata_path.read_text(encoding="utf-8").rstrip("\n")
+    rec.metadata_path.write_text(no_newline, encoding="utf-8")
+
+    with pytest.raises(SnapshotIntegrityError, match="exact canonical"):
+        store.store(res, fetched_at=dt)
