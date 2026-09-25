@@ -9,9 +9,10 @@ deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
 CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
 CRAWL-010 snapshot store + CRAWL-011 HTML link extractor + CRAWL-012 link graph persistence +
 CRAWL-013 deterministic scheduler and crash/resume state machine +
-CRAWL-014 deterministic URL classification registry.**
+CRAWL-014 deterministic URL classification registry +
+CRAWL-015 deterministic discovery reports.**
 Live network access remains disabled by default; controlled HTTP transport exists
-from CRAWL-009. CRAWL-014 is pure, deterministic, offline classification.
+from CRAWL-009. CRAWL-015 provides offline, read-only discovery reporting.
 The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
@@ -441,7 +442,26 @@ provides pure, deterministic, offline classification enrichment.
   `"style_or_font"`, `"script"`, `"page"`), distinct from server HTTP response headers.
 - **Architectural isolation** — Pure functional evaluation with zero live network access,
   zero database mutations, no scheduler dependencies, and no migration disposition logic.
-  CRAWL-015 reporting is next.
+  Reporting is implemented in CRAWL-015.
+
+## Discovery reports (CRAWL-015)
+
+`bit_crawler.reports.DiscoveryReportGenerator(connection)` generates human-reviewable
+CSV and JSON evidence projections directly from the SQLite URL registry.
+
+- **Exact seven report files**:
+  - `summary.json` — deterministic integer metrics (totals, crawl states, classifications, route families, failures, documents, external hosts, template junk candidates).
+  - `statuses.csv` — count per `CrawlState` in stable enum order (including zero counts).
+  - `route_families.csv` — count per route family for internal page candidates, preserving case sensitivity and unknown route family flags.
+  - `failures.csv` — troubleshooting evidence for URLs in failure/review states, non-null error codes, or HTTP status >= 400, ordered ascending by `url_id`.
+  - `documents.csv` — all URLs classified as `DOCUMENT`, ordered ascending by `url_id`. Documents are never fetched or downloaded.
+  - `external_hosts.csv` — count per external hostname and classification (`external_reference` vs `external_service`). External hosts are never fetched.
+  - `template_junk_candidates.csv` — all URLs classified as `LEGACY_TEMPLATE_JUNK_CANDIDATE` with JSON reasons array, ordered ascending by `url_id`.
+- **Classification truth** — Always derives classification from CRAWL-014 `classify_url()`, never relying on stale or `unknown` persisted column values.
+- **Quarantine candidate, not deletion** — Template junk items represent review candidates; evidence is preserved intact.
+- **Strictly read-only & byte-deterministic** — Executes only SELECT queries; never mutates tables or closes the caller's connection. Outputs are sorted and formatted identically across runs without timestamps or random identifiers.
+- **Explicit writer API** — `generator.write_reports(output_dir)` creates `output_dir` if absent, overwrites report files deterministically, preserves unrelated pre-existing files, and rejects file paths.
+- **CRAWL-016 next** — Live crawl smoke command belongs to CRAWL-016.
 
 ## Requirements
 
@@ -495,6 +515,7 @@ pytest
   link graph persistence (`bit_crawler.link_graph`) is pure, deterministic, and offline;
   scheduler (`bit_crawler.scheduler`) is pure, deterministic, and offline;
   URL classification registry (`bit_crawler.classification`) is pure, deterministic, and offline;
-  crawl orchestration and discovery reporting belong to CRAWL-015+.
+  discovery reports (`bit_crawler.reports`) are pure, deterministic, and offline;
+  crawl orchestration and live smoke command belong to CRAWL-016+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
