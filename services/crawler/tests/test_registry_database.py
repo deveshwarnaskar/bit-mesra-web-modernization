@@ -17,13 +17,13 @@ from bit_crawler.db import managed_connection, migrate
 
 @pytest.fixture
 def schema_db(tmp_path: Path) -> Path:
-    """A database migrated to the latest bundled schema (versions 1 and 2)."""
+    """A database migrated to the latest bundled schema (versions 1 to 3)."""
     database = tmp_path / "registry.db"
     migrate(database)
     return database
 
 
-def test_bundled_migrations_apply_versions_1_and_2(schema_db: Path) -> None:
+def test_bundled_migrations_apply_versions_1_to_3(schema_db: Path) -> None:
     with managed_connection(schema_db) as connection:
         versions = [
             row[0]
@@ -31,7 +31,7 @@ def test_bundled_migrations_apply_versions_1_and_2(schema_db: Path) -> None:
                 "SELECT version FROM schema_migrations ORDER BY version"
             )
         ]
-    assert versions == [1, 2]
+    assert versions == [1, 2, 3]
 
 
 def test_crawl_runs_table_exists(schema_db: Path) -> None:
