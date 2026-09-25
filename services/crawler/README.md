@@ -8,9 +8,10 @@ registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
 deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
 CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
 CRAWL-010 snapshot store + CRAWL-011 HTML link extractor + CRAWL-012 link graph persistence +
-CRAWL-013 deterministic scheduler and crash/resume state machine.**
+CRAWL-013 deterministic scheduler and crash/resume state machine +
+CRAWL-014 deterministic URL classification registry.**
 Live network access remains disabled by default; controlled HTTP transport exists
-from CRAWL-009. CRAWL-011 itself remains offline and introduces no crawl command.
+from CRAWL-009. CRAWL-014 is pure, deterministic, offline classification.
 The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
@@ -413,6 +414,35 @@ URL state machine, atomic queue claiming, and crash recovery.
 - **Pure state management** — Zero network requests, zero URL classification, zero content extraction,
   and zero snapshot writing. Classification belongs to CRAWL-014.
 
+## URL classification registry (CRAWL-014)
+
+`bit_crawler.classification.classify_url(raw_url, *, normalization_result=None)`
+provides pure, deterministic, offline classification enrichment.
+
+- **Scope reuse & security precedence** — Reuses existing CRAWL-007 `evaluate_scope()`
+  for the initial coarse scope decision. Template junk matching never overrides
+  `MALFORMED`, `PROTECTED_SERVICE`, `EXTERNAL_SERVICE`, `EXTERNAL_REFERENCE`,
+  `DOCUMENT`, or `ASSET` classifications.
+- **Evidence-based template junk registry** — Maintains the exact 19 candidate
+  filenames identified in `MASTER_SPEC` 11.9 (`TEMPLATE_JUNK_FILENAMES`).
+  Matched URLs receive `UrlClassification.LEGACY_TEMPLATE_JUNK_CANDIDATE` and
+  `is_template_junk_candidate=True`.
+- **Quarantine candidate, not deletion** — Template junk classification signifies
+  a quarantine candidate for later evaluation, never automatic deletion or erasure
+  of source discovery evidence.
+- **Case-sensitive route family preservation** — Extracts the first non-empty decoded
+  path segment (`route_family`) while strictly preserving source casing (`"show"` vs
+  `"Show"`, `"content"` vs `"Content"`). Checks membership against the 25 known route
+  families from `MASTER_SPEC` 11.10 (`KNOWN_ROUTE_FAMILIES`).
+- **Unknown family preservation** — Unknown internal route families are preserved
+  verbatim rather than coerced (`known_route_family=False`). Root paths (`"/"`)
+  evaluate to `route_family=None`.
+- **Content type hints** — Pure URL-evidence-based hint (`"document"`, `"image"`,
+  `"style_or_font"`, `"script"`, `"page"`), distinct from server HTTP response headers.
+- **Architectural isolation** — Pure functional evaluation with zero live network access,
+  zero database mutations, no scheduler dependencies, and no migration disposition logic.
+  CRAWL-015 reporting is next.
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -464,6 +494,7 @@ pytest
   link extraction (`bit_crawler.links`) is pure, deterministic, and offline;
   link graph persistence (`bit_crawler.link_graph`) is pure, deterministic, and offline;
   scheduler (`bit_crawler.scheduler`) is pure, deterministic, and offline;
-  URL classification and crawl orchestration belong to CRAWL-014+.
+  URL classification registry (`bit_crawler.classification`) is pure, deterministic, and offline;
+  crawl orchestration and discovery reporting belong to CRAWL-015+.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
