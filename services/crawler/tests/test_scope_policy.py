@@ -530,3 +530,96 @@ def test_gate3_evidence_genuine_protected_services_remain_protected(url: str) ->
     assert decision.classification == UrlClassification.PROTECTED_SERVICE
     assert decision.action == ScopeAction.REGISTER_ONLY
     assert "protected_service" in decision.reasons
+
+
+# =============================================================================
+# 13. CRAWL-017D Terminal Media Protected-Token Precision Tests
+# =============================================================================
+
+
+def test_evidence_url_terminal_erp_pdf_is_document() -> None:
+    """Exact Gate-3 evidence URL ERP.pdf must classify as DOCUMENT + REGISTER_ONLY."""
+    url = "https://bitmesra.ac.in/UploadedDocuments/admince/files/ERP.pdf"
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.DOCUMENT
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("document_extension",)
+
+
+def test_root_terminal_erp_pdf_is_document() -> None:
+    """Root /ERP.pdf must classify as DOCUMENT + REGISTER_ONLY."""
+    url = "https://bitmesra.ac.in/ERP.pdf"
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.DOCUMENT
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("document_extension",)
+
+
+def test_terminal_media_with_protected_query_is_protected_service() -> None:
+    """Terminal media with protected query signal remains PROTECTED_SERVICE."""
+    urls = [
+        "https://bitmesra.ac.in/ERP.pdf?auth=required",
+        "https://bitmesra.ac.in/UploadedDocuments/admince/files/ERP.pdf?auth=required",
+    ]
+    for url in urls:
+        decision = evaluate_scope(url)
+        assert decision.host_scope == HostScope.ALLOWED
+        assert decision.classification == UrlClassification.PROTECTED_SERVICE
+        assert decision.action == ScopeAction.REGISTER_ONLY
+        assert decision.reasons == ("protected_service",)
+
+
+@pytest.mark.parametrize(
+    ("url", "expected_classification", "expected_action", "expected_reason"),
+    [
+        (
+            "https://bitmesra.ac.in/login/manual.pdf",
+            UrlClassification.PROTECTED_SERVICE,
+            ScopeAction.REGISTER_ONLY,
+            "protected_service",
+        ),
+        (
+            "https://bitmesra.ac.in/erp/app.js",
+            UrlClassification.PROTECTED_SERVICE,
+            ScopeAction.REGISTER_ONLY,
+            "protected_service",
+        ),
+        (
+            "https://bitmesra.ac.in/webmail/help.css",
+            UrlClassification.PROTECTED_SERVICE,
+            ScopeAction.REGISTER_ONLY,
+            "protected_service",
+        ),
+        (
+            "https://bitmesra.ac.in/UploadedDocuments/admictcell/files/sophos_client_win/client_auth_agent.rar",
+            UrlClassification.PROTECTED_SERVICE,
+            ScopeAction.REGISTER_ONLY,
+            "protected_service",
+        ),
+    ],
+)
+def test_protected_directory_and_non_media_invariants(
+    url: str,
+    expected_classification: UrlClassification,
+    expected_action: ScopeAction,
+    expected_reason: str,
+) -> None:
+    """Parent directory protection and non-media protected tokens remain intact."""
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == expected_classification
+    assert decision.action == expected_action
+    assert expected_reason in decision.reasons
+
+
+def test_terminal_media_parent_directory_vs_clean_parent() -> None:
+    """Parent directory signals protect even with recognized media."""
+    decision_clean = evaluate_scope("https://bitmesra.ac.in/assets/icons/login.svg")
+    assert decision_clean.classification == UrlClassification.ASSET
+    assert decision_clean.action == ScopeAction.REGISTER_ONLY
+
+    decision_parent = evaluate_scope("https://bitmesra.ac.in/login/icons/icon.svg")
+    assert decision_parent.classification == UrlClassification.PROTECTED_SERVICE
+    assert decision_parent.action == ScopeAction.REGISTER_ONLY

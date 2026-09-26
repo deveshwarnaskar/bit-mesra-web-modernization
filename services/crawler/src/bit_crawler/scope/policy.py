@@ -93,21 +93,23 @@ def _has_protected_tokens(host: str, path: str, query: str) -> bool:
     for i, segment in enumerate(segments):
         seg_lower = segment.lower()
         seg_clean = seg_lower.split(";", 1)[0]
+        is_terminal = i == len(segments) - 1
+        ext = ("." + seg_clean.rsplit(".", 1)[-1].lower()) if "." in seg_clean else ""
+
         if seg_lower in PROTECTED_TOKENS or seg_clean in PROTECTED_TOKENS:
             return True
+
+        if is_terminal and ext in RECOGNIZED_MEDIA_EXTENSIONS:
+            # For a terminal segment whose extension is already a recognized
+            # DOCUMENT, IMAGE, STYLE/FONT, or SCRIPT extension, do not treat the
+            # terminal filename itself as a protected-service signal. Skip both
+            # exact filename-stem matching and delimited filename-token scanning.
+            # Parent directory segments still protect normally.
+            continue
+
         stem = seg_clean.rsplit(".", 1)[0] if "." in seg_clean else seg_clean
         if stem in PROTECTED_TOKENS:
             return True
-
-        # Check if terminal segment has a recognized media extension
-        is_terminal = i == len(segments) - 1
-        ext = ("." + seg_clean.rsplit(".", 1)[-1].lower()) if "." in seg_clean else ""
-        if is_terminal and ext in RECOGNIZED_MEDIA_EXTENSIONS:
-            # For a terminal segment whose extension is already a recognized
-            # DOCUMENT, IMAGE, STYLE/FONT, or SCRIPT extension, do NOT scan
-            # arbitrary delimited words inside that filename stem for protected tokens.
-            # Parent directory segments still protect normally.
-            continue
 
         # For page-like/non-recognized-extension segments, delimited-token matching
         # may remain only for short service-like compounds of at most 3 non-empty
