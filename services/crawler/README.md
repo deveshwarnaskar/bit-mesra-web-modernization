@@ -3,16 +3,10 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 foundation + CRAWL-002 migration runner + CRAWL-003 URL
-registry persistence + CRAWL-004 conservative URL normalization + CRAWL-005
-deterministic sitemap parser + CRAWL-006 deterministic recon seed importer +
-CRAWL-007 scope policy + CRAWL-008 robots policy + CRAWL-009 safe HTTP fetcher +
-CRAWL-010 snapshot store + CRAWL-011 HTML link extractor + CRAWL-012 link graph persistence +
-CRAWL-013 deterministic scheduler and crash/resume state machine +
-CRAWL-014 deterministic URL classification registry +
-CRAWL-015 deterministic discovery reports.**
-Live network access remains disabled by default; controlled HTTP transport exists
-from CRAWL-009. CRAWL-015 provides offline, read-only discovery reporting.
+Status: **CRAWL-001 through CRAWL-016 complete.**
+Live network access remains strictly disabled by default; controlled HTTP transport
+exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
+explicit `--live` flag).
 The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
@@ -461,7 +455,46 @@ CSV and JSON evidence projections directly from the SQLite URL registry.
 - **Quarantine candidate, not deletion** — Template junk items represent review candidates; evidence is preserved intact.
 - **Strictly read-only & byte-deterministic** — Executes only SELECT queries; never mutates tables or closes the caller's connection. Outputs are sorted and formatted identically across runs without timestamps or random identifiers.
 - **Explicit writer API** — `generator.write_reports(output_dir)` creates `output_dir` if absent, overwrites report files deterministically, preserves unrelated pre-existing files, and rejects file paths.
-- **CRAWL-016 next** — Live crawl smoke command belongs to CRAWL-016.
+
+## Controlled live smoke crawl CLI (CRAWL-016)
+
+`bit-crawler smoke` provides a bounded, safe command-line interface for
+executing a controlled live smoke crawl against `bitmesra.ac.in`.
+
+> [!WARNING]
+> **LIVE NETWORK REQUESTS**: The smoke command makes real outbound network
+> requests **ONLY** when the `--live` flag is explicitly provided. Without `--live`,
+> the CLI prints the effective safety configuration and terminates nonzero immediately
+> without sending any network traffic. No environment variable can enable live networking.
+
+### Invocation example
+
+```bash
+bit-crawler smoke \
+  --live \
+  --db data/crawler.db \
+  --storage-root data/snapshots \
+  --run-id smoke-001 \
+  --seed https://bitmesra.ac.in/ \
+  --max-urls 50 \
+  --reports-dir data/reports
+```
+
+### Safety boundaries & defaults
+
+- **Default max content URLs**: `--max-urls 50` (limits content GET fetch attempts; `/robots.txt` does not count toward this limit).
+- **Opt-in for > 50 URLs**: Exceeding 50 requires the explicit `--allow-over-50` flag. Non-positive or non-integer values are rejected.
+- **Deterministic rate limit**: 0.5 requests/second (at least 2.0s spacing between request starts).
+- **Concurrency**: Fixed at 1; all outbound requests are strictly serialized.
+- **Robots policy mandatory**: `/robots.txt` is fetched first using `SafeFetcher.fetch_robots()`. Crawling content proceeds only under `PARSE_AND_OBEY` or `CONTINUE_PUBLIC_ONLY` (404/410). Disallow, 401/403, 429, 5xx, or transport failures halt the run before content fetching.
+- **Methods**: `GET` and `HEAD` only; the smoke crawl uses `GET`.
+- **Zero authentication / cookies / JS / forms**: No credentials, persistent cookies, JavaScript execution, or form submission.
+- **No external recursion**: Discovered external hosts (`EXTERNAL_REFERENCE`, `EXTERNAL_SERVICE`) and subdomains are registered with provenance but never fetched.
+- **No document / asset bulk download**: Documents (`.pdf`, `.docx`, etc.) and assets (images, stylesheets, scripts) are classified and quarantined as `EXCLUDED` in the registry; they are never fetched.
+- **Quarantined template junk**: Known template junk candidates (e.g. `shop.html`, `teachers.html`) are registered as `EXCLUDED` and not fetched.
+- **Pause & resume durability**: A run can be stopped at any time (or via `--max-urls`) and resumed safely by running the same command with the same `--db` and `--run-id`. `CrawlScheduler.recover_interrupted()` restores any interrupted fetches to `FAILED_RETRYABLE`, and already `FETCHED` URLs are never refetched.
+- **Offline discovery reports**: When `--reports-dir` is provided, all seven CRAWL-015 discovery report files are written upon clean completion.
+- **Boundary note**: Smoke crawl is a bounded calibration and verification tool for Gate 2. It is **NOT** the full Gate 3 discovery command (`CRAWL-017` is the full discovery command). Do not claim production crawler completion.
 
 ## Requirements
 
