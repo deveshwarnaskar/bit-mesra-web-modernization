@@ -61,7 +61,20 @@ def make_mock_fetcher(
         live_network_enabled=live_network_enabled,
         requests_per_second=requests_per_second,
     )
-    return SafeFetcher(config, transport=transport)
+    now = [0.0]
+
+    def clock() -> float:
+        return now[0]
+
+    def sleep_fn(seconds: float) -> None:
+        now[0] += seconds
+
+    return SafeFetcher(
+        config,
+        transport=transport,
+        clock=clock,
+        sleep_fn=sleep_fn,
+    )
 
 
 # ======================================================================
