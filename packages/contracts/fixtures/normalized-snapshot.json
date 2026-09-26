@@ -1,0 +1,518 @@
+{
+  "snapshotKind": "bit-mesra-public-content-snapshot",
+  "snapshotVersion": 1,
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-26T12:00:00Z",
+  "generator": {
+    "id": "synthetic-test-generator",
+    "version": "1.0.0"
+  },
+  "sourceEvidence": {
+    "runId": "gate3-synthetic-run-001",
+    "evidenceManifestSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "evidenceLabel": "Synthetic Gate-3 Evidence Run"
+  },
+  "compatibility": {
+    "contractVersion": 1,
+    "minimumReaderContractVersion": 1
+  },
+  "entities": {
+    "campuses": [
+      {
+        "id": "campus-main",
+        "slug": "main-campus",
+        "entityType": "campus",
+        "title": "Synthetic Main Campus",
+        "summary": "Synthetic summary for Synthetic Main Campus",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/main-campus",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-campus-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "campus",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for main-campus without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/main-campus/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "code": "mesra",
+        "locationLabel": "Ranchi, Jharkhand",
+        "city": "Ranchi",
+        "state": "Jharkhand",
+        "departmentIds": [
+          "dept-cse"
+        ],
+        "programIds": [
+          "prog-btech-cse"
+        ],
+        "noticeIds": [
+          "notice-001"
+        ]
+      }
+    ],
+    "departments": [
+      {
+        "id": "dept-cse",
+        "slug": "cse",
+        "entityType": "department",
+        "title": "Synthetic Department of Computer Science",
+        "summary": "Synthetic summary for Synthetic Department of Computer Science",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/cse",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-department-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "department",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for cse without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/cse/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "campusIds": [
+          "campus-main"
+        ],
+        "code": "cse",
+        "programIds": [
+          "prog-btech-cse"
+        ],
+        "personIds": [
+          "person-001"
+        ],
+        "noticeIds": [
+          "notice-001"
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-btech-cse",
+        "slug": "btech-cse",
+        "entityType": "program",
+        "title": "Synthetic B.Tech Computer Science",
+        "summary": "Synthetic summary for Synthetic B.Tech Computer Science",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/btech-cse",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-program-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "program",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for btech-cse without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/btech-cse/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "departmentIds": [
+          "dept-cse"
+        ],
+        "campusIds": [
+          "campus-main"
+        ],
+        "degreeLevel": "ug",
+        "duration": "4 Years"
+      }
+    ],
+    "people": [
+      {
+        "id": "person-001",
+        "slug": "dr-jane-doe",
+        "entityType": "person",
+        "title": "Dr. Jane Doe (Synthetic)",
+        "summary": "Synthetic summary for Dr. Jane Doe (Synthetic)",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/dr-jane-doe",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-person-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "person",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for dr-jane-doe without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/dr-jane-doe/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "departmentIds": [
+          "dept-cse"
+        ],
+        "campusIds": [
+          "campus-main"
+        ],
+        "designation": "Professor",
+        "role": "faculty",
+        "qualifications": "Ph.D. in Computer Science",
+        "emailAddresses": [
+          "janedoe@synthetic.bitmesra.test"
+        ],
+        "phoneNumbers": [
+          "+916510000000"
+        ]
+      }
+    ],
+    "notices": [
+      {
+        "id": "notice-001",
+        "slug": "academic-notice-001",
+        "entityType": "notice",
+        "title": "Synthetic Academic Notice 001",
+        "summary": "Synthetic summary for Synthetic Academic Notice 001",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/academic-notice-001",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-notice-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "notice",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for academic-notice-001 without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/academic-notice-001/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "documentIds": [
+          "doc-001"
+        ],
+        "departmentIds": [
+          "dept-cse"
+        ],
+        "campusIds": [
+          "campus-main"
+        ],
+        "programIds": [
+          "prog-btech-cse"
+        ],
+        "publishedAt": "2026-09-26T10:00:00Z",
+        "noticeNumber": "SYN/2026/001"
+      }
+    ],
+    "events": [
+      {
+        "id": "event-001",
+        "slug": "symposium-2026",
+        "entityType": "event",
+        "title": "Synthetic Annual Symposium 2026",
+        "summary": "Synthetic summary for Synthetic Annual Symposium 2026",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/symposium-2026",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-event-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "event",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for symposium-2026 without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/symposium-2026/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "departmentIds": [
+          "dept-cse"
+        ],
+        "campusIds": [
+          "campus-main"
+        ],
+        "startsAt": "2026-10-15T09:00:00Z",
+        "endsAt": "2026-10-17T17:00:00Z",
+        "locationLabel": "Central Auditorium"
+      }
+    ],
+    "news": [
+      {
+        "id": "news-001",
+        "slug": "research-breakthrough",
+        "entityType": "news",
+        "title": "Synthetic Research Announcement",
+        "summary": "Synthetic summary for Synthetic Research Announcement",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/research-breakthrough",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-news-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "news",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for research-breakthrough without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/research-breakthrough/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "departmentIds": [
+          "dept-cse"
+        ],
+        "campusIds": [
+          "campus-main"
+        ],
+        "programIds": [
+          "prog-btech-cse"
+        ],
+        "documentIds": [
+          "doc-001"
+        ],
+        "publishedAt": "2026-09-26T08:00:00Z"
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc-001",
+        "slug": "academic-regulations-2026",
+        "entityType": "document",
+        "title": "Synthetic Academic Regulations PDF",
+        "summary": "Synthetic summary for Synthetic Academic Regulations PDF",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/academic-regulations-2026",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-document-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "document",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "originalUrl": "https://synthetic.bitmesra.test/docs/regulations-2026.pdf",
+        "relatedEntityIds": [
+          "notice-001",
+          "prog-btech-cse"
+        ],
+        "sourcePageUrls": [
+          "https://synthetic.bitmesra.test/academic-notice-001"
+        ],
+        "archiveStatus": "current",
+        "mimeType": "application/pdf",
+        "byteSize": 102400,
+        "filename": "regulations-2026.pdf",
+        "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    ],
+    "genericPages": [
+      {
+        "id": "page-about",
+        "slug": "about-overview",
+        "entityType": "generic-page",
+        "title": "Synthetic Institutional Overview",
+        "summary": "Synthetic summary for Synthetic Institutional Overview",
+        "provenance": [
+          {
+            "sourceUrl": "https://synthetic.bitmesra.test/about-overview",
+            "sourceSnapshotId": "snap-synthetic-001",
+            "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "extractedAt": "2026-09-26T12:00:00Z",
+            "extractorId": "synthetic-generic-page-extractor",
+            "extractorVersion": "1.0.0",
+            "verification": "automatic"
+          }
+        ],
+        "status": "current",
+        "tags": [
+          "generic-page",
+          "synthetic"
+        ],
+        "audienceIds": [
+          "general"
+        ],
+        "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for about-overview without truncation or loss.</p></article>",
+        "contentSections": [
+          {
+            "heading": "Section 1",
+            "anchor": "section-1",
+            "sourceLabel": "Section 1 Source",
+            "bodyHtml": "<p>Normalized section body text.</p>",
+            "order": 0
+          }
+        ],
+        "sourceLinks": [
+          {
+            "url": "https://synthetic.bitmesra.test/about-overview/reference",
+            "kind": "internal",
+            "label": "Reference Link",
+            "text": "Reference Link"
+          }
+        ],
+        "routeFamily": "content",
+        "sourcePath": "/content/1/8",
+        "categoryLabel": "Institutional Info"
+      }
+    ]
+  }
+}

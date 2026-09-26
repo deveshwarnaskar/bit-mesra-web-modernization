@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:normalized-snapshot",
+  "title": "BIT Mesra Normalized Public Content Snapshot Envelope Schema",
+  "description": "Canonical normalized public-content snapshot envelope schema for BIT Mesra web and first-class mobile applications.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshotKind",
+    "snapshotVersion",
+    "schemaVersion",
+    "generatedAt",
+    "generator",
+    "sourceEvidence",
+    "compatibility",
+    "entities"
+  ],
+  "properties": {
+    "snapshotKind": {
+      "const": "bit-mesra-public-content-snapshot",
+      "description": "Canonical discriminator identifying this object as a normalized public-content snapshot envelope."
+    },
+    "snapshotVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Publication or sequential version number of the normalized snapshot instance/series. Increases independently as new snapshots are emitted; does not represent schema compatibility."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Contract family schema version required to interpret entity payloads. Corresponds to manifest.contractVersion (fixed to 1 for v1)."
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp recording when this normalized snapshot was generated. It is generation metadata, not a compatibility version."
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Non-empty identifier of the generator tool, crawler, or export pipeline."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Non-empty semantic or build version string of the generator tool."
+        }
+      },
+      "description": "Metadata identifying the tool and version that emitted this snapshot."
+    },
+    "sourceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the discovery or crawler evidence run from which this snapshot was synthesized."
+        },
+        "evidenceManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "Optional 64-hex SHA-256 digest of the source evidence manifest linking the snapshot to raw crawl evidence."
+        },
+        "evidenceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional human-readable label or description of the source discovery run or evidence batch."
+        }
+      },
+      "description": "Dataset-level evidence linkage connecting this published normalized snapshot to discovery evidence without hardcoding run specifics into the schema."
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "minimumReaderContractVersion"
+      ],
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1,
+          "description": "Contract family version of this snapshot payload. Must equal schemaVersion (fixed to 1 for v1)."
+        },
+        "minimumReaderContractVersion": {
+          "type": "integer",
+          "const": 1,
+          "description": "Minimum contract-aware reader version capable of safely parsing this snapshot (fixed to 1 for v1). Semantic rule: readers must not silently accept a snapshot requiring a newer contract version than they support."
+        }
+      },
+      "description": "Contract compatibility declaration. Semantic rule: consumers and readers must reject snapshots requiring a newer contract version than they support."
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "campuses",
+        "departments",
+        "programs",
+        "people",
+        "notices",
+        "events",
+        "news",
+        "documents",
+        "genericPages"
+      ],
+      "properties": {
+        "campuses": {
+          "type": "array",
+          "items": {
+            "$ref": "campus.schema.json"
+          },
+          "description": "All normalized campus entities. May be empty, but must not be omitted."
+        },
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "department.schema.json"
+          },
+          "description": "All normalized academic department entities. May be empty, but must not be omitted."
+        },
+        "programs": {
+          "type": "array",
+          "items": {
+            "$ref": "program.schema.json"
+          },
+          "description": "All normalized academic program entities. May be empty, but must not be omitted."
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "$ref": "person.schema.json"
+          },
+          "description": "All normalized faculty, leadership, and staff person entities. May be empty, but must not be omitted."
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "notice.schema.json"
+          },
+          "description": "All normalized circulars and notices. May be empty, but must not be omitted."
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "event.schema.json"
+          },
+          "description": "All normalized institutional events. May be empty, but must not be omitted."
+        },
+        "news": {
+          "type": "array",
+          "items": {
+            "$ref": "news.schema.json"
+          },
+          "description": "All normalized institutional news items. May be empty, but must not be omitted."
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "document.schema.json"
+          },
+          "description": "All normalized first-class document, circular, and media records. May be empty, but must not be omitted."
+        },
+        "genericPages": {
+          "type": "array",
+          "items": {
+            "$ref": "generic-page.schema.json"
+          },
+          "description": "All normalized generic institutional content pages. May be empty, but must not be omitted."
+        }
+      },
+      "description": "Completeness boundary container holding all nine public content entity collections. All collections are required to prevent silent content loss."
+    }
+  }
+}
