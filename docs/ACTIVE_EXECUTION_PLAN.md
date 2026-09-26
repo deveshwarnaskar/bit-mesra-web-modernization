@@ -62,6 +62,18 @@ Completed and merged:
 
 Gate 2 frontend lane is complete. Do not start WEB-011 before Gate 2 exit review.
 
+### Mobile lane
+Architecture extension approved by project owner:
+- public mobile app will live under `apps/mobile/**`;
+- Expo + React Native + strict TypeScript + Expo Router;
+- web and mobile must share the same normalized public-content source of truth;
+- no independent mobile crawler, private-system scraping, or duplicated
+  institutional facts;
+- MOB-001/002 may begin as synthetic fixture-only work while Gate 3 discovery
+  completes;
+- real-content integration waits for reviewed Gate 4 contracts and Gate 6
+  normalized snapshot output.
+
 ### Shared / platform
 Completed and merged:
 - CONTRACT-001 — shared JSON Schema foundation
@@ -231,6 +243,7 @@ Mandatory:
 Default ownership:
 - Coder A / OpenCode: `services/crawler/**`
 - Coder B / Gemini: `apps/web/**`, later `packages/ui/**`
+- Mobile worker assignment: `apps/mobile/**` through `MOB-*` tickets only
 - Shared contracts: dedicated `CONTRACT-*` ticket only
 - Platform / `.github/**`: dedicated infra ticket only
 
