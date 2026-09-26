@@ -22,8 +22,11 @@ This file is a recovery checkpoint, not a replacement for the master specificati
 - PR #49 — CRAWL-017B: add offline Gate 3 status command (merged as `98b53f3140808a08d5beb3fc9860a7815cf06b54`).
 - PR #50 — CRAWL-017C: add Gate 3 evidence consistency validator (merged as `417c8b964faf9c8e20e8727a619917d4d07c6023`).
 - PR #51 — CRAWL-017D: refine terminal media protected-token classification (merged as `04b055be6e1a8412181582afd21a35ec6fcb31c5`).
+- PR #52 — ARCH-009: synchronize Gate 3 recovery ledger (merged as `0b1c215a2f3f78df49b25b03ab680dce952f9dab`).
+- PR #53 — CRAWL-017E: exhaust persistent retryable failures (merged as `d3536e84f6528ef1d7ea33344d868d9b95442306`).
+- PR #54 — CRAWL-017F: recover smoke state before robots bootstrap (merged as `dedade55c03768930c830b965233c287ed052ec9`).
 
-Current GitHub CI surface includes five active green jobs across PRs #48–#51: Author identity guard, Crawler, Web, Contracts, and Mobile.
+Current GitHub CI surface includes five active green jobs across PRs #48–#54: Author identity guard, Crawler, Web, Contracts, and Mobile.
 
 ## Current lanes
 
@@ -34,31 +37,35 @@ Current GitHub CI surface includes five active green jobs across PRs #48–#51: 
   - **CRAWL-017B**: added `bit-crawler status --db <path> [--reports-dir <path>]` in strictly read-only SQLite mode (`mode=ro`). Readiness states include `DB_BUSY`, `RESUME_REQUIRED`, `PROVENANCE_REVIEW_REQUIRED`, `REPORTS_REQUIRED`, and `READY_FOR_GATE3_REVIEW`. Status never closes Gate 3 mechanically and explicitly requires human review.
   - **CRAWL-017C**: added `bit-crawler validate-gate3 --db <path> --reports-dir <path>` for strictly read-only evidence consistency validation. Checks queue exhaustion, provenance completeness, internal classification completeness, report/DB count and schema consistency across all 13 artifacts, anomaly inventory accounting, route-family inventory, and protected/out-of-scope crawl safety. Mechanical PASS explicitly requires human evidence review.
   - **CRAWL-017D**: refined scope policy following Gate-3 evidence showing `https://bitmesra.ac.in/UploadedDocuments/admince/files/ERP.pdf` was the only recognized-media protected_service false positive (discovered from public fetched parent `/edudepartment/content/1/69/547`, fetch_count=0, no status/error). Terminal recognized media filenames no longer become protected solely because filename stem is a protected token; protected parent directories, host signals, and query signals remain strictly protected.
+  - **CRAWL-017E**: exhaust persistent retryable failures (merged as `d3536e84f6528ef1d7ea33344d868d9b95442306`). Total scheduler claim budget set to 3 (initial claim + up to 2 cross-invocation retries). `FAILED_RETRYABLE` rows with `fetch_count >= 3` transition at invocation startup to `REVIEW_REQUIRED` with `error_code=retry_exhausted`. Same-invocation retry deferral remains intact; SafeFetcher internal retry behavior unchanged; no schema or network-safety changes. Full crawler suite reported 892 passed before PR. Motivated by live Gate-3 evidence where 108 sampled `FAILED_RETRYABLE` rows (all HTTP 500) had `fetch_count` distributed up to 6 (81 rows >= 3, 55 >= 4, 31 >= 5), proving cross-invocation retry non-convergence. Verified first runtime effect upon CRAWL-017E startup: `failed_retryable` dropped to 56 and `review_required` rose to 310, moving over-budget retryables out of active work.
+  - **CRAWL-017F**: recover smoke state before robots bootstrap (merged as `dedade55c03768930c830b965233c287ed052ec9`). In `SmokeOrchestrator`, `recover_interrupted()` and `exhaust_retryable()` now execute offline before robots bootstrap. Static convergence audit found zero additional Gate-3 blockers; audit conclusion: "No additional Gate-3 convergence blocker found in static code audit." Only smoke-only risk was resolved by F; no robots policy, HTTP, retry-budget, or Gate-3 Discovery behavior changes.
 - Canonical operator checks: `bit-crawler status` and `bit-crawler validate-gate3` are the canonical commands for inspecting Gate-3 progress and evidence consistency.
 - **Current read-only status checkpoint (TRANSIENT runtime observation during active invocation)**:
   - Note: A bounded CRAWL-017 discovery invocation is actively running. This is an active intermediate checkpoint, NOT a terminal or final state.
+  - run id: `gate3-2026-09-26`
+  - runtime root: `/home/dev/bit-mesra-runtime/gate3-2026-09-26`
   - status: `RESUME_REQUIRED`
-  - total registered URLs: 12,494
-  - remaining work: 1,679
-  - fetched: 1,359
-  - pending: 217
-  - queued: 1,310
+  - total registered URLs: 15,129
+  - remaining work: 1,459
+  - fetched: 1,676
+  - pending: 167
+  - queued: 1,111
   - fetching: 1
-  - failed_retryable: 151
-  - failed_terminal: 155
-  - review_required: 222
-  - excluded: 9,079
-  - document_count: 3,015
-  - asset_count: 1,082
-  - external_count: 1,644
-  - protected_count: 6
-  - template_junk_count: 3,273
-  - provenance_missing_count: 0
-  - queue_exhausted: no
-  - reports checked: yes
-  - report files present: 13/13
+  - failed_retryable: 180
+  - failed_terminal: 273
+  - review_required: 312
+  - excluded: 11,409
+  - document count: 3,543
+  - asset count: 1,184
+  - external count: 2,459
+  - protected count: 5
+  - template junk candidates: 4,158
+  - provenance missing count: 0
+  - reports present: 13/13
   - missing reports: none
-- Gate 3 status: Because `fetching: 1` and the invocation is active, Gate 3 is NOT complete; queue exhaustion has not been reached. Gate 3 remains incomplete until `pending + queued + fetching + failed_retryable == 0`, `validate-gate3` passes mechanically, and final Gate-3 evidence reports are reviewed and verified by a human.
+  - queue exhausted: no
+- **Retryable failure interpretation**: The increase of `failed_retryable` (to 180) during the active invocation is EXPECTED under CRAWL-017E because retryable failures created during the current invocation are intentionally deferred. On the next invocation startup, any row at/over the 3-claim budget is moved to `REVIEW_REQUIRED` (with `error_code=retry_exhausted`) before queueing. Do NOT describe this as a regression.
+- Gate 3 status: Because `fetching: 1` and the invocation is active, Gate 3 is NOT complete; queue exhaustion has not been reached. Gate 3 remains incomplete until `remaining_work == 0` (`pending + queued + fetching + failed_retryable == 0`), `validate-gate3` passes mechanically, and final Gate-3 evidence reports are reviewed and verified by a human.
 
 ### Web lane
 - WEB-011 is merged.
@@ -103,6 +110,6 @@ After any ChatGPT, Antigravity, browser, or remote-control disconnect:
 ## Next gate condition
 
 Canonical Gate-3 closeout flow:
-`status` -> bounded resume(s) until queue exhausted -> `validate-gate3` -> human evidence review -> evidence freeze -> Gate 4.
+`status` -> bounded resume(s) until remaining_work == 0 -> `validate-gate3` -> human evidence review -> evidence freeze -> Gate 4.
 
 Do not start evidence-dependent Gate 4 implementation solely because a prior chat says Gate 3 finished. Gate 3 is NOT complete. Confirm queue exhaustion (`remaining_work == 0`, `pending + queued + fetching + failed_retryable == 0`), read-only validation PASS via `validate-gate3`, and human owner evidence review first.

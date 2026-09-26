@@ -47,8 +47,10 @@ Completed and merged:
 - CRAWL-017B — offline Gate 3 status command (PR #49)
 - CRAWL-017C — Gate 3 evidence consistency validator (PR #50)
 - CRAWL-017D — terminal recognized-media protected-token precision (PR #51)
+- CRAWL-017E — exhaust persistent retryable failures (PR #53)
+- CRAWL-017F — recover smoke state before robots bootstrap (PR #54)
 
-Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D) are merged; live Gate 3 full discovery execution is RUNNING/IN PROGRESS (active bounded resume under run ID `gate3-2026-09-26`), not complete.
+Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D/E/F) are merged; live Gate 3 full discovery execution is RUNNING/IN PROGRESS (active bounded resume under run ID `gate3-2026-09-26`), not complete.
 
 ### Frontend lane
 Completed and merged:
@@ -90,9 +92,10 @@ Completed and merged:
 - INFRA-002 — author identity correction/guard
 - INFRA-004 — mobile application CI (PR #46)
 - ARCH-008 — sync active execution state (PR #47)
+- ARCH-009 — synchronize Gate 3 recovery ledger (PR #52)
 
 Active documentation ticket:
-- ARCH-009 — durable project state / history synchronization (branch `arch/ARCH-009-state-history-sync`, in review)
+- ARCH-010 — synchronize durable Gate-3 hardening ledger (branch `arch/ARCH-010-gate3-hardening-ledger`, in progress)
 
 ## 2. Immediate execution order
 
@@ -128,7 +131,7 @@ Gate 2 temporary reassignment completed:
 10. CRAWL-016 — controlled live smoke crawl CLI
 11. CRAWL-016A/B — smoke retry/resume hardening and regression coverage
 
-Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged), followed by operational hardening and verification tickets CRAWL-017A (PR #48), CRAWL-017B (PR #49), CRAWL-017C (PR #50), and CRAWL-017D (PR #51). Live Gate 3 bounded discovery is currently RUNNING/IN PROGRESS. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
+Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged), followed by operational hardening and verification tickets CRAWL-017A (PR #48), CRAWL-017B (PR #49), CRAWL-017C (PR #50), CRAWL-017D (PR #51), CRAWL-017E (PR #53), and CRAWL-017F (PR #54). Live Gate 3 bounded discovery is currently RUNNING/IN PROGRESS. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
 
 ## 3. Gate 2 closeout — PASS
 
@@ -198,29 +201,33 @@ Crawler:
 - CRAWL-017B offline read-only `bit-crawler status` command merged
 - CRAWL-017C offline read-only `bit-crawler validate-gate3` validator merged
 - CRAWL-017D terminal recognized-media protected-token precision merged
+- CRAWL-017E exhaust persistent retryable failures merged (PR #53)
+- CRAWL-017F recover smoke state before robots bootstrap merged (PR #54)
 - Current read-only status checkpoint (TRANSIENT runtime observation during active invocation):
   - status: `RESUME_REQUIRED`
-  - total registered URLs: 12,494
-  - remaining work: 1,679
-  - fetched: 1,359
-  - pending: 217
-  - queued: 1,310
+  - total registered URLs: 15,129
+  - remaining work: 1,459
+  - fetched: 1,676
+  - pending: 167
+  - queued: 1,111
   - fetching: 1
-  - failed_retryable: 151
-  - failed_terminal: 155
-  - review_required: 222
-  - excluded: 9,079
-  - document_count: 3,015
-  - asset_count: 1,082
-  - external_count: 1,644
-  - protected_count: 6
-  - template_junk_count: 3,273
-  - provenance_missing_count: 0
-  - queue_exhausted: no
-  - reports checked: yes (13/13 present, 0 missing)
+  - failed_retryable: 180
+  - failed_terminal: 273
+  - review_required: 312
+  - excluded: 11,409
+  - document count: 3,543
+  - asset count: 1,184
+  - external count: 2,459
+  - protected count: 5
+  - template junk candidates: 4,158
+  - provenance missing count: 0
+  - reports present: 13/13
+  - missing reports: none
+  - queue exhausted: no
+- Note on retryable failures: The increase of `failed_retryable` (to 180) during the active invocation is EXPECTED under CRAWL-017E because retryable failures created during the current invocation are intentionally deferred. On the next invocation startup, any row at/over the 3-claim budget is moved to `REVIEW_REQUIRED` (with `error_code=retry_exhausted`) before queueing. This is not a regression.
 - Canonical closeout flow:
-  `status -> bounded resume(s) until queue exhausted -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
-- Note: Gate 3 is NOT complete; queue exhaustion has not been reached.
+  `status -> bounded resume(s) until remaining_work == 0 -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
+- Note: Gate 3 is RUNNING / NOT COMPLETE; queue exhaustion has not been reached. Do not activate CONTRACT-002/003 or CRAWL-018+.
 
 Frontend:
 - fixture-only exploration may continue where useful;
@@ -285,7 +292,7 @@ Default ownership:
 ## 6. Current worker allocation
 
 ### Gemini / Antigravity
-Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-009 durable recovery ledger synchronization.
+Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-010 durable Gate-3 hardening ledger synchronization.
 
 ### OpenCode / Coder A
 Standby; OpenCode is not currently needed right now unless reassigned. Default ownership model remains preserved (Coder A: `services/crawler/**`, Coder B: `apps/web/**`, mobile: `apps/mobile/**`). If reassigned, it starts only from the next unowned reviewed ticket on current main and must not duplicate active tickets.
@@ -324,10 +331,10 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 ## 9. Next action right now
 
 Canonical Gate-3 closeout flow:
-`status -> bounded resume(s) until queue exhausted -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
+`status -> bounded resume(s) until remaining_work == 0 -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
 
 1. Await completion of the active bounded CRAWL-017 discovery invocation under run ID `gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`.
-2. Update local `main` to origin `main` (merge commit `04b055b`).
+2. Update local `main` to origin `main` (merge commit `dedade5`).
 3. Run strictly read-only status inspection:
    ```bash
    bit-crawler status \
