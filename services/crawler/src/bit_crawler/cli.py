@@ -23,6 +23,12 @@ from bit_crawler.discovery.status import (
     format_gate3_status,
     get_gate3_status,
 )
+from bit_crawler.discovery.validation import (
+    RESULT_DB_BUSY,
+    RESULT_PASS,
+    format_gate3_validation,
+    validate_gate3_evidence,
+)
 from bit_crawler.http.models import LiveNetworkDisabledError
 from bit_crawler.smoke.banner import format_safety_banner
 from bit_crawler.smoke.models import SmokeConfig, validate_smoke_run_id
@@ -167,6 +173,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Optional directory containing Gate 3 discovery reports to inspect.",
+    )
+
+    # 4. validate-gate3 subcommand (CRAWL-017C)
+    validate_parser = subparsers.add_parser(
+        "validate-gate3",
+        help="Validate Gate 3 mechanical evidence consistency without mutation.",
+    )
+    validate_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to the SQLite database file.",
+    )
+    validate_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        required=True,
+        help="Directory containing Gate 3 discovery reports to validate.",
     )
 
     return parser
@@ -329,6 +353,47 @@ def main(argv: Sequence[str] | None = None) -> int:
         if result.status == STATUS_READY_FOR_GATE3_REVIEW:
             return 0
         elif result.status == STATUS_DB_BUSY:
+            return 4
+        else:
+            return 3
+
+    elif args.subcommand == "validate-gate3":
+        # Validate db path
+        if not args.db.exists():
+            sys.stderr.write(f"Error: --db path does not exist: {args.db}\n")
+            return 2
+        if not args.db.is_file():
+            sys.stderr.write(f"Error: --db path is not a file: {args.db}\n")
+            return 2
+
+        # Validate reports-dir
+        if not args.reports_dir.exists():
+            sys.stderr.write(
+                f"Error: --reports-dir does not exist: {args.reports_dir}\n"
+            )
+            return 2
+        if not args.reports_dir.is_dir():
+            sys.stderr.write(
+                f"Error: --reports-dir is not a directory: {args.reports_dir}\n"
+            )
+            return 2
+
+        try:
+            val_result = validate_gate3_evidence(
+                db_path=args.db,
+                reports_dir=args.reports_dir,
+            )
+        except Exception as exc:
+            sys.stderr.write(f"Error: {exc}\n")
+            return 1
+
+        val_output = format_gate3_validation(val_result)
+        sys.stdout.write(val_output)
+        sys.stdout.flush()
+
+        if val_result.result == RESULT_PASS:
+            return 0
+        elif val_result.result == RESULT_DB_BUSY:
             return 4
         else:
             return 3
