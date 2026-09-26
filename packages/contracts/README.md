@@ -4,7 +4,7 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
 
 ## Purpose & Architecture
 
-1. **Shared Source of Truth Across Web and Mobile**: This package defines the binding content contracts consumed both by crawler normalized-output extractors (`services/crawler`), web presentation adapters (`apps/web`), and the first-class Expo/React Native mobile application. Web and mobile applications use the exact same normalized content contracts and shared source of truth.
+1. **Shared Source of Truth Across Web and Mobile**: This package defines the binding content contracts consumed both by crawler export tooling (`services/crawler`), web presentation adapters (`apps/web`), and the first-class Expo/React Native mobile application. Web and mobile applications use the exact same normalized content contracts and shared source of truth. The identical normalized snapshot envelope is consumed unchanged across platforms; there is no reduced or mobile-specific subset.
 2. **Common Baseline Established in Gate 1 (CONTRACT-001)**: Foundational primitives in `schemas/v1/common.schema.json` define:
    - `verificationState`: Audit verification state (`automatic`, `human-reviewed`, `bit-verified`).
    - `contentStatus`: Publication lifecycle status (`current`, `archive`, `review`).
@@ -13,20 +13,45 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
    - `contentSection`: Ordered structural section preserving source copy without truncation.
    - `sourceLink`: Outbound links and first-class document/asset references with visible labels and destinations.
    - `contentPayload`: Lossless content container preserving complete source copy, ordered sections, and links/documents.
-3. **Core Entity Schemas Backed by Gate-3 Discovery Evidence (CONTRACT-002)**: Canonical entity schemas derived from the frozen Gate-3 discovery evidence (`/home/dev/bit-mesra-runtime/gate3-2026-09-26/`):
+3. **Core Entity Schemas Backed by Gate-3 Discovery Evidence (CONTRACT-002)**: Authoritative, merged, and binding entity schemas derived from the frozen Gate-3 discovery evidence:
    - `campus` (`schemas/v1/campus.schema.json`): Institutional campuses (Mesra main campus and extension centers).
    - `department` (`schemas/v1/department.schema.json`): Academic departments with campus relations and leadership references.
    - `program` (`schemas/v1/program.schema.json`): Degree and academic programmes with department relations and curriculum details.
-   - `person` (`schemas/v1/person.schema.json`): Faculty and staff profiles with department/campus relations, designations, qualifications, and complete biographies. (Faculty/staff are represented through the unified Person model with evidence-backed attributes; no separate speculative "faculty" entity is created).
+   - `person` (`schemas/v1/person.schema.json`): Faculty, leadership, and staff profiles with department/campus relations, designations, qualifications, and complete biographies. (Faculty/staff are represented through the unified Person model with evidence-backed attributes; no separate speculative "faculty" entity exists).
    - `notice` (`schemas/v1/notice.schema.json`): Official circulars, academic notices, and notifications with document attachments, issue dates, and department/campus/program relations.
    - `event` (`schemas/v1/event.schema.json`): Institutional events, conferences, and academic dates with temporal bounds, venues, and descriptions.
    - `news` (`schemas/v1/news.schema.json`): Institutional news articles and announcements with publication dates and related entity links.
    - `document` (`schemas/v1/document.schema.json`): First-class public documents, circulars, and media files preserving original URLs, source page references, mime types, and byte sizes. Body HTML is not required for binary documents.
    - `generic-page` (`schemas/v1/generic-page.schema.json`): Safe lossless container for institutional pages not mapped to specialized entity models, preserving source copy, route families, and links.
-4. **Lossless Content Invariant**: Full source copy is authoritative. For all content-bearing entities, complete normalized `bodyHtml` is mandatory. Summaries (`summary`) remain optional convenience metadata and are never the sole or authoritative content representation. Silent content shortening, truncation, and AI rewriting of official source text are strictly prohibited. No `maxLength` limits exist on full official-copy fields.
-5. **Documents & Outbound Links First-Class**: All public document links and outbound external references discovered during ingestion are preserved as first-class items, ensuring no documents or public links disappear even if not mirrored locally.
-6. **External Protected Boundary (ERP)**: The official ERP system (`https://erpportal.bitmesra.ac.in/`) is an external protected service, NOT an internal normalized content entity. Schemas prohibit authentication credentials, password fields, or login imitation. User interfaces link prominently to the external official portal.
-7. **Upcoming CONTRACT-003**: CONTRACT-003 will separately define the normalized snapshot envelope, batch versioning, and collection packaging. Note: Extractor implementation (`services/crawler`) and real-content frontend integration are not yet implemented and remain gated by subsequent tickets.
+4. **Normalized Public-Content Snapshot Envelope (CONTRACT-003)**: Canonical container schema (`schemas/v1/normalized-snapshot.schema.json`) that packages normalized public content into a single publication unit consumed unchanged by web and mobile:
+   - `snapshotKind`: Fixed discriminator (`bit-mesra-public-content-snapshot`).
+   - `snapshotVersion`: Publication/instance sequence number of the snapshot series (positive integer, minimum 1). Increases independently as new content snapshots are generated without changing the schema version.
+   - `schemaVersion`: Contract family schema version required to interpret entity payloads. Corresponds to `manifest.contractVersion` (fixed to `1` for v1).
+   - `generatedAt`: ISO 8601 UTC timestamp recording generation time. This is generation metadata, not a compatibility version.
+   - `generator`: Execution provenance metadata (`id`, `version`) identifying the emitting crawler or export pipeline.
+   - `sourceEvidence`: Dataset-level evidence linkage (`runId`, optional `evidenceManifestSha256`, optional `evidenceLabel`) connecting the snapshot instance to raw discovery evidence without hardcoding run paths into the schema or replacing individual entity provenance.
+   - `compatibility`: Reader compatibility declaration (`contractVersion: 1`, `minimumReaderContractVersion: 1`). Readers must not silently accept snapshots requiring a newer contract version than they support.
+   - `entities`: Completeness boundary container requiring all nine collection properties.
+5. **The Nine Required Entity Collections & Completeness Boundary**:
+   The `entities` container requires all nine collections:
+   - `campuses`: Array of Campus entities ($ref `campus.schema.json`)
+   - `departments`: Array of Department entities ($ref `department.schema.json`)
+   - `programs`: Array of Program entities ($ref `program.schema.json`)
+   - `people`: Array of Person entities ($ref `person.schema.json`)
+   - `notices`: Array of Notice entities ($ref `notice.schema.json`)
+   - `events`: Array of Event entities ($ref `event.schema.json`)
+   - `news`: Array of News entities ($ref `news.schema.json`)
+   - `documents`: Array of Document entities ($ref `document.schema.json`)
+   - `genericPages`: Array of GenericPage entities ($ref `generic-page.schema.json`)
+
+   **Rule**: Every collection is ALWAYS present even if empty (`[]`). A present empty array deterministically means "this snapshot contains zero entities of this type." Omitting a collection is forbidden because it is ambiguous and could silently drop an entire content class. No "other" bucket is permitted; generic content belongs in `genericPages`.
+6. **Lossless Content Invariant & Mandatory Entity Provenance**:
+   - The envelope does NOT replace entity provenance. Every entity references its CONTRACT-002 schema, inheriting mandatory 7-field `sourceProvenance` from `baseEntity`.
+   - `sourceEvidence` provides dataset-level run identity only.
+   - Full source copy is authoritative. Complete normalized `bodyHtml` is mandatory for content-bearing entities. Summaries (`summary`) remain optional convenience metadata and are never the sole or authoritative representation.
+   - No `maxItems` limits on collections, no `maxLength` truncation limits on source text, and no alternate summary-only entity schemas.
+7. **External Protected Boundary (ERP)**: The official ERP portal (`https://erpportal.bitmesra.ac.in/`) is an external protected service, NOT an internal normalized content entity or collection. Schemas strictly prohibit authentication credentials, password fields, or login imitation. User interfaces link prominently to the external official portal.
+8. **Pipeline Roadmap & Sequencing**: CONTRACT-003 defines the envelope and compatibility contracts. It does NOT implement crawler extraction or snapshot exporter tooling. Extractor implementation begins in `CRAWL-018+`, route-specific extractors follow in `CRAWL-019+`, and snapshot emission occurs in `CRAWL-025`. Real normalized content does not yet exist in this repository.
 
 ## Package Structure
 
@@ -42,6 +67,7 @@ packages/contracts/
 │   ├── event.json
 │   ├── generic-page.json
 │   ├── news.json
+│   ├── normalized-snapshot.json
 │   ├── notice.json
 │   ├── person.json
 │   └── program.json
@@ -54,6 +80,7 @@ packages/contracts/
 │       ├── event.schema.json
 │       ├── generic-page.schema.json
 │       ├── news.schema.json
+│       ├── normalized-snapshot.schema.json
 │       ├── notice.schema.json
 │       ├── person.schema.json
 │       └── program.schema.json
