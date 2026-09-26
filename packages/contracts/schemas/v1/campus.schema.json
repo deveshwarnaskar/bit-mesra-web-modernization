@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:campus",
+  "title": "BIT Mesra Campus Entity Schema",
+  "description": "Normalized public campus entity schema backed by Gate-3 evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "bodyHtml",
+        "contentSections",
+        "sourceLinks"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "campus"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete normalized and sanitized source copy for campus overview. Truncation or summarization is prohibited."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        },
+        "departmentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "programIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "noticeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "code": {
+          "type": "string"
+        },
+        "locationLabel": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "pincode": {
+          "type": "string"
+        },
+        "contactEmail": {
+          "type": "string"
+        },
+        "contactPhone": {
+          "type": "string"
+        },
+        "websiteUrl": {
+          "type": "string"
+        },
+        "establishedYear": {
+          "type": "integer",
+          "minimum": 1950
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

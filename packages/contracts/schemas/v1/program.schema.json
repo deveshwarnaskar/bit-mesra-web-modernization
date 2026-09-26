@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:program",
+  "title": "BIT Mesra Program Entity Schema",
+  "description": "Normalized public academic program entity schema backed by Gate-3 evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "bodyHtml",
+        "contentSections",
+        "sourceLinks"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "program"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete normalized and sanitized source copy for program details. Truncation or summarization is prohibited."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        },
+        "departmentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "campusIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "degreeLevel": {
+          "type": "string",
+          "enum": [
+            "ug",
+            "pg",
+            "phd",
+            "diploma",
+            "integrated",
+            "certificate",
+            "other"
+          ]
+        },
+        "duration": {
+          "type": "string"
+        },
+        "programCode": {
+          "type": "string"
+        },
+        "intake": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "objectivesHtml": {
+          "type": "string"
+        },
+        "outcomesHtml": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

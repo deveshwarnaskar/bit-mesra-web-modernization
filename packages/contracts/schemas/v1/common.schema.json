@@ -111,6 +111,105 @@
           }
         }
       }
+    },
+    "contentSection": {
+      "type": "object",
+      "description": "Ordered section of source content preserving sequence and structure without truncation.",
+      "required": [
+        "bodyHtml"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete normalized and sanitized body HTML for this section. No truncation or summarization allowed."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based order index representing sequence in the source document."
+        }
+      }
+    },
+    "sourceLink": {
+      "type": "object",
+      "description": "Outbound link or document/media attachment discovered within source copy.",
+      "required": [
+        "url",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external",
+            "document",
+            "asset",
+            "other"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "relatedEntityId": {
+          "type": "string"
+        }
+      }
+    },
+    "contentPayload": {
+      "type": "object",
+      "description": "Lossless content container preserving complete source copy, ordered sections, and discovered links/documents.",
+      "required": [
+        "bodyHtml"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete normalized and sanitized public source copy. Truncation or AI rewriting is strictly prohibited."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceLink"
+          }
+        }
+      }
     }
   }
 }
