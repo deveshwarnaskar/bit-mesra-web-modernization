@@ -131,38 +131,21 @@ class DiscoveryOrchestrator:
             run_id=self.config.run_id,
         )
 
-        # 5. Robots bootstrap
-        robots_decision = bootstrap_robots(fetcher)
-        if robots_decision.action not in (
-            RobotsAction.PARSE_AND_OBEY,
-            RobotsAction.CONTINUE_PUBLIC_ONLY,
-        ):
-            stop_reason = f"Robots stop condition: {robots_decision.action.value}"
-            self._stdout.write(f"Crawl stopped before content: {stop_reason}\n")
-            self._stdout.flush()
-            return self._build_summary(
-                connection,
-                content_attempts=0,
-                successful_snapshots=0,
-                reports_written=None,
-                stop_reason=stop_reason,
-            )
-
-        # 6. Recover interrupted fetches from prior crashes
+        # 3. Recover interrupted fetches from prior crashes
         scheduler.recover_interrupted()
 
-        # 7. Seed Union Handling
+        # 4. Seed Union Handling (OFFLINE)
         now = self._clock()
 
-        # 7a. Import official recon seeds (sitemap.xml and all_outlinks.csv)
-        import_recon_seeds(
+        # 4a. Import official recon seeds (sitemap.xml and all_outlinks.csv) OFFLINE
+        import_result = import_recon_seeds(
             self.config.evidence_dir,
             registry,
             observed_at=now,
             crawl_run_id=None,
         )
 
-        # 7b. Register canonical homepage seed
+        # 4b. Register canonical homepage seed OFFLINE
         homepage_url = f"https://{ALLOWED_HOST}/"
         hp_norm = normalize_url(homepage_url)
         if hp_norm.normalized_url is not None:
@@ -181,7 +164,7 @@ class DiscoveryOrchestrator:
                 discovered_at=now,
             )
 
-        # 7c. Register additional manual review seeds
+        # 4c. Register additional manual review seeds OFFLINE
         for seed in self.config.seeds:
             norm = normalize_url(seed)
             if norm.normalized_url is None:
@@ -224,12 +207,41 @@ class DiscoveryOrchestrator:
                 discovered_at=now,
             )
 
-        # 7d. Reconcile classifications across the entire registry
-        # Non-fetchable classes (documents, assets, external, protected, template junk)
-        # are transitioned from PENDING to EXCLUDED so they are never queued or fetched.
+        # 4d. Reconcile classifications across the entire registry OFFLINE
         reconcile_url_classifications(connection)
 
-        # 8. Queue ready URLs at startup (PENDING + prior FAILED_RETRYABLE)
+        # 5. Robots bootstrap (NETWORK)
+        robots_decision = bootstrap_robots(fetcher)
+        if robots_decision.action not in (
+            RobotsAction.PARSE_AND_OBEY,
+            RobotsAction.CONTINUE_PUBLIC_ONLY,
+        ):
+            stop_reason = f"Robots stop condition: {robots_decision.action.value}"
+            self._stdout.write(f"Crawl stopped before content: {stop_reason}\n")
+            self._stdout.flush()
+
+            # Offline seed inventory survives robots outage; Gate 3 reports are written
+            reports_written = None
+            if self.config.reports_dir is not None:
+                report_gen = DiscoveryReportGenerator(
+                    connection,
+                    include_gate3=True,
+                    recon_review_issues=import_result.review_issues,
+                )
+                report_gen.write_reports(self.config.reports_dir)
+                reports_written = self.config.reports_dir
+
+            summary = self._build_summary(
+                connection,
+                content_attempts=0,
+                successful_snapshots=0,
+                reports_written=reports_written,
+                stop_reason=stop_reason,
+            )
+            self._print_summary(summary)
+            return summary
+
+        # 6. Queue ready URLs at startup (PENDING + prior FAILED_RETRYABLE)
         scheduler.queue_ready()
 
         # 9. Bounded claim and fetch loop
@@ -290,7 +302,11 @@ class DiscoveryOrchestrator:
         # 10. Generate full Gate 3 discovery reports
         reports_written = None
         if self.config.reports_dir is not None:
-            report_gen = DiscoveryReportGenerator(connection, include_gate3=True)
+            report_gen = DiscoveryReportGenerator(
+                connection,
+                include_gate3=True,
+                recon_review_issues=import_result.review_issues,
+            )
             report_gen.write_reports(self.config.reports_dir)
             reports_written = self.config.reports_dir
 

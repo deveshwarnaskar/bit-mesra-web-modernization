@@ -2,23 +2,15 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
-_RUN_ID_REGEX = re.compile(r"^[a-zA-Z0-9_-]+$")
+from bit_crawler.smoke.models import RUN_ID_PATTERN, validate_smoke_run_id
 
 
 def validate_discovery_run_id(run_id: str) -> str:
-    """Validate that run_id is a safe, alphanumeric identifier."""
-    if not isinstance(run_id, str) or not run_id:
-        raise ValueError("run_id must be a non-empty string.")
-    if not _RUN_ID_REGEX.match(run_id):
-        raise ValueError(
-            f"Invalid run_id '{run_id}'. Must contain only alphanumeric characters, "
-            "dashes, and underscores."
-        )
-    return run_id
+    """Validate run_id against strict alphanumeric safety invariants."""
+    return validate_smoke_run_id(run_id)
 
 
 @dataclass(frozen=True)
@@ -35,8 +27,13 @@ class DiscoveryConfig:
     max_pages_per_invocation: int = 500
 
     def __post_init__(self) -> None:
+        if not isinstance(self.live, bool):
+            raise ValueError(f"live must be a boolean, got {type(self.live).__name__}")
         validate_discovery_run_id(self.run_id)
-        if self.max_pages_per_invocation <= 0:
+        if (
+            type(self.max_pages_per_invocation) is not int
+            or self.max_pages_per_invocation <= 0
+        ):
             raise ValueError(
                 f"max_pages_per_invocation must be a positive integer, "
                 f"got {self.max_pages_per_invocation}"
@@ -71,6 +68,7 @@ class DiscoveryRunSummary:
 
 
 __all__ = [
+    "RUN_ID_PATTERN",
     "DiscoveryConfig",
     "DiscoveryRunSummary",
     "validate_discovery_run_id",

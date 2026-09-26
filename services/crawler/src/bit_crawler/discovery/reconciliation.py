@@ -1,9 +1,12 @@
 """Classification reconciliation for imported reconnaissance seeds (CRAWL-017).
 
 Reconciles all registered URLs against deterministic CRAWL-014 classification.
-Ensures that only in-scope internal PAGE candidates are schedulable (PENDING),
+Ensures that only in-scope internal PAGE candidates remain schedulable (PENDING),
 while documents, assets, external hosts, protected services, and template junk
 are marked EXCLUDED without altering their identities or provenance.
+
+Durable safety decisions (EXCLUDED, REVIEW_REQUIRED, FAILED_TERMINAL, FETCHED)
+are NEVER reopened to PENDING merely because a URL classifies as PAGE.
 """
 
 from __future__ import annotations
@@ -19,6 +22,15 @@ from bit_crawler.scope.policy import ALLOWED_HOST
 
 def reconcile_url_classifications(connection: sqlite3.Connection) -> int:
     """Reconcile classification and eligibility for all registered URLs.
+
+    Recomputes classification deterministically with CRAWL-014.
+    If the recomputed classification is NOT a safe internal PAGE:
+    any currently schedulable/retryable queue state (PENDING, QUEUED,
+    FAILED_RETRYABLE) is moved to EXCLUDED to prevent fetching.
+
+    Durable safety and terminal states (EXCLUDED, REVIEW_REQUIRED,
+    FAILED_TERMINAL, FETCHED) are NEVER reopened to PENDING merely because
+    the classification is PAGE.
 
     Returns the number of rows updated in the `urls` table.
     """
@@ -40,10 +52,14 @@ def reconcile_url_classifications(connection: sqlite3.Connection) -> int:
         )
 
         target_state = cur_state
-        if cur_state == CrawlState.PENDING.value and not is_schedulable_page:
-            target_state = CrawlState.EXCLUDED.value
-        elif cur_state == CrawlState.EXCLUDED.value and is_schedulable_page:
-            target_state = CrawlState.PENDING.value
+        if not is_schedulable_page:
+            # Prevent non-pages from being queued or fetched
+            if cur_state in (
+                CrawlState.PENDING.value,
+                CrawlState.QUEUED.value,
+                CrawlState.FAILED_RETRYABLE.value,
+            ):
+                target_state = CrawlState.EXCLUDED.value
 
         if cls_val != cur_cls or target_state != cur_state:
             updates.append((cls_val, target_state, url_id))

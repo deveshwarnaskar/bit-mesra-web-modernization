@@ -12,10 +12,12 @@ import csv
 import io
 import json
 import sqlite3
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from bit_crawler.classification import classify_url
+from bit_crawler.recon.models import ReconImportIssue
 from bit_crawler.registry.enums import CrawlState, UrlClassification
 from bit_crawler.reports.errors import ReportDataError, ReportValidationError
 from bit_crawler.reports.models import DiscoveryReportBundle, ReportWriteResult
@@ -31,6 +33,7 @@ class DiscoveryReportGenerator:
         connection: sqlite3.Connection,
         *,
         include_gate3: bool = False,
+        recon_review_issues: Sequence[ReconImportIssue] | None = None,
     ) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise ReportValidationError(
@@ -38,11 +41,15 @@ class DiscoveryReportGenerator:
             )
         self._connection = connection
         self._include_gate3 = include_gate3
+        self._recon_review_issues: tuple[ReconImportIssue, ...] = tuple(
+            recon_review_issues or ()
+        )
 
     def generate_reports(
         self,
         *,
         include_gate3: bool | None = None,
+        recon_review_issues: Sequence[ReconImportIssue] | None = None,
     ) -> DiscoveryReportBundle:
         """Construct discovery report artifacts from the SQLite registry.
 
@@ -50,6 +57,11 @@ class DiscoveryReportGenerator:
         mutate the caller's connection.
         """
         gate3 = self._include_gate3 if include_gate3 is None else include_gate3
+        issues = (
+            self._recon_review_issues
+            if recon_review_issues is None
+            else tuple(recon_review_issues)
+        )
 
         try:
             cursor = self._connection.cursor()
@@ -528,35 +540,61 @@ class DiscoveryReportGenerator:
                 )
             protected_services_csv = ps_buf.getvalue()
 
-            # 4. malformed_review.csv (ascending url_id)
+            # 4. malformed_review.csv (deterministic sorting across DB and recon issues)
             mr_buf = io.StringIO()
             mr_writer = csv.writer(mr_buf, lineterminator="\n")
             mr_writer.writerow(
                 [
+                    "record_kind",
                     "url_id",
+                    "source_file",
+                    "source_ref",
                     "raw_url",
                     "normalized_url",
                     "crawl_state",
-                    "http_status",
+                    "classification",
+                    "warnings",
+                    "suggested_repair",
                     "error_code",
                     "error_detail",
-                    "reasons",
                 ]
             )
-            for item in malformed_review_items:
-                hs_val = item["http_status"] if item["http_status"] is not None else ""
+            for item in sorted(malformed_review_items, key=lambda x: x["url_id"]):
                 mr_writer.writerow(
                     [
+                        "db_url",
                         item["url_id"],
+                        "",
+                        "",
                         item["raw_url"],
                         item["normalized_url"] or "",
                         item["crawl_state"],
-                        hs_val,
+                        item["decision"].classification.value,
+                        "",
+                        "",
                         item["error_code"] or "",
                         item["error_detail"] or "",
-                        json.dumps(
-                            list(item["decision"].reasons), separators=(",", ":")
-                        ),
+                    ]
+                )
+            sorted_issues = sorted(
+                issues,
+                key=lambda x: (x.source_file, x.source_ref, x.raw_url),
+            )
+            for issue in sorted_issues:
+                mr_writer.writerow(
+                    [
+                        "recon_import_issue",
+                        "",
+                        issue.source_file,
+                        issue.source_ref,
+                        issue.raw_url,
+                        "",
+                        "",
+                        "",
+                        json.dumps(list(issue.warnings), separators=(",", ":")),
+                        issue.suggested_repair or "",
+                        "",
+                        "",
                     ]
                 )
             malformed_review_csv = mr_buf.getvalue()
@@ -628,9 +666,13 @@ class DiscoveryReportGenerator:
         output_dir: Path | str,
         *,
         include_gate3: bool | None = None,
+        recon_review_issues: Sequence[ReconImportIssue] | None = None,
     ) -> ReportWriteResult:
         """Generate reports and write them to output_dir."""
-        bundle = self.generate_reports(include_gate3=include_gate3)
+        bundle = self.generate_reports(
+            include_gate3=include_gate3,
+            recon_review_issues=recon_review_issues,
+        )
         return bundle.write_to(output_dir)
 
 
