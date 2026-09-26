@@ -1262,7 +1262,62 @@ def test_new_pending_child_can_fetch_same_invocation(temp_crawler_env):
     assert summary.fetched_count == 2
 
 
-def test_keyboard_interrupt_propagates_and_next_run_recovers(temp_crawler_env):
+def test_failed_retryable_present_before_invocation_is_attempted_once(
+    temp_crawler_env,
+):
+    """A pre-existing FAILED_RETRYABLE row is queued once at invocation start."""
+    db_path, storage_root = temp_crawler_env
+    migrate(db_path)
+    conn = connect_database(db_path)
+    reg = RegistryRepository(conn)
+    reg.register_url(
+        "https://bitmesra.ac.in/preexisting-retry",
+        "https://bitmesra.ac.in/preexisting-retry",
+        classification=UrlClassification.PAGE,
+        crawl_state=CrawlState.FAILED_RETRYABLE,
+    )
+    conn.close()
+
+    attempt_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        attempt_urls.append(url)
+        return httpx.Response(500, text="still failing")
+
+    fetcher = make_mock_fetcher(handler)
+    config = SmokeConfig(
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="preexisting-retry-test",
+        seeds=("https://bitmesra.ac.in/preexisting-retry",),
+        live=True,
+        max_urls=5,
+    )
+    summary = SmokeOrchestrator(config, fetcher=fetcher).run()
+
+    # Pre-existing retryable URL was attempted exactly once in this run
+    assert attempt_urls == ["https://bitmesra.ac.in/preexisting-retry"]
+    assert summary.content_fetch_attempts == 1
+    assert summary.failed_retryable_count == 1
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/preexisting-retry'"
+        ).fetchone()
+        assert row == ("failed_retryable", 1)
+    finally:
+        conn.close()
+
+
+def test_keyboard_interrupt_propagates_and_next_run_recovers(
+    temp_crawler_env,
+    capsys: pytest.CaptureFixture[str],
+):
     """Interrupted FETCHING state is durable and recovered on the next run."""
     db_path, storage_root = temp_crawler_env
 
@@ -1285,6 +1340,9 @@ def test_keyboard_interrupt_propagates_and_next_run_recovers(temp_crawler_env):
 
     with pytest.raises(KeyboardInterrupt):
         interrupted.run()
+
+    out = capsys.readouterr().out
+    assert "Crawl interrupted. Current durable state will be recovered" in out
 
     conn = connect_database(db_path)
     try:
