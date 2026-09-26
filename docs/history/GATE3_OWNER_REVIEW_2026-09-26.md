@@ -1,7 +1,8 @@
 # Gate 3 — Final Owner Review Packet (2026-09-26)
 
 **Run ID**: `gate3-2026-09-26`
-**State**: `MECHANICAL PASS / READY FOR OWNER REVIEW / GATE 3 NOT YET CLOSED`
+**State**: `OWNER REVIEW APPROVED / GATE 3 CLOSED BY ARCH-012`
+**Approval Date**: 2026-09-26
 **Author Identity**: deveshwarnaskar <deveshwarnaskar3@gmail.com>
 
 ---
@@ -18,7 +19,7 @@ This document constitutes the durable human-owner review packet for Gate 3 (Full
 - **Frozen operator outputs**:
   - `/home/dev/bit-mesra-runtime/gate3-2026-09-26/FINAL_STATUS_OUTPUT.txt`
   - `/home/dev/bit-mesra-runtime/gate3-2026-09-26/FINAL_VALIDATE_GATE3_OUTPUT.txt`
-- **Base commit**: Merged `origin/main` at `816df4a1cfd84c847e3b1ff19738b72351b4ed82` (PR #55).
+- **Base commit**: Merged `origin/main` at `fe121e9249cf0eb02146b684a9b67acfbdfaab55` (PR #56 ARCH-011).
 
 ### Hierarchy of authority
 In accordance with project governance:
@@ -27,6 +28,15 @@ In accordance with project governance:
 3. This packet is derived directly from the final exhausted reports (`summary.json`, `failures.csv`, `malformed_review.csv`, `documents.csv`, `assets.csv`, `route_families.csv`, `template_junk_candidates.csv`, `provenance_completeness.csv`, `unfetched_candidates.csv`) and the frozen operator outputs.
 
 ---
+
+
+> [!NOTE]
+> **Owner Review Approved (2026-09-26)**:
+> The human project owner reviewed this packet and explicitly approved Gate 3 on 2026-09-26. The 11-point owner decision matrix (A–K) was formally accepted as sufficient to close Gate 3.
+> This approval preserves later URL-by-URL migration decisions during Gate 5 and simultaneously establishes three mandatory owner product constraints:
+> 1. **No Public-Content Loss or Shortening**: The new website/app must not omit public information or silently shorten official BIT text. Modernization may reorganize layout, navigation, visual hierarchy, accessibility, motion/animation, and presentation, but official public information must remain complete and traceable to source evidence. Content removal/quarantine is permitted only where evidence shows it is broken/template junk/protected/external or when an authorized Gate-5 migration decision governs it.
+> 2. **Mobile App is a First-Class Deliverable**: The Expo/React Native app is a primary deliverable and must consume the exact same normalized public-content source of truth as web, with no independent crawler or duplicated institutional facts.
+> 3. **Official ERP is the Primary Authenticated Student Destination**: The official destination is https://erpportal.bitmesra.ac.in/. Future web and mobile interfaces will provide prominent external entry points / deep-links for Student Login / ERP. The modernization must NOT collect ERP credentials, imitate the ERP login form, scrape authenticated ERP pages, or proxy private ERP sessions. ERP remains an external/protected system.
 
 ## 2. Mechanical result
 
@@ -45,8 +55,8 @@ The automated Gate-3 live discovery pipeline has reached full exhaustion and pas
   - Exact validator output:
     > "Mechanical Gate-3 evidence checks passed. Human evidence review is still required before Gate 3 may be closed or Gate 4 started."
 
-> [!IMPORTANT]
-> **Mechanical Pass Only**: This is a mechanical verification result. Gate 3 is **NOT** marked complete or closed. Project governance strictly requires final evidence reports to be reviewed, verified, and accepted by the human owner before Gate 3 can be marked complete/closed or Gate 4 activated.
+> [!NOTE]
+> **Mechanical Pass & Human Acceptance Recorded**: Mechanical verification passed (9/9) and the human owner explicitly approved Gate 3 on 2026-09-26. Gate 3 closure and evidence freezing are recorded by ARCH-012.
 
 ---
 
@@ -109,10 +119,10 @@ $$\text{Review Required } (629) = 340 \text{ (retry\_exhausted)} + 278 \text{ (r
 
 | Category & Error Code | HTTP Status | Count | Evidence Meaning & Path Concentrations | Safe Current State | Recommended Owner Disposition (Advisory) | Owner Approval |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| `retry_exhausted` | HTTP 500 | 340 | Persistent internal server errors on legacy server after 3 scheduler claims (initial + 2 retries).<br>**Top paths**: `edudepartment` (93), `Show` (42), `Visit_Other_Department_9910` (35), `Notice_Details-98826688` (28), `search` (24), `Visit_Department_Page` (24), `Show_Content_Section` (22), `Show_Other_Department` (13), `BIT_News` (9), `Show_Department_Section` (7), `Other-Department` (6), `Show_Content` (6), `Display_My_Profile_00983KKj893L` (5), `Show_Admission_Page` (3), `Show_Brochure_Details` (3), `Visit_Faculty_Page99856_997` (3), `cms.aspx` (2), plus small tail. | Quarantined in `REVIEW_REQUIRED`; no further network requests; state frozen in `failures.csv`. | `SERVER_ERROR_LEGACY` / Quarantine for Gate 5 migration mapping (treat as legacy application failure, do not resurrect dead server faults). | [ ] |
-| `http_redirect` | HTTP 307 | 259 | Temporary redirects encountered. The crawler intentionally did not follow redirects to preserve crawl safety and scope boundaries.<br>**Top paths**: `edudepartment` (119), `course` (39), `Other-Department-Pages` (24), `content` (13), `Show` (12), `show` (9), `publication` (5), `Show_Events` (5), `Visit_Other_Department_9910` (4), `Display_My_Profile_00983KKj893L` (4), `search` (3), plus small tail. | Quarantined in `REVIEW_REQUIRED`; redirects preserved as migration ledger inputs. | `REDIRECT` / Defer destination resolution to Gate 5 URL mapping without blind spidering. | [ ] |
-| `http_redirect` | HTTP 301 | 19 | Permanent redirects encountered.<br>**Top paths**: `Other-Department-Pages` (3), plus small tail across various departmental paths. | Quarantined in `REVIEW_REQUIRED`; preserved in failure ledger. | `REDIRECT` / Defer mapping to Gate 5 URL migration table. | [ ] |
-| `unexpected_content_type` | HTTP 200 | 11 | HTTP 200 responses returning binary payloads (8 ZIP, 2 MP4, 1 RAR) instead of expected HTML at page URLs.<br>Discovered under `UploadedDocuments` paths. | Quarantined in `REVIEW_REQUIRED`; binary payloads isolated and not corrupted by HTML parsers. | `MEDIA_BINARY_ASSET` / Reclassify for asset archival during Gate 5 migration. | [ ] |
+| `retry_exhausted` | HTTP 500 | 340 | Persistent internal server errors on legacy server after 3 scheduler claims (initial + 2 retries).<br>**Top paths**: `edudepartment` (93), `Show` (42), `Visit_Other_Department_9910` (35), `Notice_Details-98826688` (28), `search` (24), `Visit_Department_Page` (24), `Show_Content_Section` (22), `Show_Other_Department` (13), `BIT_News` (9), `Show_Department_Section` (7), `Other-Department` (6), `Show_Content` (6), `Display_My_Profile_00983KKj893L` (5), `Show_Admission_Page` (3), `Show_Brochure_Details` (3), `Visit_Faculty_Page99856_997` (3), `cms.aspx` (2), plus small tail. | Quarantined in `REVIEW_REQUIRED`; no further network requests; state frozen in `failures.csv`. | `SERVER_ERROR_LEGACY` / Quarantine for Gate 5 migration mapping (treat as legacy application failure, do not resurrect dead server faults). | [x] |
+| `http_redirect` | HTTP 307 | 259 | Temporary redirects encountered. The crawler intentionally did not follow redirects to preserve crawl safety and scope boundaries.<br>**Top paths**: `edudepartment` (119), `course` (39), `Other-Department-Pages` (24), `content` (13), `Show` (12), `show` (9), `publication` (5), `Show_Events` (5), `Visit_Other_Department_9910` (4), `Display_My_Profile_00983KKj893L` (4), `search` (3), plus small tail. | Quarantined in `REVIEW_REQUIRED`; redirects preserved as migration ledger inputs. | `REDIRECT` / Defer destination resolution to Gate 5 URL mapping without blind spidering. | [x] |
+| `http_redirect` | HTTP 301 | 19 | Permanent redirects encountered.<br>**Top paths**: `Other-Department-Pages` (3), plus small tail across various departmental paths. | Quarantined in `REVIEW_REQUIRED`; preserved in failure ledger. | `REDIRECT` / Defer mapping to Gate 5 URL migration table. | [x] |
+| `unexpected_content_type` | HTTP 200 | 11 | HTTP 200 responses returning binary payloads (8 ZIP, 2 MP4, 1 RAR) instead of expected HTML at page URLs.<br>Discovered under `UploadedDocuments` paths. | Quarantined in `REVIEW_REQUIRED`; binary payloads isolated and not corrupted by HTML parsers. | `MEDIA_BINARY_ASSET` / Reclassify for asset archival during Gate 5 migration. | [x] |
 
 > [!NOTE]
 > All recommended disposition categories above are **advisory evidence dispositions** prepared for the human owner. They are not autonomous institutional decisions.
@@ -127,7 +137,7 @@ $$\text{Review Required } (629) = 340 \text{ (retry\_exhausted)} + 278 \text{ (r
 - **Recommended disposition**: `BROKEN_LEGACY` / Quarantine for Gate 5 migration mapping.
 - **Boundary rule**: These rows remain explicit evidence of dead legacy links. They must be preserved in the migration ledger rather than silently deleted, allowing Gate 5 to configure appropriate 404 handling or redirects.
 - **Owner decision**:
-  - [ ] Accept 1,000 terminal 404 URLs as explicit broken legacy evidence quarantined for Gate 5 migration mapping.
+  - [x] Accept 1,000 terminal 404 URLs as explicit broken legacy evidence quarantined for Gate 5 migration mapping.
   - *(Note: URL-by-URL migration decisions will be performed during Gate 5; no claim is made that the individual URL migration ledger is already finished).*
 
 ---
@@ -148,7 +158,7 @@ In accordance with strict crawl safety rules, all protected services were exclud
 - **Zero fetched**: No protected-service URL was fetched (`fetch_count = 0`). No authentication barriers were probed, no credentials submitted, and no private data accessed.
 - **CRAWL-017D resolution**: The earlier false positive classification of `https://bitmesra.ac.in/UploadedDocuments/admince/files/ERP.pdf` was successfully corrected by CRAWL-017D; it is properly cataloged as a public document and is NOT present in this protected inventory.
 - **Owner decision**:
-  - [ ] Confirm all five protected services remain excluded from public crawling and from migration content.
+  - [x] Confirm all five protected services remain excluded from public crawling and from migration content.
 
 ---
 
@@ -168,7 +178,7 @@ Discovered external estate:
 External references and services were identified via outbound links on BIT Mesra pages. In accordance with crawl safety rules, they were cataloged as register-only evidence and excluded from recursive crawling (`crawl_state = excluded`). None were fetched or cloned. They will not be ingested as BIT-owned content.
 
 - **Owner decision**:
-  - [ ] Confirm 4,881 external links across 762 hosts are accepted as external dependency evidence and excluded from internal migration content.
+  - [x] Confirm 4,881 external links across 762 hosts are accepted as external dependency evidence and excluded from internal migration content.
 
 ---
 
@@ -219,7 +229,7 @@ Eleven URLs registered as candidate pages returned HTTP 200 with binary/archive 
 
 - Prior read-only verification confirmed zero crawler defects: these items are legitimate binary media files linked from public pages, safely protected from HTML parsing.
 - **Owner decision**:
-  - [ ] Accept document (6,195) and asset (1,439) inventories, and confirm treatment of the 11 binary/media unexpected-content items as media assets for Gate 5 disposition.
+  - [x] Accept document (6,195) and asset (1,439) inventories, and confirm treatment of the 11 binary/media unexpected-content items as media assets for Gate 5 disposition.
 
 ---
 
@@ -264,7 +274,7 @@ Prior offline evidence analysis produced the following advisory recommendations:
 
 - **cms.aspx note**: `cms.aspx` (2 instances in HTTP 500) requires manual page-content inspection by the owner to decide whether the underlying content is obsolete or migratable. This is an editorial review requirement, not a crawler defect.
 - **Owner decision**:
-  - [ ] Confirm route-family inventory (113 families, 25 known, 88 unknown covering 530 URLs) is accepted as sufficient Gate-3 discovery evidence, deferring detailed route-by-route migration mapping to Gate 5.
+  - [x] Confirm route-family inventory (113 families, 25 known, 88 unknown covering 530 URLs) is accepted as sufficient Gate-3 discovery evidence, deferring detailed route-by-route migration mapping to Gate 5.
 
 ---
 
@@ -275,7 +285,7 @@ Prior offline evidence analysis produced the following advisory recommendations:
 - **Nature**: URLs generated by legacy CMS template repetition, empty query parameters, calendar navigation loops, and redundant ASP.NET view controls.
 - **Evidence preservation**: These URLs are quarantined in the SQLite database and evidence reports rather than deleted. This ensures full auditability so that no legitimate content page is inadvertently lost during migration.
 - **Owner decision**:
-  - [ ] Accept quarantine evidence treatment of 5,402 template junk candidates, preserving them in audit ledgers while excluding them from new content migration.
+  - [x] Accept quarantine evidence treatment of 5,402 template junk candidates, preserving them in audit ledgers while excluding them from new content migration.
 
 ---
 
@@ -286,7 +296,7 @@ Prior offline evidence analysis produced the following advisory recommendations:
   - `recon_import_issue`: 36 rows (import/syntax anomalies identified during initial pre-crawl reconnaissance)
 - **Database classification**: Internal database `classification_counts.malformed == 0`. All 36 reconnaissance import issues are explicitly preserved in `malformed_review.csv` for audit traceability.
 - **Owner decision**:
-  - [ ] Acknowledge explicit visibility of 36 reconnaissance import anomalies preserved in `malformed_review.csv`.
+  - [x] Acknowledge explicit visibility of 36 reconnaissance import anomalies preserved in `malformed_review.csv`.
 
 ---
 
@@ -303,31 +313,30 @@ Prior offline evidence analysis produced the following advisory recommendations:
 
 ## 13. OWNER DECISION MATRIX
 
-This decision matrix must be reviewed and confirmed by the human project owner. All items are currently **PENDING**:
+This decision matrix was explicitly reviewed and approved by the human project owner on 2026-09-26. All items are confirmed **APPROVED**:
 
-- [ ] **A. Terminal 404 Evidence**: Accept 1,000 terminal 404 URLs as explicit broken legacy evidence quarantined for Gate 5 migration mapping.
-- [ ] **B. Retry-Exhausted 500 Evidence**: Accept 340 retry-exhausted HTTP 500 URLs as legacy server-side error evidence quarantined for Gate 5 migration mapping.
-- [ ] **C. Redirect Evidence**: Accept 278 redirect URLs (259 x 307, 19 x 301) as Gate 5 URL-mapping evidence without recursive following.
-- [ ] **D. Binary / Media Review**: Accept 11 unexpected content-type URLs (8 ZIP, 2 MP4, 1 RAR) as binary/media assets rather than HTML crawler failures.
-- [ ] **E. Protected Services Excluded**: Confirm all 5 protected services remain excluded from public content crawling and migration content.
-- [ ] **F. External Dependencies**: Confirm 4,881 external links across 762 hosts are accepted as external dependency evidence and excluded from internal migration content.
-- [ ] **G. Route-Family Inventory**: Accept the 113 route-family inventory (25 known, 88 unknown covering 530 URLs; 0 unknown classification) as sufficient Gate-3 evidence, deferring detailed route-by-route migration mapping to Gate 5.
-- [ ] **H. Template Junk Quarantine**: Accept 5,402 template junk candidates as quarantine evidence, preserving them in audit ledgers rather than deleting them.
-- [ ] **I. Reconnaissance Import Issues**: Acknowledge explicit visibility of 36 reconnaissance import issues preserved in `malformed_review.csv`.
-- [ ] **J. CMS.aspx Page Follow-up**: Acknowledge `cms.aspx` requires manual page-content inspection and does not imply a crawler defect.
-- [ ] **K. Gate 3 Final Acceptance**: Accept the overall Gate-3 evidence package as complete and accurate.
+- [x] **A. Terminal 404 Evidence**: Accept 1,000 terminal 404 URLs as explicit broken legacy evidence quarantined for Gate 5 migration mapping.
+- [x] **B. Retry-Exhausted 500 Evidence**: Accept 340 retry-exhausted HTTP 500 URLs as legacy server-side error evidence quarantined for Gate 5 migration mapping.
+- [x] **C. Redirect Evidence**: Accept 278 redirect URLs (259 x 307, 19 x 301) as Gate 5 URL-mapping evidence without recursive following.
+- [x] **D. Binary / Media Review**: Accept 11 unexpected content-type URLs (8 ZIP, 2 MP4, 1 RAR) as binary/media assets rather than HTML crawler failures.
+- [x] **E. Protected Services Excluded**: Confirm all 5 protected services remain excluded from public content crawling and migration content.
+- [x] **F. External Dependencies**: Confirm 4,881 external links across 762 hosts are accepted as external dependency evidence and excluded from internal migration content.
+- [x] **G. Route-Family Inventory**: Accept the 113 route-family inventory (25 known, 88 unknown covering 530 URLs; 0 unknown classification) as sufficient Gate-3 evidence, deferring detailed route-by-route migration mapping to Gate 5.
+- [x] **H. Template Junk Quarantine**: Accept 5,402 template junk candidates as quarantine evidence, preserving them in audit ledgers rather than deleting them.
+- [x] **I. Reconnaissance Import Issues**: Acknowledge explicit visibility of 36 reconnaissance import issues preserved in `malformed_review.csv`.
+- [x] **J. CMS.aspx Page Follow-up**: Acknowledge `cms.aspx` requires manual page-content inspection and does not imply a crawler defect.
+- [x] **K. Gate 3 Final Acceptance**: Accept the overall Gate-3 evidence package as complete and accurate.
 
-> [!CAUTION]
-> **Owner Review Pending**: None of the above boxes are pre-checked. Gate 3 is NOT complete and Gate 3 is NOT closed until the human owner executes the formal review sign-off.
+> [!NOTE]
+> **Owner Review Approved / Gate 3 closure recorded by ARCH-012**:
+> The human owner explicitly approved all items (A–K) of this decision matrix on 2026-09-26. This approval accepts the Gate-3 discovery evidence package as complete and sufficient to close Gate 3, while preserving later Gate-5 URL-by-URL migration decisions (it does not delete evidence and does not waive detailed migration review). Gate 3 closure and evidence freezing are formally recorded in docs/history/GATE3_CLOSURE_2026-09-26.md under ticket ARCH-012.
 
 ---
 
 ## 14. Gate-close rule
 
-**Strict Governance Requirement**:
-Only after the human owner explicitly reviews and signs off on the decision matrix above may a **SEPARATE state-update ticket** mark Gate 3 closed/PASS, freeze final evidence, and activate Gate 4.
-
-No automated script, AI agent, or pull request may unilaterally mark Gate 3 closed or complete.
+**Governance Record**:
+The human owner explicitly reviewed and approved the decision matrix above on 2026-09-26. Ticket ARCH-012 records this formal acceptance, freezes final discovery evidence, marks Gate 3 CLOSED/PASS, and activates Gate 4 planning.
 
 ---
 

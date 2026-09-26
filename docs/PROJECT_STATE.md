@@ -8,7 +8,7 @@ This file is a recovery checkpoint, not a replacement for the master specificati
 ## Verified merged milestones
 
 - Gate 2 is closed / PASS.
-- Gate 3 remains active and NOT complete (mechanically READY FOR OWNER REVIEW; human owner review pending; Gate 3 is NOT yet closed).
+- Gate 3 mechanical PASS (9/9) + human owner approval (2026-09-26) = CLOSED / PASS after ARCH-012 merges (formal closure recorded in docs/history/GATE3_CLOSURE_2026-09-26.md).
 - PR #39 — ARCH-005: close Gate 2 and enter Gate 3.
 - PR #40 — CRAWL-017: resumable full discovery command.
 - PR #41 — ARCH-006: mobile application architecture lane.
@@ -26,8 +26,9 @@ This file is a recovery checkpoint, not a replacement for the master specificati
 - PR #53 — CRAWL-017E: exhaust persistent retryable failures (merged as `d3536e84f6528ef1d7ea33344d868d9b95442306`).
 - PR #54 — CRAWL-017F: recover smoke state before robots bootstrap (merged as `dedade55c03768930c830b965233c287ed052ec9`).
 - PR #55 — ARCH-010: sync Gate 3 retry hardening ledger (merged as `816df4a1cfd84c847e3b1ff19738b72351b4ed82`).
-- ARCH-011 is current documentation ticket (prepare final Gate 3 owner review packet), not yet merged.
-- No Gate 4 activation; Gate 4, CONTRACT-002/003, and CRAWL-018+ remain strictly blocked pending human owner review sign-off and separate Gate-3 closure ticket.
+- PR #56 — ARCH-011: prepare final Gate 3 owner review packet (merged as `fe121e9249cf0eb02146b684a9b67acfbdfaab55`).
+- ARCH-012 is current documentation/governance ticket (close Gate 3 and freeze final discovery evidence).
+- Gate 4 authorized to begin after ARCH-012 merges; CONTRACT-002, CONTRACT-003, and CRAWL-018 are next in queue and not yet implemented.
 
 Current GitHub CI surface includes five active green jobs across PRs #48–#55: Author identity guard, Crawler, Web, Contracts, and Mobile.
 
@@ -43,7 +44,7 @@ Current GitHub CI surface includes five active green jobs across PRs #48–#55: 
   - **CRAWL-017E**: exhaust persistent retryable failures (merged as `d3536e84f6528ef1d7ea33344d868d9b95442306`). Total scheduler claim budget set to 3 (initial claim + up to 2 cross-invocation retries). `FAILED_RETRYABLE` rows with `fetch_count >= 3` transition at invocation startup to `REVIEW_REQUIRED` with `error_code=retry_exhausted`. Same-invocation retry deferral remains intact; SafeFetcher internal retry behavior unchanged; no schema or network-safety changes. Full crawler suite reported 892 passed before PR. Motivated by live Gate-3 evidence where 108 sampled `FAILED_RETRYABLE` rows (all HTTP 500) had `fetch_count` distributed up to 6 (81 rows >= 3, 55 >= 4, 31 >= 5), proving cross-invocation retry non-convergence. Verified first runtime effect upon CRAWL-017E startup: `failed_retryable` dropped to 56 and `review_required` rose to 310, moving over-budget retryables out of active work.
   - **CRAWL-017F**: recover smoke state before robots bootstrap (merged as `dedade55c03768930c830b965233c287ed052ec9`). In `SmokeOrchestrator`, `recover_interrupted()` and `exhaust_retryable()` now execute offline before robots bootstrap. Static convergence audit found zero additional Gate-3 blockers; audit conclusion: "No additional Gate-3 convergence blocker found in static code audit." Only smoke-only risk was resolved by F; no robots policy, HTTP, retry-budget, or Gate-3 Discovery behavior changes.
 - Canonical operator checks: `bit-crawler status` and `bit-crawler validate-gate3` are the canonical commands for inspecting Gate-3 progress and evidence consistency.
-- **Final read-only status checkpoint (Queue exhausted, mechanical PASS, owner review pending)**:
+- **Final read-only status checkpoint (Queue exhausted, mechanical PASS, owner review approved, evidence frozen)**:
   - run id: `gate3-2026-09-26`
   - runtime root: `/home/dev/bit-mesra-runtime/gate3-2026-09-26`
   - final DB: `/home/dev/bit-mesra-runtime/gate3-2026-09-26/crawler.db`
@@ -81,12 +82,18 @@ Current GitHub CI surface includes five active green jobs across PRs #48–#55: 
   - Failure codes: none
   - Exact validator wording confirms: "Mechanical Gate-3 evidence checks passed. Human evidence review is still required before Gate 3 may be closed or Gate 4 started."
 - **Owner review packet**:
-  - Comprehensive evidence breakdown and owner decision matrix are prepared in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`.
+  - Comprehensive evidence breakdown and owner decision matrix accepted in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md` (approved 2026-09-26).
+  - Formal closure and evidence freeze recorded in `docs/history/GATE3_CLOSURE_2026-09-26.md`.
+- **Evidence freeze SHA-256 manifest**:
+  - Manifest path: `/home/dev/bit-mesra-runtime/gate3-2026-09-26/FINAL_EVIDENCE_SHA256SUMS.txt`
+  - Manifest SHA-256: `6d685a1595ab4492d9312cde52db3f838156458a98df4671aba24312d33c2edc`
+  - Key hashes:
+    - `crawler.db`: `ae5113ce9b218995f8e4b7edb2a1937dfba0a2fc9f7694508a09e827d21a0f21`
+    - `FINAL_STATUS_OUTPUT.txt`: `3539b7ef218d4282b1c56933a78728fdcfef07506406c7c40070afc5360212e1`
+    - `FINAL_VALIDATE_GATE3_OUTPUT.txt`: `f49893b13ffacf50faaee930b4fc7317e0ce2e93e1ee72c7ff9b2eaf4bea44d4`
 - **Gate 3 status**:
-  - Gate 3 is mechanically READY FOR OWNER REVIEW, NOT COMPLETE.
-  - Human owner review and explicit acceptance of the decision matrix remain pending.
-  - Gate 3 is NOT yet closed.
-  - No Gate 4 activation; CONTRACT-002, CONTRACT-003, and CRAWL-018+ remain strictly blocked.
+  - Gate 3 is CLOSED / PASS after ARCH-012 merges.
+  - Gate 4 is authorized to begin after ARCH-012 merges; CONTRACT-002, CONTRACT-003, and CRAWL-018+ are next and not yet implemented.
 
 ### Web lane
 - WEB-011 is merged.
@@ -101,6 +108,28 @@ Current GitHub CI surface includes five active green jobs across PRs #48–#55: 
 - INFRA-004 is merged.
 - GitHub CI surface includes five active jobs: Author identity, Crawler, Web, Contracts, and Mobile.
 - It must not contain deployment credentials, EAS release work, or production integration.
+
+
+## Mandatory owner-approved product invariants
+
+The human project owner explicitly approved Gate 3 on 2026-09-26 and established three non-negotiable product invariants governing Gate 4 and beyond:
+
+1. **No Public-Content Loss or Shortening**:
+   - The new website and mobile app must not omit public information or silently shorten official BIT Mesra text.
+   - Modernization may reorganize layout, visual hierarchy, navigation, accessibility, motion/animation, and responsive presentation.
+   - Official public information must remain complete and traceable to source evidence.
+   - Later migration or editing may only remove or quarantine content when evidence proves it is broken, template junk, protected, external, or when an authorized, reviewed migration decision explicitly directs it.
+
+2. **Mobile App is a First-Class Deliverable**:
+   - The Expo/React Native mobile application is a core deliverable and a major part of the product pitch, not an optional afterthought.
+   - It must consume the exact same normalized public-content source of truth as the web application.
+   - No independent mobile crawling and no manually duplicated institutional facts are permitted.
+
+3. **Official ERP is the Primary Authenticated Student Destination**:
+   - Official destination URL: https://erpportal.bitmesra.ac.in/
+   - Future web and mobile interfaces should expose a prominent Student Login / ERP entry point.
+   - The modernization must NOT collect ERP credentials, imitate the ERP login form, scrape authenticated ERP pages, or proxy private ERP sessions.
+   - ERP remains an external/protected system; prominent linking is allowed and desired, while other public website/app sections remain fully visible alongside ERP.
 
 ## Recovery rules
 
@@ -131,7 +160,14 @@ After any ChatGPT, Antigravity, browser, or remote-control disconnect:
 
 ## Next gate condition
 
-Canonical Gate-3 closeout flow:
-mechanical PASS (`validate-gate3` 9/9) -> owner evidence review (`docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`) -> separate Gate-3 closure/evidence-freeze ticket -> Gate 4.
+Gate 3 closeout flow completed:
+mechanical PASS (`validate-gate3` 9/9) -> owner evidence review (`docs/history/GATE3_OWNER_REVIEW_2026-09-26.md` approved 2026-09-26) -> Gate-3 closure/evidence-freeze ticket (ARCH-012) -> Gate 4.
 
-Do not start evidence-dependent Gate 4 implementation solely because a prior chat says Gate 3 finished. Gate 3 is NOT complete and Gate 3 is NOT yet closed. Mechanical validation has passed (9/9), but project governance strictly requires human owner review and explicit acceptance of the decision matrix before a separate ticket marks Gate 3 closed and activates Gate 4.
+Gate 3 is CLOSED / PASS after ARCH-012 merges. Gate 4 planning is authorized to begin upon merge. Next tickets in sequence:
+1. CONTRACT-002: Evidence-backed core entity schemas (Department, Program, Faculty, News, Notice)
+2. CONTRACT-003: Normalized snapshot envelope and versioning contracts
+3. CRAWL-018: Extractor framework
+4. Route-specific extractors (CRAWL-019+)
+5. MOB-003: Mobile contract adapter (aligned to reviewed contracts; must not race shared contracts)
+
+Do not claim Gate-4 implementation is already done. CONTRACT-002, CONTRACT-003, and CRAWL-018 are not yet implemented.

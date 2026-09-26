@@ -4,7 +4,7 @@
 **Project:** BIT Mesra Public Web Modernization  
 **Authority:** Operational companion to `docs/MASTER_SPEC.md` and `docs/EXECUTION_BIBLE.md`  
 **Owner:** deveshwarnaskar  
-**Current gate:** Gate 3 — Complete public discovery inventory
+**Current gate:** Gate 3 CLOSED / PASS; Gate 4 authorized after ARCH-012 merge
 
 > This file is a live execution ledger. It does not replace the Master Spec or Execution Bible. If this file conflicts with either, the higher-authority document wins.
 
@@ -50,7 +50,7 @@ Completed and merged:
 - CRAWL-017E — exhaust persistent retryable failures (PR #53)
 - CRAWL-017F — recover smoke state before robots bootstrap (PR #54)
 
-Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D/E/F) are merged; live Gate 3 full discovery execution is RUNNING/IN PROGRESS (active bounded resume under run ID `gate3-2026-09-26`), not complete.
+Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D/E/F) are merged. Gate 3 full discovery execution reached full queue exhaustion, passed all 9 mechanical validator checks, received human owner review approval on 2026-09-26, and is CLOSED / PASS (closure recorded by ARCH-012).
 
 ### Frontend lane
 Completed and merged:
@@ -93,9 +93,11 @@ Completed and merged:
 - INFRA-004 — mobile application CI (PR #46)
 - ARCH-008 — sync active execution state (PR #47)
 - ARCH-009 — synchronize Gate 3 recovery ledger (PR #52)
+- ARCH-010 — sync Gate 3 retry hardening ledger (PR #55)
+- ARCH-011 — prepare final Gate 3 owner review packet (PR #56)
 
 Active documentation ticket:
-- ARCH-010 — synchronize durable Gate-3 hardening ledger (branch `arch/ARCH-010-gate3-hardening-ledger`, in progress)
+- ARCH-012 — close Gate 3 and freeze final discovery evidence (branch `arch/ARCH-012-gate3-close`, in progress)
 
 ## 2. Immediate execution order
 
@@ -131,7 +133,7 @@ Gate 2 temporary reassignment completed:
 10. CRAWL-016 — controlled live smoke crawl CLI
 11. CRAWL-016A/B — smoke retry/resume hardening and regression coverage
 
-Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged), followed by operational hardening and verification tickets CRAWL-017A (PR #48), CRAWL-017B (PR #49), CRAWL-017C (PR #50), CRAWL-017D (PR #51), CRAWL-017E (PR #53), and CRAWL-017F (PR #54). Live Gate 3 bounded discovery is currently RUNNING/IN PROGRESS. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
+Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged), followed by operational hardening and verification tickets CRAWL-017A (PR #48), CRAWL-017B (PR #49), CRAWL-017C (PR #50), CRAWL-017D (PR #51), CRAWL-017E (PR #53), and CRAWL-017F (PR #54). Full Gate 3 discovery is complete with queue exhaustion and mechanical validator PASS (9/9), owner review approved on 2026-09-26, and Gate 3 closed/PASS recorded by ARCH-012. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
 
 ## 3. Gate 2 closeout — PASS
 
@@ -228,23 +230,35 @@ Crawler:
   - missing reports: none
   - queue exhausted: yes
 - Mechanical validation result: `validate-gate3` result: `PASS` (9/9 checks passed, 0 failed, failure codes: none).
-- ARCH-011 prepares owner-review packet in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`.
-- Gate 3 is still NOT COMPLETE pending human owner review.
-- CONTRACT-002/003 and CRAWL-018+ remain blocked.
-- Canonical current flow is now:
-  `mechanical PASS -> owner evidence review -> separate Gate-3 closure/evidence-freeze ticket -> Gate 4`
-- Note: Gate 3 is NOT marked complete/closed. Do not activate CONTRACT-002/003 or CRAWL-018+.
+- ARCH-011 prepared owner-review packet in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`.
+- **Human owner review approved on 2026-09-26**: All 11 points (A–K) of the owner decision matrix accepted as sufficient to close Gate 3 while preserving later Gate-5 migration decisions.
+- **Evidence freeze SHA-256 manifest**:
+  - Manifest path: `/home/dev/bit-mesra-runtime/gate3-2026-09-26/FINAL_EVIDENCE_SHA256SUMS.txt`
+  - Manifest SHA-256: `6d685a1595ab4492d9312cde52db3f838156458a98df4671aba24312d33c2edc`
+  - Key hashes:
+    - `crawler.db`: `ae5113ce9b218995f8e4b7edb2a1937dfba0a2fc9f7694508a09e827d21a0f21`
+    - `FINAL_STATUS_OUTPUT.txt`: `3539b7ef218d4282b1c56933a78728fdcfef07506406c7c40070afc5360212e1`
+    - `FINAL_VALIDATE_GATE3_OUTPUT.txt`: `f49893b13ffacf50faaee930b4fc7317e0ce2e93e1ee72c7ff9b2eaf4bea44d4`
+- Gate 3 status: **CLOSED / PASS** recorded in `docs/history/GATE3_CLOSURE_2026-09-26.md` by ticket ARCH-012.
 
 Frontend:
 - fixture-only exploration may continue where useful;
 - no real-content parity claims yet.
 
 ### Gate 4 — content contracts and extraction
-After Gate 3 evidence freeze:
-- CONTRACT-002 — evidence-backed core entity schemas
-- CONTRACT-003 — normalized snapshot envelope/versioning
-- CRAWL-018..024 — extraction framework and route-specific extractors
-- fixture-driven frontend entity templates aligned to reviewed contracts
+Current gate transitions from Gate 3 to Gate 4 AFTER ARCH-012 merge. Gate 4 is AUTHORIZED TO BEGIN after ARCH-012 merges, but implementation is NOT yet done.
+
+Next execution sequence:
+1. **CONTRACT-002** — evidence-backed core entity schemas (Department, Program, Faculty, News, Notice)
+2. **CONTRACT-003** — normalized snapshot envelope/versioning
+3. **CRAWL-018** — extractor framework
+4. **Route-specific extractors** (CRAWL-019+) as DAG permits
+5. **WEB / MOB fixture alignment** to reviewed contracts; **MOB-003** mobile contract adapter ticket. Mobile remains a first-class deliverable and must not race shared-contract edits.
+
+#### Product invariants entering Gate 4:
+- **No public-content loss or shortening**: The new website and mobile app must not omit public information or silently shorten official BIT Mesra text.
+- **Mobile app is a first-class deliverable**: Expo/React Native app consumes the same normalized public-content source of truth as web; no independent mobile crawler or duplicated facts.
+- **Official ERP is primary authenticated student destination**: Destination is `https://erpportal.bitmesra.ac.in/`; web/mobile expose a prominent external entry point; strictly NO credential collection, NO ERP login form imitation, NO scraping authenticated pages, and NO proxying private sessions.
 
 ### Gate 5 — information architecture and migration mapping
 - every discovered legacy page gets one explicit disposition:
@@ -298,7 +312,7 @@ Default ownership:
 ## 6. Current worker allocation
 
 ### Gemini / Antigravity
-Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009, ARCH-010) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-011: prepare final Gate 3 owner review packet (`docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`).
+Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009, ARCH-010) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-012: close Gate 3 and freeze final discovery evidence (`docs/history/GATE3_CLOSURE_2026-09-26.md`).
 
 ### OpenCode / Coder A
 Standby; OpenCode is not currently needed right now unless reassigned. Default ownership model remains preserved (Coder A: `services/crawler/**`, Coder B: `apps/web/**`, mobile: `apps/mobile/**`). If reassigned, it starts only from the next unowned reviewed ticket on current main and must not duplicate active tickets.
@@ -336,11 +350,11 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 
 ## 9. Next action right now
 
-Canonical Gate-3 closeout flow:
-`mechanical PASS -> owner evidence review -> separate Gate-3 closure/evidence-freeze ticket -> Gate 4`
+Gate 3 closeout flow is complete:
+`mechanical PASS -> owner evidence review (approved 2026-09-26) -> Gate-3 closure/evidence-freeze ticket (ARCH-012) -> Gate 4`
 
-1. Human owner reviews the durable owner review packet in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`.
-2. Human owner verifies and signs off on the 11-point decision matrix (A–K) covering terminal 404s, retry-exhausted 500s, redirects, unexpected binary/media types, protected service exclusions, external dependencies, route-family inventory, template junk, recon import issues, and cms.aspx inspection.
-3. Only after explicit human owner sign-off, execute a dedicated Gate-3 closure/evidence-freeze ticket to mark Gate 3 closed/PASS and authorize Gate 4.
-4. CONTRACT-002 (entity schemas), CONTRACT-003 (snapshot envelope), and route-specific extraction tickets (CRAWL-018+) remain strictly blocked until the Gate-3 closure ticket is approved and merged.
-5. Keep web and mobile strictly on synthetic fixture infrastructure until reviewed contracts are available; preserve all safety controls and no-real-content-before-evidence rules; no shortening or AI rewriting of official BIT public content.
+1. Merge ARCH-012 to record formal Gate 3 closure, freeze final evidence, and authorize Gate 4.
+2. Next execution sequence begins with **CONTRACT-002** (evidence-backed core entity schemas: Department, Program, Faculty, News, Notice).
+3. Follow with **CONTRACT-003** (normalized snapshot envelope/versioning) and **CRAWL-018** (extractor framework).
+4. Route-specific extractors and frontend/mobile fixture adapters (`MOB-003`) follow sequentially as dependencies permit.
+5. All future tickets must strictly observe the three owner-approved product invariants: full public-content preservation (no shortening), mobile app as a first-class deliverable, and official ERP (`https://erpportal.bitmesra.ac.in/`) as a prominent external destination without credential collection or auth scraping.
