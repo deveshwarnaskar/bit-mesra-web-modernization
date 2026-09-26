@@ -448,11 +448,16 @@ for (const [relPath, expectedConfig] of Object.entries(EXPECTED_CORE_SCHEMAS)) {
   }
   seenEntityTypes.add(entityTypeConst);
 
-  // Required properties
-  for (const requiredProp of expectedConfig.requiredProps) {
-    if (!req.includes(requiredProp)) {
-      fail(`Core schema in "${relPath}" missing required property: "${requiredProp}"`);
-    }
+  // Required properties must exactly equal expected requiredProps (extra required fields fail)
+  const expectedRequired = [...expectedConfig.requiredProps].sort();
+  const actualRequired = [...req].sort();
+  if (
+    actualRequired.length !== expectedRequired.length ||
+    !expectedRequired.every((prop, idx) => actualRequired[idx] === prop)
+  ) {
+    fail(
+      `Core schema in "${relPath}" entity-specific required properties must exactly match [${expectedRequired.join(", ")}], got [${actualRequired.join(", ")}]`
+    );
   }
 
   // Summary must NOT be required

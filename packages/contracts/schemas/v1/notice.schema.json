@@ -13,12 +13,7 @@
       "required": [
         "bodyHtml",
         "contentSections",
-        "sourceLinks",
-        "provenance",
-        "documentIds",
-        "departmentIds",
-        "campusIds",
-        "programIds"
+        "sourceLinks"
       ],
       "properties": {
         "entityType": {

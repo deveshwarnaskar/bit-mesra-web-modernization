@@ -13,8 +13,7 @@
       "required": [
         "bodyHtml",
         "contentSections",
-        "sourceLinks",
-        "provenance"
+        "sourceLinks"
       ],
       "properties": {
         "entityType": {

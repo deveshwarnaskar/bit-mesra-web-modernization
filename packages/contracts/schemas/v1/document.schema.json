@@ -11,10 +11,7 @@
     {
       "type": "object",
       "required": [
-        "originalUrl",
-        "relatedEntityIds",
-        "sourcePageUrls",
-        "provenance"
+        "originalUrl"
       ],
       "properties": {
         "entityType": {
