@@ -565,7 +565,7 @@ class SmokeOrchestrator:
         # 9. Queue ready URLs
         scheduler.queue_ready()
 
-        # 9. Bounded claim and fetch loop
+        # 10. Bounded claim and fetch loop
         content_fetch_attempts = 0
         successful_snapshots = 0
         stop_reason = ""
