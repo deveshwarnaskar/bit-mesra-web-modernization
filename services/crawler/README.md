@@ -492,7 +492,7 @@ bit-crawler smoke \
 - **No external recursion**: Discovered external hosts (`EXTERNAL_REFERENCE`, `EXTERNAL_SERVICE`) and subdomains are registered with provenance but never fetched.
 - **No document / asset bulk download**: Documents (`.pdf`, `.docx`, etc.) and assets (images, stylesheets, scripts) are classified and quarantined as `EXCLUDED` in the registry; they are never fetched.
 - **Quarantined template junk**: Known template junk candidates (e.g. `shop.html`, `teachers.html`) are registered as `EXCLUDED` and not fetched.
-- **Pause & resume durability**: A run can be stopped at any time (or via `--max-urls`) and resumed safely by running the same command with the same `--db` and `--run-id`. `CrawlScheduler.recover_interrupted()` restores any interrupted fetches to `FAILED_RETRYABLE`, and already `FETCHED` URLs are never refetched.
+- **Pause & resume durability**: A run can be stopped at any time (or via `--max-urls` or `Ctrl+C`, which exits code 130) and resumed safely by running the same command with the same `--db` and `--run-id`. `CrawlScheduler.recover_interrupted()` restores any interrupted fetches to `FAILED_RETRYABLE`. URLs marked `FAILED_RETRYABLE` (from 5xx responses or transport timeouts) are deferred to subsequent invocations rather than retried immediately in the same bounded run, and already `FETCHED` URLs are never refetched.
 - **Offline discovery reports**: When `--reports-dir` is provided, all seven CRAWL-015 discovery report files are written upon clean completion.
 - **Boundary note**: Smoke crawl is a bounded calibration and verification tool for Gate 2. It is **NOT** the full Gate 3 discovery command (`CRAWL-017` is the full discovery command). Do not claim production crawler completion.
 
