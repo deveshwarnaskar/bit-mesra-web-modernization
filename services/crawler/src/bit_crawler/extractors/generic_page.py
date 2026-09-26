@@ -324,9 +324,7 @@ class GenericPageExtractor(BaseExtractor):
             breadcrumbs=breadcrumbs,
             source_url=source.source_url,
         )
-        source_links = _extract_source_links(
-            main_node, source_url=source.source_url
-        )
+        source_links = _extract_source_links(main_node, source_url=source.source_url)
 
         review_reasons: list[str] = []
         if used_fallback:

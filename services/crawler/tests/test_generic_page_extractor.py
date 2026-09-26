@@ -23,12 +23,8 @@ OTHER_DEPT_FIXTURE = FIXTURE_DIR / "gate3-other-department-205-650.html"
 
 CONTENT_URL = "https://bitmesra.ac.in/content/1/26"
 CONTENT_SHA = "7c7d4c380b42cace5c5a2a8c5f3e78f2a2205ad844bf93f5c9371790e188ee03"
-OTHER_DEPT_URL = (
-    "https://bitmesra.ac.in/Other-Department-Pages/content/1/205/650"
-)
-OTHER_DEPT_SHA = (
-    "4cfa0c7794de2bb377fcc77b3a30e4691e4ebba4cc4ae8867dd2810c63f4b558"
-)
+OTHER_DEPT_URL = "https://bitmesra.ac.in/Other-Department-Pages/content/1/205/650"
+OTHER_DEPT_SHA = "4cfa0c7794de2bb377fcc77b3a30e4691e4ebba4cc4ae8867dd2810c63f4b558"
 EXTRACTED_AT = datetime(2026, 9, 27, 0, 0, 0, tzinfo=UTC)
 
 
