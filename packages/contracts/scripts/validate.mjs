@@ -147,7 +147,7 @@ const EXPECTED_CORE_SCHEMAS = {
     collectionName: "genericPages",
     isContentBearing: true,
     relationships: ["departmentIds", "campusIds", "documentIds"],
-    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+    requiredProps: ["bodyHtml", "plainText", "contentSections", "sourceLinks"]
   }
 };
 
@@ -252,7 +252,8 @@ const requiredDefs = [
   "baseEntity",
   "contentSection",
   "sourceLink",
-  "contentPayload"
+  "contentPayload",
+  "breadcrumbItem"
 ];
 for (const defName of requiredDefs) {
   if (!commonSchema.$defs[defName]) {
@@ -400,6 +401,43 @@ if (
   fail(`sourceLink.kind enum must contain exactly [${expectedSourceLinkKinds.join(", ")}]`);
 }
 
+// Verification of breadcrumbItem (CONTRACT-002A)
+const breadcrumbItem = commonSchema.$defs.breadcrumbItem;
+if (breadcrumbItem.type !== "object" || breadcrumbItem.additionalProperties !== false) {
+  fail("breadcrumbItem must be an object with additionalProperties: false");
+}
+const expectedBreadcrumbRequired = ["label"];
+if (
+  !Array.isArray(breadcrumbItem.required) ||
+  breadcrumbItem.required.length !== expectedBreadcrumbRequired.length ||
+  !expectedBreadcrumbRequired.every((prop) => breadcrumbItem.required.includes(prop))
+) {
+  fail("breadcrumbItem must require exactly label");
+}
+if (
+  breadcrumbItem.properties?.label?.type !== "string" ||
+  (breadcrumbItem.properties?.label?.minLength ?? 0) < 1
+) {
+  fail("breadcrumbItem.label must be a non-empty string");
+}
+if (
+  breadcrumbItem.properties?.url?.type !== "string" ||
+  (breadcrumbItem.properties?.url?.minLength ?? 0) < 1
+) {
+  fail("breadcrumbItem.url must be an optional non-empty string when present");
+}
+if (breadcrumbItem.properties?.rawHref?.type !== "string") {
+  fail("breadcrumbItem.rawHref must be an optional string when present");
+}
+const allowedBreadcrumbProps = ["label", "url", "rawHref"].sort();
+const actualBreadcrumbProps = Object.keys(breadcrumbItem.properties || {}).sort();
+if (
+  actualBreadcrumbProps.length !== allowedBreadcrumbProps.length ||
+  !allowedBreadcrumbProps.every((prop, idx) => actualBreadcrumbProps[idx] === prop)
+) {
+  fail(`breadcrumbItem properties must exactly match [${allowedBreadcrumbProps.join(", ")}]`);
+}
+
 // Verification of contentPayload
 const contentPayload = commonSchema.$defs.contentPayload;
 if (contentPayload.type !== "object") {
@@ -526,6 +564,25 @@ for (const [relPath, expectedConfig] of Object.entries(EXPECTED_CORE_SCHEMAS)) {
       sourceLinkRef !== "urn:bit-mesra-modernization:contracts:v1:common#/$defs/sourceLink"
     ) {
       fail(`Core schema in "${relPath}" sourceLinks items must reference common sourceLink, got "${sourceLinkRef}"`);
+    }
+
+    if (expectedConfig.entityType === "generic-page") {
+      if (props.plainText?.type !== "string" || (props.plainText?.minLength ?? 0) < 1) {
+        fail(`GenericPage schema in "${relPath}" must constrain plainText as a non-empty string`);
+      }
+      if (props.plainText.maxLength !== undefined) {
+        fail(`GenericPage schema in "${relPath}" must not truncate plainText with maxLength`);
+      }
+      if (props.breadcrumbs?.type !== "array") {
+        fail(`GenericPage schema in "${relPath}" breadcrumbs must be an array when present`);
+      }
+      const breadcrumbRef = props.breadcrumbs?.items?.$ref;
+      if (breadcrumbRef !== "common.schema.json#/$defs/breadcrumbItem") {
+        fail(`GenericPage schema in "${relPath}" breadcrumbs must reference common breadcrumbItem`);
+      }
+      if (req.includes("breadcrumbs")) {
+        fail(`GenericPage schema in "${relPath}" breadcrumbs must remain optional`);
+      }
     }
   } else {
     // Binary document schema: bodyHtml MUST NOT be required
@@ -745,7 +802,7 @@ for (const [collName, expectedRef] of Object.entries(EXPECTED_COLLECTIONS)) {
 // 6. Check that NO body/content field has maxLength constraint and no collection has maxItems
 function checkNoMaxLengthOrMaxItems(node, pathStr = "") {
   if (typeof node !== "object" || node === null) return;
-  const bodyFieldNames = ["bodyHtml", "contentSections", "objectivesHtml", "outcomesHtml"];
+  const bodyFieldNames = ["bodyHtml", "plainText", "contentSections", "objectivesHtml", "outcomesHtml"];
   for (const [key, val] of Object.entries(node)) {
     const currentPath = pathStr ? `${pathStr}.${key}` : key;
     if (bodyFieldNames.includes(key) && typeof val === "object" && val !== null) {
@@ -895,6 +952,36 @@ function validateEntityFixture(entity, expectedEntityType, sourceLabel) {
     }
     if (!Array.isArray(entity.sourceLinks)) {
       fail(`${sourceLabel} must have sourceLinks array`);
+    }
+    if (entity.entityType === "generic-page") {
+      if (typeof entity.plainText !== "string" || entity.plainText.length === 0) {
+        fail(`${sourceLabel} generic-page must have non-empty plainText`);
+      }
+      if (entity.breadcrumbs !== undefined) {
+        if (!Array.isArray(entity.breadcrumbs)) {
+          fail(`${sourceLabel} breadcrumbs must be an array when present`);
+        }
+        const allowedKeys = new Set(["label", "url", "rawHref"]);
+        for (const [idx, breadcrumb] of entity.breadcrumbs.entries()) {
+          if (typeof breadcrumb !== "object" || breadcrumb === null || Array.isArray(breadcrumb)) {
+            fail(`${sourceLabel} breadcrumbs[${idx}] must be an object`);
+          }
+          if (typeof breadcrumb.label !== "string" || breadcrumb.label.length === 0) {
+            fail(`${sourceLabel} breadcrumbs[${idx}].label must be non-empty string`);
+          }
+          if (breadcrumb.url !== undefined && (typeof breadcrumb.url !== "string" || breadcrumb.url.length === 0)) {
+            fail(`${sourceLabel} breadcrumbs[${idx}].url must be non-empty string when present`);
+          }
+          if (breadcrumb.rawHref !== undefined && typeof breadcrumb.rawHref !== "string") {
+            fail(`${sourceLabel} breadcrumbs[${idx}].rawHref must be string when present`);
+          }
+          for (const key of Object.keys(breadcrumb)) {
+            if (!allowedKeys.has(key)) {
+              fail(`${sourceLabel} breadcrumbs[${idx}] has unexpected property "${key}"`);
+            }
+          }
+        }
+      }
     }
   } else if (entity.entityType === "document") {
     if (typeof entity.originalUrl !== "string" || entity.originalUrl.length === 0) {
