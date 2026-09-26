@@ -96,48 +96,69 @@ class CrawlScheduler:
             raise SchedulerNotFoundError(f"URL not found with id: {validated_id}")
         return _build_url_record(row)
 
-    def queue_ready(self, limit: int | None = None) -> tuple[UrlRecord, ...]:
-        """Transition eligible PENDING and FAILED_RETRYABLE URLs to QUEUED.
-
-        Selects URLs in ascending id order. If limit is provided, queues at most
-        limit URLs.
-        """
+    def _queue_by_states(
+        self,
+        states: tuple[str, ...],
+        limit: int | None = None,
+    ) -> tuple[UrlRecord, ...]:
         if limit is not None:
             if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
                 raise SchedulerValidationError(
                     "limit must be a positive integer or None"
                 )
 
+        state_placeholders = ",".join("?" for _ in states)
         cursor = self._connection.cursor()
         self._connection.execute("BEGIN IMMEDIATE")
         try:
             query = (
-                "SELECT id FROM urls "
-                "WHERE crawl_state IN ('pending', 'failed_retryable') "
+                f"SELECT id FROM urls WHERE crawl_state IN ({state_placeholders}) "
                 "ORDER BY id ASC"
             )
+            params: list[Any] = list(states)
             if limit is not None:
-                query += f" LIMIT {limit}"
-            rows = cursor.execute(query).fetchall()
+                query += " LIMIT ?"
+                params.append(limit)
+
+            rows = cursor.execute(query, params).fetchall()
             if not rows:
                 self._connection.execute("COMMIT")
                 return ()
-            ids = [r[0] for r in rows]
-            placeholders = ",".join("?" for _ in ids)
+
+            ids = [row[0] for row in rows]
+            id_placeholders = ",".join("?" for _ in ids)
             cursor.execute(
-                f"UPDATE urls SET crawl_state = 'queued' WHERE id IN ({placeholders})",
+                "UPDATE urls SET crawl_state = 'queued' "
+                f"WHERE id IN ({id_placeholders})",
                 ids,
             )
             updated_rows = cursor.execute(
-                f"SELECT {URL_COLUMNS} FROM urls WHERE id IN ({placeholders}) "
-                "ORDER BY id ASC",
+                f"SELECT {URL_COLUMNS} FROM urls "
+                f"WHERE id IN ({id_placeholders}) ORDER BY id ASC",
                 ids,
             ).fetchall()
             self._connection.execute("COMMIT")
-            return tuple(_build_url_record(r) for r in updated_rows)
+            return tuple(_build_url_record(row) for row in updated_rows)
         except Exception:
             self._connection.execute("ROLLBACK")
             raise
+
+    def queue_ready(self, limit: int | None = None) -> tuple[UrlRecord, ...]:
+        """Transition eligible PENDING and FAILED_RETRYABLE URLs to QUEUED.
+
+        Selects URLs in ascending id order. If limit is provided, queues at most
+        limit URLs.
+        """
+        return self._queue_by_states(("pending", "failed_retryable"), limit=limit)
+
+    def queue_pending(self, limit: int | None = None) -> tuple[UrlRecord, ...]:
+        """Transition only PENDING URLs to QUEUED in ascending id order.
+
+        This is used after an invocation has started so retryable URLs created
+        during that invocation remain durable for the next invocation instead
+        of being immediately retried.
+        """
+        return self._queue_by_states(("pending",), limit=limit)
 
     def claim_next(self) -> UrlRecord | None:
         """Atomically claim the lowest-id QUEUED URL and transition it to FETCHING.

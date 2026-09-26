@@ -215,8 +215,10 @@ class SmokeOrchestrator:
             while content_fetch_attempts < self.config.max_urls:
                 claim = scheduler.claim_next()
                 if claim is None:
-                    # Try queueing any remaining ready items
-                    scheduler.queue_ready()
+                    # Newly discovered pages may be added during this invocation.
+                    # Queue only PENDING rows here so retryable failures created
+                    # in this invocation are deferred until the next invocation.
+                    scheduler.queue_pending()
                     claim = scheduler.claim_next()
                     if claim is None:
                         stop_reason = "Queue exhausted"
@@ -432,9 +434,12 @@ class SmokeOrchestrator:
                 stop_reason = f"Reached max_urls limit ({self.config.max_urls})"
 
         except KeyboardInterrupt:
-            self._stdout.write("\nCrawl interrupted by user. Safe state preserved.\n")
-            stop_reason = "Interrupted by user"
-            # Scheduler and DB transactions ensure durable recovery on next run
+            self._stdout.write(
+                "\nCrawl interrupted. Current durable state will be recovered on "
+                "the next invocation using the same --db and --run-id.\n"
+            )
+            self._stdout.flush()
+            raise
 
         # 10. Generate discovery reports if requested
         reports_written = None
@@ -544,9 +549,6 @@ class SmokeOrchestrator:
                 is_internal=is_internal,
                 discovered_at=observation_time,
             )
-
-        # Queue any newly added safe internal PAGE candidates
-        scheduler.queue_ready()
 
     def _process_redirect_location(
         self,
