@@ -91,35 +91,24 @@ Status date: **2026-09-22**
 
 ## 2.2 Current gate
 
-**Gate 1 - Repository foundation and contracts: PASS**
+**Gate 3 - Complete public discovery inventory: CLOSED / PASS**
+**Gate 4 - Content contracts and route-specific extraction: AUTHORIZED**
 
-The Gate 1 exit audit was completed after CONTRACT-001 merged.
+Gate 3 full discovery reached full queue exhaustion, passed all 9 mechanical validator checks, received human owner review approval on 2026-09-26, and was formally closed and evidence-frozen via ARCH-012 (PR #57 merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
 
-Audit evidence:
-- crawler lint/test verification was reported green on the reviewed crawler PRs;
-- frontend lint, typecheck, tests, and production build were reported green on the reviewed frontend PRs;
-- `packages/contracts` now exists with the shared Draft 2020-12 common schema foundation;
-- changed-file review across Gate 1 PRs confirms crawler/frontend/shared-contract ownership boundaries were respected;
-- Gate 1 introduced no live crawler networking;
-- route-shell copy was reviewed to remain prototype-neutral rather than asserting unverified institutional facts.
-
-Important limitation:
-- GitHub Actions CI is not configured yet, so Gate 1 verification relied on reviewed implementation plus worker-run command results rather than independent GitHub-hosted checks. INFRA-001 is scheduled early in Gate 2 to close that process gap.
+Current active architecture ticket:
+- ARCH-013 - Lock content fidelity, first-class mobile, and official ERP invariants.
 
 ## 2.3 Current transition
 
-**Gate 2 - READY TO START**
+**Gate 4 - CONTRACT IMPLEMENTATION SEQUENCE**
 
-Crawler:
-- CRAWL-005 - deterministic sitemap parser
-
-Frontend:
-- WEB-004 - synthetic `FixtureContentRepository`
-
-Platform:
-- INFRA-001 - baseline GitHub Actions, scheduled early in Gate 2
-
-Crawler and frontend tickets may run in parallel because their ownership paths do not overlap.
+Next sequential implementation tickets authorized after ARCH-013:
+1. CONTRACT-002 - evidence-backed core entity schemas (Department, Program, Faculty, News, Notice);
+2. CONTRACT-003 - normalized snapshot envelope/versioning;
+3. CRAWL-018 - extractor framework;
+4. Route-specific extractors (CRAWL-019+);
+5. MOB-003 - mobile contract adapter (fixture alignment; must not race shared contracts).
 
 ---
 
@@ -168,6 +157,9 @@ Platform paths such as `.github/**` require an explicit platform/CI ticket.
 13. Every imported fact must remain traceable to source evidence.
 14. No gate is complete because code merely "looks good."
 15. Gate closure requires explicit exit-criteria review.
+16. **Lossless public-content fidelity invariant**: The target is complete in-scope public-content parity. Ingestion, normalization, rendering, and mobile adaptation must observe explicit rules for no silent shortening, summarization, simplification, omission, or AI rewriting of official BIT public content. Visual and UX modernization (hierarchy, cards, typography, animation, navigation, search, accessibility) is permitted only when content completeness, semantics, accessibility, and provenance remain intact. Presentation changes must never alter factual meaning or remove text. Provenance and source representation must be sufficient to audit exact completeness. Any editorial rewrite/removal must be an explicit human-reviewed migration decision, never an ingestion default. Broken/template/protected/external content is quarantined per migration disposition, not silently lost. Documents/links remain first-class. Parity must be measurable, not assumed.
+17. **First-class mobile application invariant**: The Expo + React Native mobile application is a core pitch and deliverable (mobile first-class), sharing the same normalized source of truth, not a wrapper, web view, or secondary demo. It consumes the exact same normalized content contracts and source of truth as the web application. No independent mobile crawler; no manually duplicated institutional facts; no legacy-site WebView as primary architecture. Public-content coverage must track complete web parity unless an explicit mobile-form-factor exception is reviewed and approved.
+18. **Official ERP primary authenticated student destination invariant**: Official destination URL is `https://erpportal.bitmesra.ac.in/`. Both web and mobile UIs must provide a prominent "Student Login / ERP" entry point as an external handoff/deep-link to the official portal. Strictly no fake login / login imitation, NO credential collection/storage/proxying, NO authenticated ERP scraping, and NO authenticated WebView as a pseudo-native login. ERP remains protected/external for crawler and content purposes while being prominently accessible in the product UI. Future API/SSO integration requires Gate-10+ technical discovery and formal BIT authorization.
 
 ---
 
@@ -584,10 +576,15 @@ No template reads crawler internals directly.
 
 All content access remains behind `ContentRepository`.
 
+### Contract acceptance requirements:
+- Contracts must provide comprehensive fields, structures, and provenance metadata sufficient to represent complete official content, body text, metadata, and outbound documents/links without forcing summaries, truncation, or information loss.
+- Summary-only representations are strictly prohibited for full entity copy; schemas must accommodate complete source copy while allowing clean presentation layers. (Normative requirements only; CONTRACT-002 defines schemas).
+
 ## Gate 4 exit criteria
 
 - core entities have shared JSON Schema;
 - TypeScript/Python models align with schemas;
+- contracts support complete content and provenance representation without forcing summaries or truncation;
 - representative route fixtures pass;
 - provenance required everywhere;
 - extractor confidence and review status stored;
@@ -708,7 +705,13 @@ Show measurable counts:
 - all rendered facts trace to public source evidence;
 - internal links resolve;
 - unresolved migration count is visible;
-- parity report is reproducible.
+- parity report is reproducible;
+- content parity acceptance explicitly verifies:
+  * no missing in-scope source pages or entities;
+  * no silent text truncation, shortening, or summary substitution;
+  * documents and outbound source links preserved;
+  * web and mobile normalized-content parity;
+  * all discrepancies become explicit review items in the migration dashboard.
 
 ---
 
@@ -1114,6 +1117,10 @@ Template tickets may run in limited parallel only if they do not overlap files o
 
 ## Mobile ticket sequence
 
+The Expo + React Native mobile application is a first-class deliverable (mobile first-class) sharing the exact same normalized source of truth and content contracts as the web application. Mobile implementation DAG remains MOB-003..008 in Gate 4 (no mobile implementation in ARCH-013).
+
+Mobile and web planning must incorporate a prominent external entry point to the official BIT ERP portal (`https://erpportal.bitmesra.ac.in/`). ERP is an external handoff/deep-link only; no fake login forms, credential collection, authenticated WebView, or auth scraping, without moving private authentication into prototype scope.
+
 ### MOB-001 - Expo foundation
 
 Create `apps/mobile` with Expo, React Native, strict TypeScript, linting,
@@ -1491,9 +1498,22 @@ A robots failure never means unrestricted crawling.
 
 The prototype may link to protected services, but does not copy or crawl them.
 
-Examples:
+### Official ERP Portal Invariant
+- **Official URL:** `https://erpportal.bitmesra.ac.in/`
+- The official ERP portal is the primary authenticated student destination.
+- **Architectural distinction:** ERP remains protected/external for crawler and content-migration purposes, while being intentionally prominent in the product UI (both web and mobile) as an external authenticated destination.
+- **Prominent external-entry rule:** Web primary navigation, home surfaces, and student-service surfaces, as well as mobile navigation drawers and tabs, must expose a prominent "Student Login / ERP" entry point.
+- **Handoff rule:** Opening ERP is strictly an external handoff or deep-link to `https://erpportal.bitmesra.ac.in/` in the system browser or handler.
+- **Strict prohibitions:**
+  - strictly no fake login / login imitation;
+  - strictly no credential collection (do not collect, store, or proxy ERP credentials);
+  - strictly no authenticated ERP scraping;
+  - strictly no authenticated WebView as a pseudo-native login;
+  - strictly NO implying SSO exists unless BIT explicitly authorizes and provides it.
+- Other public sections remain fully visible; ERP does not replace public content or navigation.
 
-- ERP;
+Examples of protected/external systems:
+- ERP (`https://erpportal.bitmesra.ac.in/`);
 - student login;
 - staff login;
 - grades;
@@ -1512,6 +1532,10 @@ Future integration requires explicit authorization, documented APIs/SSO, staging
 # 35. Frontend content rule
 
 React pages/components do not hard-code institutional facts.
+
+Visual and UX modernization (layout hierarchy, cards, typography, animations, responsive design, search, accessibility) is permitted only when content completeness, factual meaning, semantics, accessibility, and source provenance remain intact. Presentation changes must never alter factual meaning or remove text.
+
+Primary navigation, home surfaces, and student-service surfaces may surface "Student Login / ERP" prominently as an external link/handoff to the official portal (`https://erpportal.bitmesra.ac.in/`). ERP is easily accessible without replacing public content or navigation. Strictly no fake login / login imitation, no credential collection/storage/proxying, no authenticated ERP scraping, and no authenticated WebView.
 
 Prototype content progression:
 
@@ -1769,14 +1793,14 @@ Clear boundaries, recoverability, auditability, and maintainability are the goal
 
 As of this document version:
 
-1. Gate 1 is closed with PASS.
-2. Start Gate 2 from the current reviewed `main`.
-3. Run in parallel:
-   - OpenCode -> CRAWL-005 deterministic sitemap parser
-   - Gemini -> WEB-004 synthetic `FixtureContentRepository`
-4. Add INFRA-001 early in Gate 2 so future PRs have independent GitHub Actions checks.
-5. Keep one ticket / one branch / one PR / review-before-merge.
-6. Do not allow CRAWL-006 or WEB-005 to start automatically after the first Gate 2 PRs; each receives a fresh approved ticket.
+1. Gate 3 is formally CLOSED / PASS (PR #57 merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
+2. Gate 4 is the current authorized gate.
+3. ARCH-013 locks owner-approved product invariants (lossless content fidelity, first-class mobile app, official ERP external destination).
+4. Next execution sequence begins with CONTRACT-002 (evidence-backed core entity schemas: Department, Program, Faculty, News, Notice).
+5. Follow with CONTRACT-003 (normalized snapshot envelope/versioning) and CRAWL-018 (extractor framework).
+6. Route-specific extractors (CRAWL-019+) and mobile fixture adapter (MOB-003) follow sequentially. Real content work waits on reviewed Gate-4 contracts.
+7. ERP UI entry is a planned prominent external handoff; do not implement fake login, credential collection, authenticated WebView, or auth scraping.
+8. Do not claim CONTRACT-002, ERP UI, or real content integration is already implemented.
 
 ---
 
@@ -1785,9 +1809,9 @@ As of this document version:
 ```text
 Gate 0  Evidence lock and charter                 PASS
 Gate 1  Repository foundation and contracts       PASS
-Gate 2  Deterministic discovery crawler           READY TO START
-Gate 3  Complete public discovery inventory       NOT STARTED
-Gate 4  Content contracts and extraction          NOT STARTED
+Gate 2  Deterministic discovery crawler           PASS
+Gate 3  Complete public discovery inventory       PASS
+Gate 4  Content contracts and extraction          AUTHORIZED / IN PROGRESS
 Gate 5  IA and migration mapping                  NOT STARTED
 Gate 6  Content parity alpha                      NOT STARTED
 Gate 7  Search/UX/a11y/SEO/performance            NOT STARTED

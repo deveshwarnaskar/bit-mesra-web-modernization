@@ -8,7 +8,7 @@ This file is a recovery checkpoint, not a replacement for the master specificati
 ## Verified merged milestones
 
 - Gate 2 is closed / PASS.
-- Gate 3 mechanical PASS (9/9) + human owner approval (2026-09-26) = CLOSED / PASS after ARCH-012 merges (formal closure recorded in docs/history/GATE3_CLOSURE_2026-09-26.md).
+- Gate 3 mechanical PASS (9/9) + human owner approval (2026-09-26) = CLOSED / PASS (formal closure recorded in `docs/history/GATE3_CLOSURE_2026-09-26.md`, merged via PR #57 as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
 - PR #39 — ARCH-005: close Gate 2 and enter Gate 3.
 - PR #40 — CRAWL-017: resumable full discovery command.
 - PR #41 — ARCH-006: mobile application architecture lane.
@@ -27,8 +27,10 @@ This file is a recovery checkpoint, not a replacement for the master specificati
 - PR #54 — CRAWL-017F: recover smoke state before robots bootstrap (merged as `dedade55c03768930c830b965233c287ed052ec9`).
 - PR #55 — ARCH-010: sync Gate 3 retry hardening ledger (merged as `816df4a1cfd84c847e3b1ff19738b72351b4ed82`).
 - PR #56 — ARCH-011: prepare final Gate 3 owner review packet (merged as `fe121e9249cf0eb02146b684a9b67acfbdfaab55`).
-- ARCH-012 is current documentation/governance ticket (close Gate 3 and freeze final discovery evidence).
-- Gate 4 authorized to begin after ARCH-012 merges; CONTRACT-002, CONTRACT-003, and CRAWL-018 are next in queue and not yet implemented.
+- PR #57 — ARCH-012: close Gate 3 and freeze final discovery evidence (merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
+- Gate 4 is current authorized gate.
+- ARCH-013 is current architecture amendment (lock content fidelity, first-class mobile, and official ERP invariants) until merge.
+- CONTRACT-002 remains next implementation ticket after ARCH-013.
 
 Current GitHub CI surface includes five active green jobs across PRs #48–#55: Author identity guard, Crawler, Web, Contracts, and Mobile.
 
@@ -92,17 +94,21 @@ Current GitHub CI surface includes five active green jobs across PRs #48–#55: 
     - `FINAL_STATUS_OUTPUT.txt`: `3539b7ef218d4282b1c56933a78728fdcfef07506406c7c40070afc5360212e1`
     - `FINAL_VALIDATE_GATE3_OUTPUT.txt`: `f49893b13ffacf50faaee930b4fc7317e0ce2e93e1ee72c7ff9b2eaf4bea44d4`
 - **Gate 3 status**:
-  - Gate 3 is CLOSED / PASS after ARCH-012 merges.
-  - Gate 4 is authorized to begin after ARCH-012 merges; CONTRACT-002, CONTRACT-003, and CRAWL-018+ are next and not yet implemented.
+  - Gate 3 is formally CLOSED / PASS (PR #57 merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
+  - Gate 4 is current authorized gate.
+  - ARCH-013 is current architecture amendment until merge.
+  - CONTRACT-002 remains next implementation ticket after ARCH-013; CONTRACT-003 and CRAWL-018+ follow sequentially and are not yet implemented.
 
 ### Web lane
 - WEB-011 is merged.
 - Real institutional facts must not replace fixtures until crawler extraction/normalization gates establish reviewed evidence.
+- Primary navigation, home surfaces, and student-service surfaces may surface Student Login / ERP prominently as an external handoff to `https://erpportal.bitmesra.ac.in/` (no fake login / login imitation, no credential collection, no authenticated ERP scraping, no authenticated WebView).
 
 ### Mobile lane
 - ARCH-006, MOB-001, and MOB-002 are merged.
-- Mobile remains synthetic/fixture-only until the shared evidence-backed contract is ready.
-- No private/student/staff system integration is permitted.
+- Mobile application is a first-class deliverable (mobile first-class) consuming the exact same normalized source of truth as web.
+- Real-content work waits on reviewed Gate-4 contracts (MOB-003..008 DAG).
+- Prominent Student Login / ERP external handoff to `https://erpportal.bitmesra.ac.in/`; strictly no credential collection, no authenticated ERP scraping, no fake login / login imitation, no authenticated WebView pseudo-login.
 
 ### Infrastructure lane
 - INFRA-004 is merged.
@@ -128,7 +134,7 @@ The human project owner explicitly approved Gate 3 on 2026-09-26 and established
 3. **Official ERP is the Primary Authenticated Student Destination**:
    - Official destination URL: https://erpportal.bitmesra.ac.in/
    - Future web and mobile interfaces should expose a prominent Student Login / ERP entry point.
-   - The modernization must NOT collect ERP credentials, imitate the ERP login form, scrape authenticated ERP pages, or proxy private ERP sessions.
+   - The modernization must observe: no credential collection, no fake login / login imitation, no authenticated ERP scraping, no authenticated WebView, and no proxying private ERP sessions.
    - ERP remains an external/protected system; prominent linking is allowed and desired, while other public website/app sections remain fully visible alongside ERP.
 
 ## Recovery rules
@@ -161,13 +167,13 @@ After any ChatGPT, Antigravity, browser, or remote-control disconnect:
 ## Next gate condition
 
 Gate 3 closeout flow completed:
-mechanical PASS (`validate-gate3` 9/9) -> owner evidence review (`docs/history/GATE3_OWNER_REVIEW_2026-09-26.md` approved 2026-09-26) -> Gate-3 closure/evidence-freeze ticket (ARCH-012) -> Gate 4.
+mechanical PASS (`validate-gate3` 9/9) -> owner evidence review (`docs/history/GATE3_OWNER_REVIEW_2026-09-26.md` approved 2026-09-26) -> Gate-3 closure/evidence-freeze ticket (ARCH-012, merged as PR #57) -> Gate 4.
 
-Gate 3 is CLOSED / PASS after ARCH-012 merges. Gate 4 planning is authorized to begin upon merge. Next tickets in sequence:
+Gate 3 is CLOSED / PASS. Gate 4 is current authorized gate. ARCH-013 locks owner-approved product invariants. Next tickets in sequence:
 1. CONTRACT-002: Evidence-backed core entity schemas (Department, Program, Faculty, News, Notice)
 2. CONTRACT-003: Normalized snapshot envelope and versioning contracts
 3. CRAWL-018: Extractor framework
 4. Route-specific extractors (CRAWL-019+)
 5. MOB-003: Mobile contract adapter (aligned to reviewed contracts; must not race shared contracts)
 
-Do not claim Gate-4 implementation is already done. CONTRACT-002, CONTRACT-003, and CRAWL-018 are not yet implemented.
+Do not claim Gate-4 implementation is already done. CONTRACT-002, CONTRACT-003, and CRAWL-018 are not yet implemented. ERP UI entry is planned/prominent external handoff, not implemented yet.
