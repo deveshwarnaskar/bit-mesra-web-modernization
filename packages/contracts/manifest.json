@@ -2,6 +2,15 @@
   "contractVersion": 1,
   "jsonSchemaDraft": "2020-12",
   "schemas": [
-    "schemas/v1/common.schema.json"
+    "schemas/v1/campus.schema.json",
+    "schemas/v1/common.schema.json",
+    "schemas/v1/department.schema.json",
+    "schemas/v1/document.schema.json",
+    "schemas/v1/event.schema.json",
+    "schemas/v1/generic-page.schema.json",
+    "schemas/v1/news.schema.json",
+    "schemas/v1/notice.schema.json",
+    "schemas/v1/person.schema.json",
+    "schemas/v1/program.schema.json"
   ]
 }

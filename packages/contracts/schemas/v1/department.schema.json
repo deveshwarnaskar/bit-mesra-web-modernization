@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:department",
+  "title": "BIT Mesra Department Entity Schema",
+  "description": "Normalized public academic department entity schema backed by Gate-3 evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "bodyHtml",
+        "contentSections",
+        "sourceLinks",
+        "provenance",
+        "campusIds"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "department"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete normalized and sanitized source copy for department overview. Truncation or summarization is prohibited."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        },
+        "campusIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "programIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "personIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "noticeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "code": {
+          "type": "string"
+        },
+        "headPersonId": {
+          "type": "string"
+        },
+        "contactEmail": {
+          "type": "string"
+        },
+        "contactPhone": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

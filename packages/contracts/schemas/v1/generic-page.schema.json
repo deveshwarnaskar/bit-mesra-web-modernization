@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:generic-page",
+  "title": "BIT Mesra Generic Page Entity Schema",
+  "description": "Normalized public generic institutional page entity schema backed by Gate-3 evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "bodyHtml",
+        "contentSections",
+        "sourceLinks",
+        "provenance"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "generic-page"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete source copy for the generic page. Truncation or summarization is prohibited."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        },
+        "routeFamily": {
+          "type": "string",
+          "description": "Evidence-backed route family classification (e.g. Other-Department-Pages, content, MainSite_Pages)."
+        },
+        "sourcePath": {
+          "type": "string"
+        },
+        "categoryLabel": {
+          "type": "string"
+        },
+        "departmentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "campusIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "documentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

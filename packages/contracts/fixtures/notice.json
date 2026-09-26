@@ -1,0 +1,58 @@
+{
+  "id": "notice-001",
+  "slug": "academic-notice-001",
+  "entityType": "notice",
+  "title": "Synthetic Academic Notice 001",
+  "summary": "Synthetic summary for Synthetic Academic Notice 001",
+  "provenance": [
+    {
+      "sourceUrl": "https://synthetic.bitmesra.test/academic-notice-001",
+      "sourceSnapshotId": "snap-synthetic-001",
+      "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "extractedAt": "2026-09-26T12:00:00Z",
+      "extractorId": "synthetic-notice-extractor",
+      "extractorVersion": "1.0.0",
+      "verification": "automatic"
+    }
+  ],
+  "status": "current",
+  "tags": [
+    "notice",
+    "synthetic"
+  ],
+  "audienceIds": [
+    "general"
+  ],
+  "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for academic-notice-001 without truncation or loss.</p></article>",
+  "contentSections": [
+    {
+      "heading": "Section 1",
+      "anchor": "section-1",
+      "sourceLabel": "Section 1 Source",
+      "bodyHtml": "<p>Normalized section body text.</p>",
+      "order": 0
+    }
+  ],
+  "sourceLinks": [
+    {
+      "url": "https://synthetic.bitmesra.test/academic-notice-001/reference",
+      "kind": "internal",
+      "label": "Reference Link",
+      "text": "Reference Link"
+    }
+  ],
+  "documentIds": [
+    "doc-001"
+  ],
+  "departmentIds": [
+    "dept-cse"
+  ],
+  "campusIds": [
+    "campus-main"
+  ],
+  "programIds": [
+    "prog-btech-cse"
+  ],
+  "publishedAt": "2026-09-26T10:00:00Z",
+  "noticeNumber": "SYN/2026/001"
+}

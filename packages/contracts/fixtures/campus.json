@@ -1,0 +1,57 @@
+{
+  "id": "campus-main",
+  "slug": "main-campus",
+  "entityType": "campus",
+  "title": "Synthetic Main Campus",
+  "summary": "Synthetic summary for Synthetic Main Campus",
+  "provenance": [
+    {
+      "sourceUrl": "https://synthetic.bitmesra.test/main-campus",
+      "sourceSnapshotId": "snap-synthetic-001",
+      "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "extractedAt": "2026-09-26T12:00:00Z",
+      "extractorId": "synthetic-campus-extractor",
+      "extractorVersion": "1.0.0",
+      "verification": "automatic"
+    }
+  ],
+  "status": "current",
+  "tags": [
+    "campus",
+    "synthetic"
+  ],
+  "audienceIds": [
+    "general"
+  ],
+  "bodyHtml": "<article><h2>Synthetic Content</h2><p>Complete source copy for main-campus without truncation or loss.</p></article>",
+  "contentSections": [
+    {
+      "heading": "Section 1",
+      "anchor": "section-1",
+      "sourceLabel": "Section 1 Source",
+      "bodyHtml": "<p>Normalized section body text.</p>",
+      "order": 0
+    }
+  ],
+  "sourceLinks": [
+    {
+      "url": "https://synthetic.bitmesra.test/main-campus/reference",
+      "kind": "internal",
+      "label": "Reference Link",
+      "text": "Reference Link"
+    }
+  ],
+  "code": "mesra",
+  "locationLabel": "Ranchi, Jharkhand",
+  "city": "Ranchi",
+  "state": "Jharkhand",
+  "departmentIds": [
+    "dept-cse"
+  ],
+  "programIds": [
+    "prog-btech-cse"
+  ],
+  "noticeIds": [
+    "notice-001"
+  ]
+}

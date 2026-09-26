@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:document",
+  "title": "BIT Mesra Document Entity Schema",
+  "description": "Normalized public document and media attachment entity schema backed by Gate-3 evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "originalUrl",
+        "relatedEntityIds",
+        "sourcePageUrls",
+        "provenance"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "document"
+        },
+        "originalUrl": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original URL where the document was discovered or downloaded."
+        },
+        "relatedEntityIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "IDs of core entities associated with this document."
+        },
+        "sourcePageUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Source page URLs where links to this document were found."
+        },
+        "archiveStatus": {
+          "$ref": "common.schema.json#/$defs/contentStatus"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "byteSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "publishedDate": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "description": "Optional extracted text/HTML preview. Never required for binary documents."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}
