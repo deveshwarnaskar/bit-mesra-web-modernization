@@ -141,6 +141,34 @@ A conservative link-graph classifier currently identifies 1,532 page-like main-d
 - production CMS replacement
 - production SSO
 
+## 3.3 Lossless public-content fidelity invariant
+
+The modernization is governed by a strict normative principle: **lossless public-content fidelity**.
+
+1. **Complete in-scope public-content parity target**:
+   The modernization target is complete parity with all in-scope official public content discovered across BIT Mesra web properties. No public fact, section, profile detail, course structure, document link, notice text, or policy text may be dropped to make modernization faster or simpler.
+
+2. **Prohibition of silent shortening, summarization, and AI rewriting**:
+   There are explicit rules for no silent shortening/summarization/AI rewriting: ingestion, normalization, rendering, and mobile adaptation must never silently omit, abbreviate, summarize, simplify, or AI-rewrite official BIT public content. Generating synthetic summaries or LLM rewrites as a substitute for official body copy is strictly forbidden across all extraction pipelines, data layers, web templates, and mobile screens.
+
+3. **Visual and UX modernization boundary**:
+   Modernization of layout and presentation—including visual grouping, hierarchy, card compositions, typography, responsive multi-column layouts, animations and transitions, search interfaces, and accessibility features—is permitted only when content completeness, factual meaning, semantics, accessibility, and source provenance remain intact. Presentation changes must never alter factual meaning or remove text.
+
+4. **Provenance and auditable completeness**:
+   Every normalized entity, document reference, and rendered view must store and retain complete source provenance (canonical URL, snapshot ID, content hash, extraction timestamp, and extractor version) and sufficient source-derived representation to audit exact content completeness mechanically and manually against raw snapshots.
+
+5. **Human-reviewed editorial decisions**:
+   Any editorial rewrite, condensation, or removal must be a separate human-reviewed migration and editorial decision with recorded provenance in the migration ledger, never an automated ingestion or extraction default.
+
+6. **Disposition of quarantined content**:
+   Broken links, template artifacts, junk candidates, protected portals, and external systems may be quarantined according to reviewed Gate-5 migration dispositions (`MIGRATE`, `REDIRECT`, `ARCHIVE`, `EXTERNAL_SERVICE`, `BROKEN_LEGACY`, `REVIEW`), not silently lost.
+
+7. **First-class documents and source links**:
+   All official PDF publications, tender notices, syllabus documents, and institutional links remain first-class, source-aware entities with tracked provenance.
+
+8. **Measurable web and mobile parity**:
+   Parity between web and mobile public-content coverage must be measurable, verified, and reported, not assumed.
+
 # 4. Quality attributes
 
 The target is not "microservices for the sake of microservices." The target is a maintainable institutional platform with strong boundaries.
@@ -388,10 +416,15 @@ No gate is complete because code "looks okay." Each gate has objective exit crit
 **Coder A:** extractor registry and route-family extractors.  
 **Coder B:** entity page templates driven by fixtures matching the same contracts.
 
+**Contract requirements:**
+- Contracts must have enough fields, structural detail, and provenance metadata to represent complete official content, body text, metadata, and outbound documents/links without forcing summaries, truncation, or information loss.
+- Summary-only representations are strictly prohibited for full entity copy; schemas must accommodate complete source copy while allowing clean presentation layers. (Normative requirements only; CONTRACT-002 defines schemas).
+
 **Exit criteria:**
 - core entities have JSON Schema and TypeScript/Python models
 - every normalized record has provenance
 - exact source HTML/text is not rewritten by LLMs
+- contracts support complete content and provenance representation without forcing summaries or truncation
 - extractor confidence and review status are stored
 - representative pages from each route family pass fixture tests
 
@@ -425,6 +458,8 @@ No gate is complete because code "looks okay." Each gate has objective exit crit
 - no hard-coded institutional facts inside React components
 - all internal new-site links resolve
 - unresolved migration count is visible in dashboard
+- content parity checks explicitly detect missing or shortened content, missing links or documents, and web/mobile divergence
+- parity report is measurable and reproducible against discovered public source evidence
 
 ## Gate 7 - Search, UX, accessibility, SEO, and performance
 
@@ -535,10 +570,9 @@ At the end of each gate both workers stop. The owner reviews results before the 
 
 ## 9.3 Mobile application lane
 
-The modernization also includes a public mobile application. The mobile app is
-not a second content system and does not crawl BIT independently. It consumes
-the same reviewed normalized public-content contracts and provenance used by
-the web application.
+The modernization includes an official public mobile application as a first-class deliverable (mobile first-class). The mobile app and web experience share the same normalized source of truth. The Expo + React Native mobile app is a core pitch and deliverable, not a wrapper, web view, or secondary demo.
+
+The mobile app is not a second content system and does not crawl BIT independently. It consumes the exact same reviewed normalized public-content contracts, data structures, and provenance as the web application. No independent mobile crawler is permitted, and no manually duplicated institutional facts may exist between web and mobile.
 
 Architecture:
 
@@ -547,26 +581,31 @@ Architecture:
 - application root: `apps/mobile/**`;
 - branch prefix: `mobile/MOB-###-short-name`;
 - data access: repository/adapter boundary aligned to reviewed shared contracts;
-- prototype data: synthetic fixtures first, then the same normalized snapshot
-  published for the web experience;
-- production data: authorized BIT CMS/API adapter after Gate 10 technical
-  discovery;
-- protected services: external deep links only; no ERP/student/staff credential
-  collection or private-system scraping inside the app;
-- no WebView-based mirroring of the legacy site as the primary architecture;
-- no duplicated manually copied institutional facts between web and mobile.
+- prototype data: synthetic fixtures first, then the exact same normalized snapshot published for the web experience;
+- production data: authorized BIT CMS/API adapter after Gate 10 technical discovery;
+- no independent mobile crawler;
+- no manually duplicated institutional facts between web and mobile;
+- no legacy-site WebView as primary architecture;
+- protected services: external deep links only.
 
-The app should expose essentially the same useful public information estate as
-the website where the mobile form factor is appropriate: academics,
-departments, programmes, public people/directory information, notices, events,
-news, research/publications, campuses, public documents, admissions/public
-placement information, contacts, search, and source-aware links.
+Complete parity and mobile-native UX:
 
-Mobile-specific behavior may include safe caching, deep links, share actions,
-saved public items, and optional notifications only after a source/API and
-privacy model are reviewed. Cached content must retain snapshot/version
-identity so stale content can be detected rather than silently presented as
-current.
+The mobile application has a target of complete in-scope public-content parity with the web experience, tracking web content coverage completely unless a specific mobile-form-factor exception is explicitly reviewed and approved in the architecture ledger. Mobile-native UX patterns are encouraged: mobile-appropriate bottom/tab navigation, clean card hierarchies, responsive views, deep links, native share actions, offline caching, and optional push notifications (only after an authorized source/API and privacy model are reviewed). Cached content must retain snapshot/version identity so stale content is detected rather than silently presented as current.
+
+Official ERP student destination:
+
+- Official URL: `https://erpportal.bitmesra.ac.in/`
+- The official ERP portal is the primary authenticated destination for students.
+- Both web and mobile applications must provide a prominent "Student Login / ERP" entry point (e.g., in primary navigation, account surfaces, or student service menus).
+- Opening ERP is strictly an external handoff or deep link to the official portal in the device browser or external system handler.
+- Strictly prohibited on mobile and web:
+  - Strictly no fake login / login imitation (do NOT build a replacement or fake login form);
+  - Strictly no credential collection (do NOT collect, store, or proxy ERP credentials);
+  - Strictly no authenticated ERP scraping (do NOT scrape authenticated ERP pages);
+  - Strictly no authenticated WebView (do NOT embed authenticated ERP inside a WebView as a pseudo-native login);
+  - Do NOT imply single sign-on (SSO) exists unless BIT explicitly authorizes and provides it.
+- ERP remains protected/external for crawler and content-migration purposes while being prominently accessible in the product UI as an external destination. Other public sections remain fully visible; ERP does not replace public content or navigation.
+- Any future API/SSO integration requires separate Gate-10+ technical discovery and explicit BIT authorization (possible in later gates, but not promised or implemented now).
 
 Planned mobile ticket sequence:
 
@@ -1078,6 +1117,8 @@ No item can disappear from reports merely because it looks obsolete.
 - Metadata is generated from the entity model.
 - Every detail route has a unique canonical.
 - Unknown content never renders as silently empty; show an explicit fallback or review state.
+- Visual and UX modernization (modern layout hierarchy, card groupings, typography, animations, responsive design, search, accessibility) is permitted only when content completeness, factual meaning, semantics, accessibility, and provenance remain intact. Presentation changes must never alter factual meaning or remove text.
+- Primary navigation, home surfaces, and student-service surfaces may surface "Student Login / ERP" prominently as an external link/handoff to the official portal (`https://erpportal.bitmesra.ac.in/`). ERP is easily accessible without replacing public content or navigation. Strictly no fake login / login imitation, no credential collection/storage/proxying, no authenticated ERP scraping, and no authenticated WebView.
 
 ## 16.2 Content repository contract
 
@@ -1205,7 +1246,31 @@ interface ExternalService {
 }
 ```
 
-The public frontend may link to these systems. It must not imitate login forms in a way that could collect credentials.
+The public frontend and mobile app may link to these systems.
+
+### Official ERP Portal Invariant
+
+The official BIT Mesra ERP portal is the primary authenticated student destination:
+- **Official URL:** `https://erpportal.bitmesra.ac.in/`
+
+**Architectural distinction:**
+The ERP system remains strictly **protected and external** for crawler, ingestion, and content-migration purposes. At the same time, it is intentionally **prominent in the product UI** on both web and mobile as an external authenticated destination.
+
+**Required UX and interaction behavior:**
+- Prominent "Student Login / ERP" entry point surfaced in web primary navigation, mobile navigation/drawer, home screens, and student-service directories.
+- Opening ERP is always an external handoff or deep link that navigates to `https://erpportal.bitmesra.ac.in/` in the user's browser or system handler.
+- Other public sections remain fully visible; ERP does not replace public content or navigation.
+
+**Strict security and architectural prohibitions:**
+- Strictly no fake login / login imitation (do NOT build a replacement or fake login form);
+- Strictly no credential collection (do NOT collect, store, or proxy ERP credentials);
+- Strictly no authenticated ERP scraping (do NOT scrape authenticated ERP pages);
+- Strictly no authenticated WebView (do NOT embed authenticated ERP in a WebView as a pseudo-native login);
+- Do NOT imply single sign-on (SSO) exists unless BIT explicitly authorizes and provides it;
+- Do NOT proxy private session tokens or authenticated cookies.
+
+**Future integration boundary:**
+Any future API or single sign-on (SSO) integration requires separate Gate-10+ technical discovery, formal BIT authorization, and official BIT infrastructure cooperation. The prototype preserves this technical possibility for later authorized phases without promising or implementing it now.
 
 # 20. Security architecture
 
@@ -1221,6 +1286,10 @@ Prototype:
 - safe external links with clear destination behavior
 - sanitization of imported HTML before rendering
 - no `dangerouslySetInnerHTML` without a centralized sanitizer boundary
+- strictly no fake login / login imitation
+- strictly no credential collection, storage, or proxying
+- strictly no authenticated WebView
+- strictly no authenticated ERP scraping or private-session proxying
 
 Future production:
 

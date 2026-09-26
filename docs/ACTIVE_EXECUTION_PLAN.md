@@ -4,7 +4,7 @@
 **Project:** BIT Mesra Public Web Modernization  
 **Authority:** Operational companion to `docs/MASTER_SPEC.md` and `docs/EXECUTION_BIBLE.md`  
 **Owner:** deveshwarnaskar  
-**Current gate:** Gate 3 CLOSED / PASS; Gate 4 authorized after ARCH-012 merge
+**Current gate:** Gate 3 CLOSED / PASS; Gate 4 is current authorized gate
 
 > This file is a live execution ledger. It does not replace the Master Spec or Execution Bible. If this file conflicts with either, the higher-authority document wins.
 
@@ -50,7 +50,7 @@ Completed and merged:
 - CRAWL-017E — exhaust persistent retryable failures (PR #53)
 - CRAWL-017F — recover smoke state before robots bootstrap (PR #54)
 
-Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D/E/F) are merged. Gate 3 full discovery execution reached full queue exhaustion, passed all 9 mechanical validator checks, received human owner review approval on 2026-09-26, and is CLOSED / PASS (closure recorded by ARCH-012).
+Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D/E/F) are merged. Gate 3 full discovery execution reached full queue exhaustion, passed all 9 mechanical validator checks, received human owner review approval on 2026-09-26, and is CLOSED / PASS (formal closure recorded in `docs/history/GATE3_CLOSURE_2026-09-26.md`, merged via PR #57 as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
 
 ### Frontend lane
 Completed and merged:
@@ -96,8 +96,11 @@ Completed and merged:
 - ARCH-010 — sync Gate 3 retry hardening ledger (PR #55)
 - ARCH-011 — prepare final Gate 3 owner review packet (PR #56)
 
+Completed documentation milestone:
+- PR #57 — ARCH-012: close Gate 3 and freeze final discovery evidence (merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`)
+
 Active documentation ticket:
-- ARCH-012 — close Gate 3 and freeze final discovery evidence (branch `arch/ARCH-012-gate3-close`, in progress)
+- ARCH-013 — lock content fidelity, first-class mobile, and official ERP invariants (branch `arch/ARCH-013-product-invariants`, in progress)
 
 ## 2. Immediate execution order
 
@@ -239,14 +242,15 @@ Crawler:
     - `crawler.db`: `ae5113ce9b218995f8e4b7edb2a1937dfba0a2fc9f7694508a09e827d21a0f21`
     - `FINAL_STATUS_OUTPUT.txt`: `3539b7ef218d4282b1c56933a78728fdcfef07506406c7c40070afc5360212e1`
     - `FINAL_VALIDATE_GATE3_OUTPUT.txt`: `f49893b13ffacf50faaee930b4fc7317e0ce2e93e1ee72c7ff9b2eaf4bea44d4`
-- Gate 3 status: **CLOSED / PASS** recorded in `docs/history/GATE3_CLOSURE_2026-09-26.md` by ticket ARCH-012.
+- Gate 3 status: **CLOSED / PASS** recorded in `docs/history/GATE3_CLOSURE_2026-09-26.md` by ticket ARCH-012 (PR #57 merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`).
 
 Frontend:
 - fixture-only exploration may continue where useful;
-- no real-content parity claims yet.
+- no real-content parity claims yet;
+- primary navigation, home, and student-service surfaces may surface Student Login / ERP prominently as external link to `https://erpportal.bitmesra.ac.in/` (no fake login / login imitation, no credential collection, no authenticated ERP scraping, no authenticated WebView).
 
 ### Gate 4 — content contracts and extraction
-Current gate transitions from Gate 3 to Gate 4 AFTER ARCH-012 merge. Gate 4 is AUTHORIZED TO BEGIN after ARCH-012 merges, but implementation is NOT yet done.
+Gate 4 is the CURRENT AUTHORIZED GATE. ARCH-013 is active architecture amendment until merge. CONTRACT-002 is next implementation ticket after ARCH-013. Implementation of CONTRACT-002, CONTRACT-003, and CRAWL-018 is NOT yet done.
 
 Next execution sequence:
 1. **CONTRACT-002** — evidence-backed core entity schemas (Department, Program, Faculty, News, Notice)
@@ -256,9 +260,9 @@ Next execution sequence:
 5. **WEB / MOB fixture alignment** to reviewed contracts; **MOB-003** mobile contract adapter ticket. Mobile remains a first-class deliverable and must not race shared-contract edits.
 
 #### Product invariants entering Gate 4:
-- **No public-content loss or shortening**: The new website and mobile app must not omit public information or silently shorten official BIT Mesra text.
-- **Mobile app is a first-class deliverable**: Expo/React Native app consumes the same normalized public-content source of truth as web; no independent mobile crawler or duplicated facts.
-- **Official ERP is primary authenticated student destination**: Destination is `https://erpportal.bitmesra.ac.in/`; web/mobile expose a prominent external entry point; strictly NO credential collection, NO ERP login form imitation, NO scraping authenticated pages, and NO proxying private sessions.
+- **Lossless public-content fidelity**: The target is complete in-scope public-content parity. Ingestion, normalization, rendering, and mobile adaptation must never silently omit, abbreviate, summarize, simplify, or AI-rewrite official BIT public content. Visual and UX modernization (hierarchy, cards, typography, animation, navigation, search, accessibility) is permitted only when content completeness, semantics, accessibility, and provenance remain intact. Presentation changes must never alter factual meaning or remove text. Provenance and source representation must be sufficient to audit exact completeness. Any editorial rewrite/removal must be an explicit human-reviewed migration decision, never an ingestion default. Broken/template/protected/external content is quarantined per migration disposition, not silently lost. Documents and outbound links remain first-class. Parity must be measurable, not assumed.
+- **Mobile app is a first-class deliverable**: Expo/React Native app is a core deliverable and pitch component (mobile first-class), not a wrapper or secondary demo. It consumes the exact same normalized source of truth as web; no independent mobile crawler; no duplicated institutional facts; no legacy-site WebView as primary architecture. Coverage tracks complete web parity unless explicitly reviewed.
+- **Official ERP is primary authenticated student destination**: Official destination URL is `https://erpportal.bitmesra.ac.in/`; web and mobile expose a prominent external entry point as an external handoff/deep-link to the official portal; strictly no credential collection, strictly no fake login / login imitation, strictly no authenticated ERP scraping, strictly no authenticated WebView, and NO implying SSO exists unless BIT authorizes/provides it. ERP remains protected/external while being prominent in the UI.
 
 ### Gate 5 — information architecture and migration mapping
 - every discovered legacy page gets one explicit disposition:
@@ -312,7 +316,7 @@ Default ownership:
 ## 6. Current worker allocation
 
 ### Gemini / Antigravity
-Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009, ARCH-010) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-012: close Gate 3 and freeze final discovery evidence (`docs/history/GATE3_CLOSURE_2026-09-26.md`).
+Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009, ARCH-010) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-013: lock content fidelity, first-class mobile, and official ERP invariants (`arch/ARCH-013-product-invariants`). Next implementation ticket is CONTRACT-002.
 
 ### OpenCode / Coder A
 Standby; OpenCode is not currently needed right now unless reassigned. Default ownership model remains preserved (Coder A: `services/crawler/**`, Coder B: `apps/web/**`, mobile: `apps/mobile/**`). If reassigned, it starts only from the next unowned reviewed ticket on current main and must not duplicate active tickets.
@@ -351,10 +355,12 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 ## 9. Next action right now
 
 Gate 3 closeout flow is complete:
-`mechanical PASS -> owner evidence review (approved 2026-09-26) -> Gate-3 closure/evidence-freeze ticket (ARCH-012) -> Gate 4`
+`mechanical PASS -> owner evidence review (approved 2026-09-26) -> Gate-3 closure/evidence-freeze ticket (ARCH-012, merged as PR #57) -> Gate 4`
 
-1. Merge ARCH-012 to record formal Gate 3 closure, freeze final evidence, and authorize Gate 4.
-2. Next execution sequence begins with **CONTRACT-002** (evidence-backed core entity schemas: Department, Program, Faculty, News, Notice).
-3. Follow with **CONTRACT-003** (normalized snapshot envelope/versioning) and **CRAWL-018** (extractor framework).
-4. Route-specific extractors and frontend/mobile fixture adapters (`MOB-003`) follow sequentially as dependencies permit.
-5. All future tickets must strictly observe the three owner-approved product invariants: full public-content preservation (no shortening), mobile app as a first-class deliverable, and official ERP (`https://erpportal.bitmesra.ac.in/`) as a prominent external destination without credential collection or auth scraping.
+1. Gate 3 is formally CLOSED / PASS (PR #57 merged as `39ea479a99c8d4b1eb0df85500ca2ce0a8f103e7`). Gate 4 is current authorized gate.
+2. ARCH-013 locks owner-approved product invariants into Master Spec and Execution Bible.
+3. Next execution sequence begins with **CONTRACT-002** (evidence-backed core entity schemas: Department, Program, Faculty, News, Notice).
+4. Follow with **CONTRACT-003** (normalized snapshot envelope/versioning) and **CRAWL-018** (extractor framework).
+5. Route-specific extractors and frontend/mobile fixture adapters (`MOB-003`) follow sequentially as dependencies permit. Real content work waits on reviewed Gate-4 contracts.
+6. All future tickets must strictly observe the three owner-approved product invariants: full public-content preservation (no shortening/AI rewriting), mobile app as a first-class deliverable (same normalized contracts), and official ERP (`https://erpportal.bitmesra.ac.in/`) as a prominent external destination without credential collection, authenticated ERP scraping, or authenticated WebView pseudo-login.
+7. Do not claim CONTRACT-002, ERP UI, or real content integration is already implemented.
