@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import copy
 import urllib.parse
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from enum import StrEnum
+from types import MappingProxyType
 from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -234,13 +235,37 @@ def build_source_provenance(
     )
 
 
+def _deep_freeze(value: Any) -> Any:
+    """Recursively freeze JSON-like normalized entity payloads."""
+    if isinstance(value, SourceProvenance):
+        return value
+    if isinstance(value, Mapping):
+        return MappingProxyType(
+            {key: _deep_freeze(item) for key, item in value.items()}
+        )
+    if isinstance(value, (list, tuple)):
+        return tuple(_deep_freeze(item) for item in value)
+    return copy.deepcopy(value)
+
+
+def _deep_thaw(value: Any) -> Any:
+    """Return a fresh JSON-compatible copy of a frozen entity payload."""
+    if isinstance(value, SourceProvenance):
+        return value.model_dump(mode="json", by_alias=True)
+    if isinstance(value, Mapping):
+        return {key: _deep_thaw(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_deep_thaw(item) for item in value]
+    return copy.deepcopy(value)
+
+
 class ExtractionResult(BaseModel):
     """Immutable result emitted by an extractor."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     entity_type: EntityType
-    entity: dict[str, Any]
+    entity: Mapping[str, Any]
     confidence: ExtractionConfidence
     review_state: ExtractionReviewState
     review_reasons: tuple[str, ...] = Field(default_factory=tuple)
@@ -251,6 +276,10 @@ class ExtractionResult(BaseModel):
         if not isinstance(v, Mapping) or len(v) == 0:
             raise ValueError("entity must be a non-empty mapping")
         return copy.deepcopy(dict(v))
+
+    def model_post_init(self, __context: Any) -> None:
+        """Deep-freeze the validated entity payload against post-validation mutation."""
+        object.__setattr__(self, "entity", _deep_freeze(self.entity))
 
     @field_validator("review_reasons", mode="before")
     @classmethod
@@ -291,15 +320,19 @@ class ExtractionResult(BaseModel):
         if "provenance" not in self.entity:
             raise ValueError("entity mapping must contain 'provenance' field")
         prov_list = self.entity["provenance"]
-        if not isinstance(prov_list, list) or len(prov_list) == 0:
-            raise ValueError("entity['provenance'] must be a non-empty list")
+        if (
+            not isinstance(prov_list, Sequence)
+            or isinstance(prov_list, (str, bytes))
+            or len(prov_list) == 0
+        ):
+            raise ValueError("entity['provenance'] must be a non-empty sequence")
 
         for idx, entry in enumerate(prov_list):
             try:
                 if isinstance(entry, SourceProvenance):
                     pass
-                elif isinstance(entry, dict):
-                    SourceProvenance.model_validate(entry)
+                elif isinstance(entry, Mapping):
+                    SourceProvenance.model_validate(dict(entry))
                 else:
                     raise ValueError(
                         f"entry at index {idx} is not a valid provenance record"
@@ -313,22 +346,8 @@ class ExtractionResult(BaseModel):
         return self
 
     def to_contract_dict(self) -> dict[str, Any]:
-        """Return a deep JSON-compatible copy preserving the entity payload."""
-        contract_entity = copy.deepcopy(self.entity)
-        if "provenance" in contract_entity and isinstance(
-            contract_entity["provenance"], list
-        ):
-            serialized_prov: list[dict[str, Any]] = []
-            for p in contract_entity["provenance"]:
-                if isinstance(p, SourceProvenance):
-                    serialized_prov.append(p.model_dump(mode="json", by_alias=True))
-                elif isinstance(p, dict):
-                    serialized_prov.append(
-                        SourceProvenance.model_validate(p).model_dump(
-                            mode="json", by_alias=True
-                        )
-                    )
-                else:
-                    serialized_prov.append(p)
-            contract_entity["provenance"] = serialized_prov
+        """Return a fresh mutable JSON-compatible copy of the frozen payload."""
+        contract_entity = _deep_thaw(self.entity)
+        if not isinstance(contract_entity, dict):
+            raise TypeError("frozen entity payload did not thaw to a dictionary")
         return contract_entity

@@ -581,7 +581,7 @@ extraction before route-specific parsing begins in CRAWL-019+.
 - **Deterministic offline framework**: Pure Python execution with zero live network
   requests, zero database operations or migrations, zero CLI commands, and zero ERP/auth handling.
 - **Pydantic models**: `pydantic>=2.9,<3` enforces strict runtime type validation, frozen
-  immutability, and alias-based JSON serialization for extraction inputs and outputs.
+  immutability, including deep-frozen normalized result payloads, and alias-based JSON serialization for extraction inputs and outputs.
 - **ExtractionSource model**: Immutable container for raw extraction evidence (`source_url`,
   `source_snapshot_id`, `source_sha256`, `raw_html`, and optional `route_family`). Preserves
   caller URL spelling, hex hash casing, and raw HTML bytes without normalization or mutation.
@@ -594,8 +594,8 @@ extraction before route-specific parsing begins in CRAWL-019+.
   invariants: `accepted` results must have zero review reasons; `review-required` must supply at
   least one non-empty machine-readable reason. Review states are never inferred from arbitrary thresholds.
 - **ExtractionResult model**: Immutable result holding the canonical `EntityType`, the owned normalized
-  entity payload mapping with required provenance, quality confidence, and review state. `to_contract_dict()`
-  provides deep JSON-compatible copies preventing caller mutation from altering internal state.
+  deeply immutable entity payload mapping with required provenance, quality confidence, and review state. `to_contract_dict()`
+  recursively thaws a fresh JSON-compatible dict/list copy so serialization callers cannot mutate internal state.
 - **Extractor protocol & base class**: `ExtractorProtocol` runtime-checkable interface defining
   metadata (`extractor_id`, `extractor_version`, `entity_type`) and `extract(source, *, extracted_at)`.
   `BaseExtractor` provides reusable provenance boilerplate reduction without HTML parsing or guessing.

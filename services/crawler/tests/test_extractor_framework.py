@@ -523,7 +523,7 @@ class TestExtractionResult:
 
         entity_empty_prov = copy.deepcopy(entity_no_prov)
         entity_empty_prov["provenance"] = []
-        with pytest.raises(ValidationError, match="must be a non-empty list"):
+        with pytest.raises(ValidationError, match="must be a non-empty sequence"):
             ExtractionResult(
                 entity_type=EntityType.GENERIC_PAGE,
                 entity=entity_empty_prov,
@@ -597,8 +597,43 @@ class TestExtractionResult:
         caller_entity["tags"].append("mutated-tag")
         caller_entity["title"] = "Mutated Title"
 
-        assert result.entity["tags"] == ["initial-tag"]
+        assert result.entity["tags"] == ("initial-tag",)
         assert result.entity["title"] == "Item 1"
+
+    def test_entity_payload_is_deeply_immutable(self) -> None:
+        src = _valid_source()
+        dt = datetime(2026, 9, 27, 0, 0, 0, tzinfo=UTC)
+        prov = build_source_provenance(
+            source=src,
+            extracted_at=dt,
+            extractor_id="ext",
+            extractor_version="1",
+        )
+        entity = self._base_entity(prov)
+        entity["contentSections"] = [
+            {
+                "bodyHtml": "<p>Original</p>",
+                "sourceLinks": [{"url": "https://example.com/reference"}],
+            }
+        ]
+
+        result = ExtractionResult(
+            entity_type=EntityType.GENERIC_PAGE,
+            entity=entity,
+            confidence=ExtractionConfidence.HIGH,
+            review_state=ExtractionReviewState.ACCEPTED,
+        )
+
+        with pytest.raises(TypeError):
+            result.entity["title"] = "Mutated"  # type: ignore[index]
+        with pytest.raises(TypeError):
+            result.entity["provenance"][0]["sourceUrl"] = "https://evil.invalid"  # type: ignore[index]
+        with pytest.raises(TypeError):
+            result.entity["contentSections"][0]["bodyHtml"] = "<p>Mutated</p>"  # type: ignore[index]
+        with pytest.raises(TypeError):
+            result.entity["contentSections"][0]["sourceLinks"][0]["url"] = (  # type: ignore[index]
+                "https://evil.invalid"
+            )
 
     def test_to_contract_dict_returns_deep_copy(self) -> None:
         src = _valid_source()
@@ -622,7 +657,7 @@ class TestExtractionResult:
         contract_copy["tags"].append("mutated-contract-tag")
         contract_copy["title"] = "Changed Title"
 
-        assert result.entity["tags"] == ["tag1"]
+        assert result.entity["tags"] == ("tag1",)
         assert result.entity["title"] == "Item 1"
         assert result.to_contract_dict()["tags"] == ["tag1"]
 

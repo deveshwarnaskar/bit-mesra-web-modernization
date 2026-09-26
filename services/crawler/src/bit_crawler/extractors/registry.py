@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -147,7 +148,11 @@ class ExtractorRegistry:
             )
 
         provenance_list = result.entity.get("provenance", [])
-        if not isinstance(provenance_list, list) or len(provenance_list) == 0:
+        if (
+            not isinstance(provenance_list, Sequence)
+            or isinstance(provenance_list, (str, bytes))
+            or len(provenance_list) == 0
+        ):
             raise ExtractionContractError(
                 f"Extraction result from extractor {extractor_id!r} has empty "
                 "provenance"
@@ -160,7 +165,7 @@ class ExtractorRegistry:
                 prov_source_url = entry.source_url
                 prov_snapshot_id = entry.source_snapshot_id
                 prov_sha256 = entry.source_sha256
-            elif isinstance(entry, dict):
+            elif isinstance(entry, Mapping):
                 prov_extractor_id = entry.get("extractorId")
                 prov_extractor_version = entry.get("extractorVersion")
                 prov_source_url = entry.get("sourceUrl")
