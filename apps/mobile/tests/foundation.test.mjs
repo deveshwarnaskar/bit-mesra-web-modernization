@@ -8,8 +8,8 @@ const packageJson = JSON.parse(
 const appJson = JSON.parse(
   await readFile(new URL("../app.json", import.meta.url), "utf8"),
 );
-const appSource = await readFile(
-  new URL("../App.tsx", import.meta.url),
+const homeSource = await readFile(
+  new URL("../app/index.tsx", import.meta.url),
   "utf8",
 );
 
@@ -17,19 +17,20 @@ test("foundation uses Expo and strict verification scripts", () => {
   assert.match(packageJson.dependencies.expo, /^~57\./);
   assert.equal(packageJson.scripts.lint, "eslint . --max-warnings=0");
   assert.equal(packageJson.scripts.typecheck, "tsc --noEmit");
-  assert.equal(packageJson.scripts.test, "node --test tests/foundation.test.mjs");
+  assert.match(packageJson.scripts.test, /tests\/foundation\.test\.mjs/);
+  assert.equal(packageJson.main, "expo-router/entry");
 });
 
 test("prototype identity is explicit and does not claim official status", () => {
   assert.equal(appJson.expo.name, "BIT Mesra Modernization Prototype");
   assert.equal(appJson.expo.extra.prototype, true);
   assert.equal(appJson.expo.extra.contentMode, "synthetic-fixtures");
-  assert.match(appSource, /UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE/);
+  assert.match(homeSource, /UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE/);
 });
 
 test("foundation keeps protected systems out of the application", () => {
-  assert.match(appSource, /no private student or\s+staff systems are included/i);
-  assert.doesNotMatch(appSource, /password|credential input|login form/i);
+  assert.match(homeSource, /no private\s+student or\s+staff systems are included/i);
+  assert.doesNotMatch(homeSource, /password|credential input|login form/i);
 });
 
 test("android and deep-link identifiers use prototype-owned namespace", () => {
@@ -38,6 +39,7 @@ test("android and deep-link identifiers use prototype-owned namespace", () => {
     "com.deveshwarnaskar.bitmesraprototype",
   );
   assert.equal(appJson.expo.scheme, "bitmesra-modernization");
+  assert.deepEqual(appJson.expo.plugins, ["expo-router"]);
 });
 
 test("TypeScript remains strict", async () => {
