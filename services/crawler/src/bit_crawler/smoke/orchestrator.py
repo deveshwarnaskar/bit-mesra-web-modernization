@@ -560,6 +560,7 @@ class SmokeOrchestrator:
                 fetchable_seeds += 1
 
         # 8. Queue ready URLs
+        scheduler.exhaust_retryable()
         scheduler.queue_ready()
 
         # 9. Bounded claim and fetch loop

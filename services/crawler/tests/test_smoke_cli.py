@@ -1187,6 +1187,103 @@ def test_retryable_http_500_is_deferred_until_next_invocation(temp_crawler_env):
         conn.close()
 
 
+def test_persistent_500_exhausts_retries_after_three_claims(temp_crawler_env):
+    """15. Persistent 500 across 3 invocations exhausts to REVIEW_REQUIRED."""
+    db_path, storage_root = temp_crawler_env
+    content_calls: list[str] = []
+
+    def failing_handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        content_calls.append(str(request.url))
+        return httpx.Response(500, text="server error 500")
+
+    config = SmokeConfig(
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="smoke-exhaust-500",
+        seeds=("https://bitmesra.ac.in/persistent-500",),
+        live=True,
+        max_urls=5,
+    )
+
+    # Invocation 1: first failure -> FAILED_RETRYABLE fetch_count 1
+    first = SmokeOrchestrator(
+        config,
+        fetcher=make_mock_fetcher(failing_handler),
+    ).run()
+    assert first.content_fetch_attempts == 1
+    assert len(content_calls) == 1
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/persistent-500'"
+        ).fetchone()
+        assert row == ("failed_retryable", 1, "http_server_error")
+    finally:
+        conn.close()
+
+    # Invocation 2: second failure -> FAILED_RETRYABLE fetch_count 2
+    second = SmokeOrchestrator(
+        config,
+        fetcher=make_mock_fetcher(failing_handler),
+    ).run()
+    assert second.content_fetch_attempts == 1
+    assert len(content_calls) == 2
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/persistent-500'"
+        ).fetchone()
+        assert row == ("failed_retryable", 2, "http_server_error")
+    finally:
+        conn.close()
+
+    # Invocation 3: third failure -> FAILED_RETRYABLE fetch_count 3
+    third = SmokeOrchestrator(
+        config,
+        fetcher=make_mock_fetcher(failing_handler),
+    ).run()
+    assert third.content_fetch_attempts == 1
+    assert len(content_calls) == 3
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/persistent-500'"
+        ).fetchone()
+        assert row == ("failed_retryable", 3, "http_server_error")
+    finally:
+        conn.close()
+
+    # Invocation 4: startup moves row to REVIEW_REQUIRED before content claim;
+    # content handler is NOT called; count remains 3; retry_exhausted
+    fourth = SmokeOrchestrator(
+        config,
+        fetcher=make_mock_fetcher(failing_handler),
+    ).run()
+    assert fourth.content_fetch_attempts == 0
+    assert len(content_calls) == 3  # not called in 4th invocation
+    assert fourth.review_required_count == 1
+    assert fourth.failed_retryable_count == 0
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code, error_detail FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/persistent-500'"
+        ).fetchone()
+        assert row[0] == "review_required"
+        assert row[1] == 3
+        assert row[2] == "retry_exhausted"
+        assert "budget=3" in row[3]
+        assert "after 3 scheduler claims" in row[3]
+    finally:
+        conn.close()
+
+
 def test_transport_failure_not_scheduler_retried_same_invocation(temp_crawler_env):
     """Transport retries stay inside SafeFetcher; scheduler claims the URL once."""
     db_path, storage_root = temp_crawler_env
