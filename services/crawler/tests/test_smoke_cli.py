@@ -641,6 +641,8 @@ def test_html_snapshot_and_link_discovery(temp_crawler_env):
     <body>
         <!-- 32-34. Safe internal page link -->
         <a href="/admissions">Admissions</a>
+        <!-- www host alias must remain an internal page identity -->
+        <a href="https://www.bitmesra.ac.in/contact">Contact</a>
         <!-- 33. Duplicate anchor to test link graph preservation -->
         <a href="/admissions">Admissions</a>
         <!-- 35. PDF document -->
@@ -726,6 +728,15 @@ def test_html_snapshot_and_link_discovery(temp_crawler_env):
     cls_adm, state_adm = get_url_state("admissions")
     assert cls_adm == "page"
     assert state_adm in ("queued", "pending")
+
+    # www alias canonicalizes to the allowed internal host and remains queueable.
+    alias_row = conn.execute(
+        "SELECT normalized_url, classification, crawl_state FROM urls "
+        "WHERE normalized_url = 'https://bitmesra.ac.in/contact'"
+    ).fetchone()
+    assert alias_row is not None
+    assert alias_row[1] == "page"
+    assert alias_row[2] in ("queued", "pending")
 
     # PDF is DOCUMENT and EXCLUDED
     cls_pdf, state_pdf = get_url_state("brochure.pdf")

@@ -487,8 +487,9 @@ class SmokeOrchestrator:
         for link in links:
             dest = link.resolved_destination
             dest_parts = urlsplit(dest)
-            is_internal = dest_parts.hostname == ALLOWED_HOST
             dest_scheme = dest_parts.scheme.lower()
+            raw_host = (dest_parts.hostname or "").lower()
+            is_internal = raw_host in {ALLOWED_HOST, f"www.{ALLOWED_HOST}"}
 
             if dest_scheme not in ("http", "https"):
                 # Non-web hrefs (mailto:, tel:, javascript:, etc.)
@@ -512,6 +513,9 @@ class SmokeOrchestrator:
                 continue
 
             cls_dec = classify_url(dest, normalization_result=norm)
+            # Decide internal identity from the canonical normalized URL so the
+            # documented www alias remains an internal BIT URL.
+            is_internal = urlsplit(norm.normalized_url).hostname == ALLOWED_HOST
             is_schedulable_page = (
                 cls_dec.classification == UrlClassification.PAGE and is_internal
             )
