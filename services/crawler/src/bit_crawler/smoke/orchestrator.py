@@ -12,6 +12,7 @@ import logging
 import sqlite3
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TextIO
@@ -37,6 +38,7 @@ from bit_crawler.registry.enums import (
     DiscoverySourceType,
     UrlClassification,
 )
+from bit_crawler.registry.models import UrlRecord
 from bit_crawler.registry.repository import RegistryRepository
 from bit_crawler.reports.generator import DiscoveryReportGenerator
 from bit_crawler.robots.models import RobotsAction, RobotsDecision
@@ -54,6 +56,360 @@ from bit_crawler.snapshots.store import SnapshotStore
 logger = logging.getLogger(__name__)
 
 SUPPORTED_HTML_MEDIA_TYPES = frozenset({"text/html", "application/xhtml+xml"})
+
+
+@dataclass(frozen=True)
+class FetchCycleOutcome:
+    """Outcome of processing a single claimed URL."""
+
+    snapshot_saved: bool = False
+    stop_reason: str | None = None
+
+
+def bootstrap_robots(fetcher: SafeFetcher) -> RobotsDecision:
+    """Fetch and evaluate robots.txt before any content page requests."""
+    robots_url = f"https://{ALLOWED_HOST}/robots.txt"
+    try:
+        result = fetcher.fetch_robots(robots_url)
+        retry_after = result.headers.get("retry-after")
+        return evaluate_robots_response(
+            result.status_code,
+            result.body,
+            retry_after=retry_after,
+        )
+    except TransportFailureError as exc:
+        return evaluate_robots_failure(reason=exc.reason)
+    except ScopeBlockedError:
+        return evaluate_robots_failure(reason="scope_blocked")
+    except Exception as exc:
+        return evaluate_robots_failure(reason=exc.__class__.__name__)
+
+
+def process_html_links(
+    *,
+    source_url_id: int,
+    fetch_result: FetchResult,
+    registry: RegistryRepository,
+    link_graph: LinkGraphRepository,
+    scheduler: CrawlScheduler,
+    observation_time: datetime,
+) -> None:
+    """Extract and register links found in an HTML page."""
+    source_url = fetch_result.response_url or fetch_result.normalized_url
+    links = extract_links(fetch_result.body, source_url=source_url)
+
+    for link in links:
+        dest = link.resolved_destination
+        dest_parts = urlsplit(dest)
+        dest_scheme = dest_parts.scheme.lower()
+        raw_host = (dest_parts.hostname or "").lower()
+        is_internal = raw_host in {ALLOWED_HOST, f"www.{ALLOWED_HOST}"}
+
+        if dest_scheme not in ("http", "https"):
+            link_graph.record_link(
+                source_url_id=source_url_id,
+                link=link,
+                is_internal=False,
+                discovered_at=observation_time,
+            )
+            continue
+
+        norm = normalize_url(dest)
+        if norm.normalized_url is None:
+            link_graph.record_link(
+                source_url_id=source_url_id,
+                link=link,
+                is_internal=is_internal,
+                discovered_at=observation_time,
+            )
+            continue
+
+        cls_dec = classify_url(dest, normalization_result=norm)
+        is_internal = urlsplit(norm.normalized_url).hostname == ALLOWED_HOST
+        is_schedulable_page = (
+            cls_dec.classification == UrlClassification.PAGE and is_internal
+        )
+        child_state = CrawlState.PENDING if is_schedulable_page else CrawlState.EXCLUDED
+
+        child_rec = registry.register_url(
+            raw_url=dest,
+            normalized_url=norm.normalized_url,
+            classification=cls_dec.classification,
+            crawl_state=child_state,
+            seen_at=observation_time,
+        )
+        registry.record_discovery(
+            url_id=child_rec.id,
+            source_type=DiscoverySourceType.CRAWLER_INTERNAL_LINK,
+            discovered_raw_url=link.raw_href,
+            parent_url_id=source_url_id,
+            discovered_at=observation_time,
+        )
+        link_graph.record_link(
+            source_url_id=source_url_id,
+            link=link,
+            destination_url_id=child_rec.id,
+            is_internal=is_internal,
+            discovered_at=observation_time,
+        )
+
+
+def process_redirect_location(
+    *,
+    source_url_id: int,
+    source_fetch_result: FetchResult,
+    location_raw: str,
+    registry: RegistryRepository,
+    observation_time: datetime,
+) -> None:
+    """Record redirect destination URL and its provenance."""
+    base_url = source_fetch_result.response_url or source_fetch_result.normalized_url
+    resolved = urljoin(base_url, location_raw)
+    norm = normalize_url(resolved)
+    if norm.normalized_url is None:
+        return
+
+    cls_dec = classify_url(resolved, normalization_result=norm)
+    is_internal = urlsplit(norm.normalized_url).hostname == ALLOWED_HOST
+    is_schedulable_page = (
+        cls_dec.classification == UrlClassification.PAGE and is_internal
+    )
+    dest_state = CrawlState.PENDING if is_schedulable_page else CrawlState.EXCLUDED
+
+    loc_rec = registry.register_url(
+        raw_url=resolved,
+        normalized_url=norm.normalized_url,
+        classification=cls_dec.classification,
+        crawl_state=dest_state,
+        seen_at=observation_time,
+    )
+    registry.record_discovery(
+        url_id=loc_rec.id,
+        source_type=DiscoverySourceType.REDIRECT_DESTINATION,
+        discovered_raw_url=location_raw,
+        parent_url_id=source_url_id,
+        discovered_at=observation_time,
+    )
+
+
+def process_claimed_url(
+    *,
+    claim: UrlRecord,
+    fetcher: SafeFetcher,
+    robots_decision: RobotsDecision,
+    registry: RegistryRepository,
+    scheduler: CrawlScheduler,
+    link_graph: LinkGraphRepository,
+    observations: SmokeObservationRepository,
+    snapshot_store: SnapshotStore,
+    run_id: str,
+    now: datetime,
+) -> FetchCycleOutcome:
+    """Fetch and process a single claimed URL according to crawler policy."""
+    try:
+        fetch_result = fetcher.fetch(
+            claim.normalized_url,
+            method="GET",
+            robots_decision=robots_decision,
+        )
+    except ScopeBlockedError:
+        observations.update_observation(
+            claim.id,
+            error_code="scope_blocked",
+            error_detail="URL blocked by scope policy",
+        )
+        scheduler.mark_excluded(
+            claim.id,
+            error_code="scope_blocked",
+            error_detail="URL blocked by scope policy",
+        )
+        return FetchCycleOutcome()
+    except RobotsBlockedError:
+        observations.update_observation(
+            claim.id,
+            error_code="robots_disallowed",
+            error_detail="Target disallowed by robots policy",
+        )
+        scheduler.mark_excluded(
+            claim.id,
+            error_code="robots_disallowed",
+            error_detail="Target disallowed by robots policy",
+        )
+        return FetchCycleOutcome()
+    except TransportFailureError as exc:
+        observations.update_observation(
+            claim.id,
+            error_code="transport_failure",
+            error_detail=exc.reason,
+        )
+        scheduler.mark_retryable(
+            claim.id,
+            error_code="transport_failure",
+            error_detail=exc.reason,
+        )
+        return FetchCycleOutcome()
+    except Exception as exc:
+        observations.update_observation(
+            claim.id,
+            error_code="unexpected_error",
+            error_detail=exc.__class__.__name__,
+        )
+        scheduler.mark_retryable(
+            claim.id,
+            error_code="unexpected_error",
+            error_detail=exc.__class__.__name__,
+        )
+        raise
+
+    # Process HTTP response
+    status = fetch_result.status_code
+    content_type_raw = fetch_result.headers.get("content-type")
+    observations.update_observation(
+        claim.id,
+        http_status=status,
+        content_type=content_type_raw,
+        final_url=fetch_result.response_url,
+    )
+
+    if 200 <= status <= 299:
+        primary_media = (
+            content_type_raw.split(";")[0].strip().lower() if content_type_raw else ""
+        )
+        if primary_media in SUPPORTED_HTML_MEDIA_TYPES:
+            if len(fetch_result.body) == 0:
+                observations.update_observation(
+                    claim.id,
+                    error_code="empty_response_body",
+                    error_detail="Empty HTML response body",
+                )
+                scheduler.mark_review_required(
+                    claim.id,
+                    error_code="empty_response_body",
+                    error_detail="Empty HTML response body",
+                )
+                return FetchCycleOutcome()
+            else:
+                # Successful HTML page
+                store_record = snapshot_store.store(
+                    fetch_result,
+                    fetched_at=now,
+                    run_id=run_id,
+                )
+                observations.update_observation(
+                    claim.id,
+                    content_hash=store_record.sha256,
+                )
+                scheduler.mark_fetched(claim.id, fetched_at=now)
+
+                # Extract and persist links
+                process_html_links(
+                    source_url_id=claim.id,
+                    fetch_result=fetch_result,
+                    registry=registry,
+                    link_graph=link_graph,
+                    scheduler=scheduler,
+                    observation_time=now,
+                )
+                return FetchCycleOutcome(snapshot_saved=True)
+        else:
+            # Non-HTML response on a page candidate URL
+            observations.update_observation(
+                claim.id,
+                error_code="unexpected_content_type",
+                error_detail=f"Expected HTML, got {content_type_raw}",
+            )
+            scheduler.mark_review_required(
+                claim.id,
+                error_code="unexpected_content_type",
+                error_detail=f"Expected HTML, got {content_type_raw}",
+            )
+            return FetchCycleOutcome()
+    elif 300 <= status <= 399:
+        # Redirect outcome: do not auto-follow
+        observations.update_observation(
+            claim.id,
+            error_code="http_redirect",
+            error_detail=f"HTTP redirect {status}",
+        )
+        scheduler.mark_review_required(
+            claim.id,
+            error_code="http_redirect",
+            error_detail=f"HTTP redirect {status}",
+        )
+        location = fetch_result.headers.get("location")
+        if location:
+            process_redirect_location(
+                source_url_id=claim.id,
+                source_fetch_result=fetch_result,
+                location_raw=location,
+                registry=registry,
+                observation_time=now,
+            )
+        return FetchCycleOutcome()
+    elif status in (401, 403):
+        # Access denied -> host stop
+        observations.update_observation(
+            claim.id,
+            error_code="access_denied",
+            error_detail=f"HTTP {status}",
+        )
+        scheduler.mark_review_required(
+            claim.id,
+            error_code="access_denied",
+            error_detail=f"HTTP {status}",
+        )
+        return FetchCycleOutcome(stop_reason=f"Access denied (HTTP {status})")
+    elif status == 429:
+        # Rate limited -> host backoff stop
+        observations.update_observation(
+            claim.id,
+            error_code="rate_limited",
+            error_detail="HTTP 429",
+        )
+        scheduler.mark_review_required(
+            claim.id,
+            error_code="rate_limited",
+            error_detail="HTTP 429",
+        )
+        return FetchCycleOutcome(stop_reason="Rate limited (HTTP 429)")
+    elif 400 <= status <= 499:
+        # Other 4xx -> terminal client failure
+        observations.update_observation(
+            claim.id,
+            error_code="http_client_error",
+            error_detail=f"HTTP {status}",
+        )
+        scheduler.mark_failed_terminal(
+            claim.id,
+            error_code="http_client_error",
+            error_detail=f"HTTP {status}",
+        )
+        return FetchCycleOutcome()
+    elif 500 <= status <= 599:
+        # 5xx -> retryable server error
+        observations.update_observation(
+            claim.id,
+            error_code="http_server_error",
+            error_detail=f"HTTP {status}",
+        )
+        scheduler.mark_retryable(
+            claim.id,
+            error_code="http_server_error",
+            error_detail=f"HTTP {status}",
+        )
+        return FetchCycleOutcome()
+    else:
+        observations.update_observation(
+            claim.id,
+            error_code="unexpected_http_status",
+            error_detail=f"HTTP {status}",
+        )
+        scheduler.mark_review_required(
+            claim.id,
+            error_code="unexpected_http_status",
+            error_detail=f"HTTP {status}",
+        )
+        return FetchCycleOutcome()
 
 
 class SmokeOrchestrator:
@@ -215,9 +571,6 @@ class SmokeOrchestrator:
             while content_fetch_attempts < self.config.max_urls:
                 claim = scheduler.claim_next()
                 if claim is None:
-                    # Newly discovered pages may be added during this invocation.
-                    # Queue only PENDING rows here so retryable failures created
-                    # in this invocation are deferred until the next invocation.
                     scheduler.queue_pending()
                     claim = scheduler.claim_next()
                     if claim is None:
@@ -227,208 +580,23 @@ class SmokeOrchestrator:
                 content_fetch_attempts += 1
                 now = self._clock()
 
-                try:
-                    fetch_result = fetcher.fetch(
-                        claim.normalized_url,
-                        method="GET",
-                        robots_decision=robots_decision,
-                    )
-                except ScopeBlockedError:
-                    observations.update_observation(
-                        claim.id,
-                        error_code="scope_blocked",
-                        error_detail="URL blocked by scope policy",
-                    )
-                    scheduler.mark_excluded(
-                        claim.id,
-                        error_code="scope_blocked",
-                        error_detail="URL blocked by scope policy",
-                    )
-                    continue
-                except RobotsBlockedError:
-                    observations.update_observation(
-                        claim.id,
-                        error_code="robots_disallowed",
-                        error_detail="Target disallowed by robots policy",
-                    )
-                    scheduler.mark_excluded(
-                        claim.id,
-                        error_code="robots_disallowed",
-                        error_detail="Target disallowed by robots policy",
-                    )
-                    continue
-                except TransportFailureError as exc:
-                    observations.update_observation(
-                        claim.id,
-                        error_code="transport_failure",
-                        error_detail=exc.reason,
-                    )
-                    scheduler.mark_retryable(
-                        claim.id,
-                        error_code="transport_failure",
-                        error_detail=exc.reason,
-                    )
-                    continue
-                except Exception as exc:
-                    observations.update_observation(
-                        claim.id,
-                        error_code="unexpected_error",
-                        error_detail=exc.__class__.__name__,
-                    )
-                    scheduler.mark_retryable(
-                        claim.id,
-                        error_code="unexpected_error",
-                        error_detail=exc.__class__.__name__,
-                    )
-                    raise
-
-                # Process HTTP response
-                status = fetch_result.status_code
-                content_type_raw = fetch_result.headers.get("content-type")
-                observations.update_observation(
-                    claim.id,
-                    http_status=status,
-                    content_type=content_type_raw,
-                    final_url=fetch_result.response_url,
+                outcome = process_claimed_url(
+                    claim=claim,
+                    fetcher=fetcher,
+                    robots_decision=robots_decision,
+                    registry=registry,
+                    scheduler=scheduler,
+                    link_graph=link_graph,
+                    observations=observations,
+                    snapshot_store=snapshot_store,
+                    run_id=self.config.run_id,
+                    now=now,
                 )
-
-                if 200 <= status <= 299:
-                    primary_media = (
-                        content_type_raw.split(";")[0].strip().lower()
-                        if content_type_raw
-                        else ""
-                    )
-                    if primary_media in SUPPORTED_HTML_MEDIA_TYPES:
-                        if len(fetch_result.body) == 0:
-                            observations.update_observation(
-                                claim.id,
-                                error_code="empty_response_body",
-                                error_detail="Empty HTML response body",
-                            )
-                            scheduler.mark_review_required(
-                                claim.id,
-                                error_code="empty_response_body",
-                                error_detail="Empty HTML response body",
-                            )
-                        else:
-                            # Successful HTML page
-                            store_record = snapshot_store.store(
-                                fetch_result,
-                                fetched_at=now,
-                                run_id=self.config.run_id,
-                            )
-                            observations.update_observation(
-                                claim.id,
-                                content_hash=store_record.sha256,
-                            )
-                            scheduler.mark_fetched(claim.id, fetched_at=now)
-                            successful_snapshots += 1
-
-                            # Extract and persist links
-                            self._process_html_links(
-                                source_url_id=claim.id,
-                                fetch_result=fetch_result,
-                                registry=registry,
-                                link_graph=link_graph,
-                                scheduler=scheduler,
-                                observation_time=now,
-                            )
-                    else:
-                        # Non-HTML response on a page candidate URL
-                        observations.update_observation(
-                            claim.id,
-                            error_code="unexpected_content_type",
-                            error_detail=f"Expected HTML, got {content_type_raw}",
-                        )
-                        scheduler.mark_review_required(
-                            claim.id,
-                            error_code="unexpected_content_type",
-                            error_detail=f"Expected HTML, got {content_type_raw}",
-                        )
-                elif 300 <= status <= 399:
-                    # Redirect outcome: do not auto-follow
-                    observations.update_observation(
-                        claim.id,
-                        error_code="http_redirect",
-                        error_detail=f"HTTP redirect {status}",
-                    )
-                    scheduler.mark_review_required(
-                        claim.id,
-                        error_code="http_redirect",
-                        error_detail=f"HTTP redirect {status}",
-                    )
-                    location = fetch_result.headers.get("location")
-                    if location:
-                        self._process_redirect_location(
-                            source_url_id=claim.id,
-                            source_fetch_result=fetch_result,
-                            location_raw=location,
-                            registry=registry,
-                            observation_time=now,
-                        )
-                elif status in (401, 403):
-                    # Access denied -> host stop
-                    observations.update_observation(
-                        claim.id,
-                        error_code="access_denied",
-                        error_detail=f"HTTP {status}",
-                    )
-                    scheduler.mark_review_required(
-                        claim.id,
-                        error_code="access_denied",
-                        error_detail=f"HTTP {status}",
-                    )
-                    stop_reason = f"Access denied (HTTP {status})"
+                if outcome.snapshot_saved:
+                    successful_snapshots += 1
+                if outcome.stop_reason:
+                    stop_reason = outcome.stop_reason
                     break
-                elif status == 429:
-                    # Rate limited -> host backoff stop
-                    observations.update_observation(
-                        claim.id,
-                        error_code="rate_limited",
-                        error_detail="HTTP 429",
-                    )
-                    scheduler.mark_review_required(
-                        claim.id,
-                        error_code="rate_limited",
-                        error_detail="HTTP 429",
-                    )
-                    stop_reason = "Rate limited (HTTP 429)"
-                    break
-                elif 400 <= status <= 499:
-                    # Other 4xx -> terminal client failure
-                    observations.update_observation(
-                        claim.id,
-                        error_code="http_client_error",
-                        error_detail=f"HTTP {status}",
-                    )
-                    scheduler.mark_failed_terminal(
-                        claim.id,
-                        error_code="http_client_error",
-                        error_detail=f"HTTP {status}",
-                    )
-                elif 500 <= status <= 599:
-                    # 5xx -> retryable server error
-                    observations.update_observation(
-                        claim.id,
-                        error_code="http_server_error",
-                        error_detail=f"HTTP {status}",
-                    )
-                    scheduler.mark_retryable(
-                        claim.id,
-                        error_code="http_server_error",
-                        error_detail=f"HTTP {status}",
-                    )
-                else:
-                    observations.update_observation(
-                        claim.id,
-                        error_code="unexpected_http_status",
-                        error_detail=f"HTTP {status}",
-                    )
-                    scheduler.mark_review_required(
-                        claim.id,
-                        error_code="unexpected_http_status",
-                        error_detail=f"HTTP {status}",
-                    )
 
             if not stop_reason and content_fetch_attempts >= self.config.max_urls:
                 stop_reason = f"Reached max_urls limit ({self.config.max_urls})"
@@ -460,21 +628,7 @@ class SmokeOrchestrator:
         return summary
 
     def _bootstrap_robots(self, fetcher: SafeFetcher) -> RobotsDecision:
-        robots_url = f"https://{ALLOWED_HOST}/robots.txt"
-        try:
-            result = fetcher.fetch_robots(robots_url)
-            retry_after = result.headers.get("retry-after")
-            return evaluate_robots_response(
-                result.status_code,
-                result.body,
-                retry_after=retry_after,
-            )
-        except TransportFailureError as exc:
-            return evaluate_robots_failure(reason=exc.reason)
-        except ScopeBlockedError:
-            return evaluate_robots_failure(reason="scope_blocked")
-        except Exception as exc:
-            return evaluate_robots_failure(reason=exc.__class__.__name__)
+        return bootstrap_robots(fetcher)
 
     def _process_html_links(
         self,
@@ -486,69 +640,14 @@ class SmokeOrchestrator:
         scheduler: CrawlScheduler,
         observation_time: datetime,
     ) -> None:
-        source_url = fetch_result.response_url or fetch_result.normalized_url
-        links = extract_links(fetch_result.body, source_url=source_url)
-
-        for link in links:
-            dest = link.resolved_destination
-            dest_parts = urlsplit(dest)
-            dest_scheme = dest_parts.scheme.lower()
-            raw_host = (dest_parts.hostname or "").lower()
-            is_internal = raw_host in {ALLOWED_HOST, f"www.{ALLOWED_HOST}"}
-
-            if dest_scheme not in ("http", "https"):
-                # Non-web hrefs (mailto:, tel:, javascript:, etc.)
-                link_graph.record_link(
-                    source_url_id=source_url_id,
-                    link=link,
-                    is_internal=False,
-                    discovered_at=observation_time,
-                )
-                continue
-
-            norm = normalize_url(dest)
-            if norm.normalized_url is None:
-                # Malformed destination URL
-                link_graph.record_link(
-                    source_url_id=source_url_id,
-                    link=link,
-                    is_internal=is_internal,
-                    discovered_at=observation_time,
-                )
-                continue
-
-            cls_dec = classify_url(dest, normalization_result=norm)
-            # Decide internal identity from the canonical normalized URL so the
-            # documented www alias remains an internal BIT URL.
-            is_internal = urlsplit(norm.normalized_url).hostname == ALLOWED_HOST
-            is_schedulable_page = (
-                cls_dec.classification == UrlClassification.PAGE and is_internal
-            )
-            child_state = (
-                CrawlState.PENDING if is_schedulable_page else CrawlState.EXCLUDED
-            )
-
-            child_rec = registry.register_url(
-                raw_url=dest,
-                normalized_url=norm.normalized_url,
-                classification=cls_dec.classification,
-                crawl_state=child_state,
-                seen_at=observation_time,
-            )
-            registry.record_discovery(
-                url_id=child_rec.id,
-                source_type=DiscoverySourceType.CRAWLER_INTERNAL_LINK,
-                discovered_raw_url=link.raw_href,
-                parent_url_id=source_url_id,
-                discovered_at=observation_time,
-            )
-            link_graph.record_link(
-                source_url_id=source_url_id,
-                link=link,
-                destination_url_id=child_rec.id,
-                is_internal=is_internal,
-                discovered_at=observation_time,
-            )
+        process_html_links(
+            source_url_id=source_url_id,
+            fetch_result=fetch_result,
+            registry=registry,
+            link_graph=link_graph,
+            scheduler=scheduler,
+            observation_time=observation_time,
+        )
 
     def _process_redirect_location(
         self,
@@ -559,34 +658,12 @@ class SmokeOrchestrator:
         registry: RegistryRepository,
         observation_time: datetime,
     ) -> None:
-        base_url = (
-            source_fetch_result.response_url or source_fetch_result.normalized_url
-        )
-        resolved = urljoin(base_url, location_raw)
-        norm = normalize_url(resolved)
-        if norm.normalized_url is None:
-            return
-
-        cls_dec = classify_url(resolved, normalization_result=norm)
-        is_internal = urlsplit(norm.normalized_url).hostname == ALLOWED_HOST
-        is_schedulable_page = (
-            cls_dec.classification == UrlClassification.PAGE and is_internal
-        )
-        dest_state = CrawlState.PENDING if is_schedulable_page else CrawlState.EXCLUDED
-
-        loc_rec = registry.register_url(
-            raw_url=resolved,
-            normalized_url=norm.normalized_url,
-            classification=cls_dec.classification,
-            crawl_state=dest_state,
-            seen_at=observation_time,
-        )
-        registry.record_discovery(
-            url_id=loc_rec.id,
-            source_type=DiscoverySourceType.REDIRECT_DESTINATION,
-            discovered_raw_url=location_raw,
-            parent_url_id=source_url_id,
-            discovered_at=observation_time,
+        process_redirect_location(
+            source_url_id=source_url_id,
+            source_fetch_result=source_fetch_result,
+            location_raw=location_raw,
+            registry=registry,
+            observation_time=observation_time,
         )
 
     def _build_summary(
@@ -691,4 +768,11 @@ class SmokeOrchestrator:
         self._stdout.flush()
 
 
-__all__ = ["SmokeOrchestrator"]
+__all__ = [
+    "FetchCycleOutcome",
+    "SmokeOrchestrator",
+    "bootstrap_robots",
+    "process_claimed_url",
+    "process_html_links",
+    "process_redirect_location",
+]

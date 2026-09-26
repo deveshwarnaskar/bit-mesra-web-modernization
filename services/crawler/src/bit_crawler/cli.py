@@ -1,7 +1,8 @@
-"""Command-line interface for the BIT Mesra crawler pipeline (CRAWL-016).
+"""Command-line interface for the BIT Mesra crawler pipeline (CRAWL-016, CRAWL-017).
 
 Provides the controlled live smoke crawl entrypoint `bit-crawler smoke`
-with strict safety gating and boundary validation.
+and the Gate 3 full discovery entrypoint `bit-crawler discover` with strict
+safety gating and boundary validation.
 """
 
 from __future__ import annotations
@@ -11,6 +12,11 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from bit_crawler.discovery.models import (
+    DiscoveryConfig,
+    validate_discovery_run_id,
+)
+from bit_crawler.discovery.orchestrator import DiscoveryOrchestrator
 from bit_crawler.http.models import LiveNetworkDisabledError
 from bit_crawler.smoke.banner import format_safety_banner
 from bit_crawler.smoke.models import SmokeConfig, validate_smoke_run_id
@@ -29,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Subcommand to execute",
     )
 
+    # 1. smoke subcommand (CRAWL-016)
     smoke_parser = subparsers.add_parser(
         "smoke",
         help="Run a bounded, controlled live smoke crawl.",
@@ -81,6 +88,61 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Optional directory to write offline discovery reports.",
+    )
+
+    # 2. discover subcommand (CRAWL-017)
+    discover_parser = subparsers.add_parser(
+        "discover",
+        help="Run a bounded, controlled Gate 3 full discovery crawl.",
+    )
+    discover_parser.add_argument(
+        "--live",
+        action="store_true",
+        default=False,
+        help="Explicitly enable live network fetching. Required for live crawl.",
+    )
+    discover_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to the SQLite database file.",
+    )
+    discover_parser.add_argument(
+        "--storage-root",
+        type=Path,
+        required=True,
+        help="Directory root for immutable content-addressed snapshots.",
+    )
+    discover_parser.add_argument(
+        "--run-id",
+        type=str,
+        required=True,
+        help="Safe alphanumeric run identifier (e.g. discover-001).",
+    )
+    discover_parser.add_argument(
+        "--evidence-dir",
+        type=Path,
+        required=True,
+        help="Directory containing locked reconnaissance evidence files.",
+    )
+    discover_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        required=True,
+        help="Directory to write Gate 3 discovery report inventories.",
+    )
+    discover_parser.add_argument(
+        "--seed",
+        action="append",
+        dest="seeds",
+        default=[],
+        help="Additional seed URL to include in discovery (may be repeated).",
+    )
+    discover_parser.add_argument(
+        "--max-pages-per-invocation",
+        type=int,
+        default=500,
+        help="Maximum content pages to fetch in this invocation (default: 500).",
     )
 
     return parser
@@ -137,6 +199,69 @@ def main(argv: Sequence[str] | None = None) -> int:
                 reports_dir=args.reports_dir,
             )
             orchestrator = SmokeOrchestrator(config)
+            orchestrator.run()
+            return 0
+        except LiveNetworkDisabledError as exc:
+            sys.stderr.write(f"Error: {exc}\n")
+            return 1
+        except KeyboardInterrupt:
+            sys.stderr.write("\nInterrupted by user.\n")
+            return 130
+        except Exception as exc:
+            sys.stderr.write(f"Error: {exc}\n")
+            return 1
+
+    elif args.subcommand == "discover":
+        # Validate max-pages-per-invocation
+        if args.max_pages_per_invocation <= 0:
+            sys.stderr.write(
+                f"Error: --max-pages-per-invocation must be a positive integer, "
+                f"got {args.max_pages_per_invocation}.\n"
+            )
+            return 2
+
+        # Validate run-id
+        try:
+            validate_discovery_run_id(args.run_id)
+        except ValueError as exc:
+            sys.stderr.write(f"Error: {exc}\n")
+            return 2
+
+        # Validate evidence-dir existence
+        if not args.evidence_dir.is_dir():
+            sys.stderr.write(
+                f"Error: --evidence-dir does not exist or is not a directory: "
+                f"{args.evidence_dir}\n"
+            )
+            return 2
+
+        # When --live is missing, print safety banner and exit nonzero immediately
+        if not args.live:
+            banner = format_safety_banner(
+                live_enabled=False,
+                max_urls=args.max_pages_per_invocation,
+            )
+            sys.stdout.write(banner)
+            sys.stdout.flush()
+            sys.stderr.write(
+                "Error: Live network activity is disabled by default. "
+                "Explicit --live flag is required to perform discovery crawl.\n"
+            )
+            sys.stderr.flush()
+            return 1
+
+        try:
+            config = DiscoveryConfig(
+                live=args.live,
+                db_path=args.db,
+                storage_root=args.storage_root,
+                run_id=args.run_id,
+                evidence_dir=args.evidence_dir,
+                reports_dir=args.reports_dir,
+                seeds=tuple(args.seeds),
+                max_pages_per_invocation=args.max_pages_per_invocation,
+            )
+            orchestrator = DiscoveryOrchestrator(config)
             orchestrator.run()
             return 0
         except LiveNetworkDisabledError as exc:

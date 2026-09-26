@@ -496,6 +496,83 @@ bit-crawler smoke \
 - **Offline discovery reports**: When `--reports-dir` is provided, all seven CRAWL-015 discovery report files are written upon clean completion.
 - **Boundary note**: Smoke crawl is a bounded calibration and verification tool for Gate 2. It is **NOT** the full Gate 3 discovery command (`CRAWL-017` is the full discovery command). Do not claim production crawler completion.
 
+
+## Controlled full discovery CLI (CRAWL-017)
+
+`bit-crawler discover` executes the Gate 3 resumable full public discovery crawl
+against `bitmesra.ac.in`.
+
+> [!WARNING]
+> **LIVE NETWORK REQUESTS**: The discover command makes real outbound network
+> requests **ONLY** when the `--live` flag is explicitly provided. Without `--live`,
+> the CLI prints the effective safety configuration and terminates nonzero immediately
+> without sending any network traffic.
+
+### Invocation example
+
+```bash
+bit-crawler discover \
+  --live \
+  --db data/crawler.db \
+  --storage-root data/snapshots \
+  --run-id discover-001 \
+  --evidence-dir data/source/recon \
+  --reports-dir data/reports \
+  --seed https://bitmesra.ac.in/extra-seed \
+  --max-pages-per-invocation 500
+```
+
+### Command arguments
+
+- `--live` *(flag, required)* — Explicit acknowledgment to enable outbound network traffic.
+- `--db <path>` *(path, required)* — Path to the SQLite database file (migrated automatically).
+- `--storage-root <path>` *(path, required)* — Directory root for immutable content-addressed snapshots.
+- `--run-id <str>` *(string, required)* — Alphanumeric/hyphen/underscore run identifier for snapshot storage and operator resume.
+- `--evidence-dir <path>` *(path, required)* — Directory containing the 5 locked reconnaissance evidence files (`sitemap.xml`, `all_outlinks.csv`, `internal_all.csv`, `external_all.csv`, `list_mode_export.csv`).
+- `--reports-dir <path>` *(path, required)* — Directory to write the 13 Gate 3 discovery report inventories upon run completion.
+- `--seed <url>` *(string, optional, repeatable)* — Additional manual review seeds to register and include in discovery.
+- `--max-pages-per-invocation <int>` *(integer, default: 500)* — Maximum content page fetches attempted in this invocation.
+
+### Seed union & classification reconciliation
+
+- **Comprehensive seed union**: Consumes all sources without duplication:
+  - Official sitemap URLs (`sitemap.xml` via `import_recon_seeds`).
+  - Reconnaissance outlinks (`all_outlinks.csv` via `import_recon_seeds`).
+  - Canonical homepage seed (`https://bitmesra.ac.in/` with source `HOMEPAGE_MANUAL_SEED`).
+  - Additional manual seeds passed via `--seed` with source `MANUAL_REVIEW_SEED`.
+  - Discovered child links from crawled HTML pages (`CRAWLER_INTERNAL_LINK`).
+  - Discovered redirect target URLs (`REDIRECT_DESTINATION`).
+- **Deterministic classification reconciliation**:
+  - All registered URLs are evaluated against CRAWL-014 `classify_url()`.
+  - In-scope internal `PAGE` candidates remain in `PENDING` crawl state and are queueable.
+  - Non-page candidates (`DOCUMENT`, `ASSET`, `EXTERNAL_REFERENCE`, `EXTERNAL_SERVICE`, `PROTECTED_SERVICE`, `LEGACY_TEMPLATE_JUNK_CANDIDATE`, `OTHER`) are reconciled into `EXCLUDED` state with reason metadata.
+  - Non-pages are **never** scheduled, queued, or fetched.
+
+### Resumability, safety & exit semantics
+
+- **Bounded execution**: Stops cleanly when `--max-pages-per-invocation` is reached, emitting an `ACTIVE` queue status with remaining candidate count.
+- **Operator resume**: Re-running with the same `--db` and `--run-id` automatically recovers any interrupted fetches, skips already `FETCHED` URLs, queues remaining `PENDING` and deferred `FAILED_RETRYABLE` candidates, and continues discovery.
+- **Retry deferral**: Transient network timeouts and HTTP 5xx responses transition URLs to `FAILED_RETRYABLE` and are deferred until subsequent invocations, avoiding immediate tight retry loops.
+- **Graceful interruption**: `Ctrl+C` prints an interruption notice, preserves durable SQLite state, and exits with code 130.
+- **Queue exhaustion**: When no further pending or retryable candidates remain, reports `queue status: EXHAUSTED (complete)` and exits code 0.
+
+### Gate 3 discovery report inventory (13 files)
+
+Upon completion or pause, writes 13 byte-deterministic reports directly into `--reports-dir`:
+1. `summary.json` — Comprehensive discovery counts, breakdown by classification, crawl state, route families, and Gate 3 metrics (`asset_count`, `protected_service_count`, `provenance_missing_count`, `unfetched_candidate_count`).
+2. `statuses.csv` — URL counts across every `CrawlState`.
+3. `route_families.csv` — URL counts across case-preserved route families with known/unknown flags.
+4. `failures.csv` — URLs in error/failure/review states with error codes and HTTP statuses.
+5. `documents.csv` — URLs classified as `DOCUMENT` (quarantined; never fetched).
+6. `assets.csv` — URLs classified as `ASSET` (quarantined; never fetched).
+7. `external_hosts.csv` — External hostnames and classifications (`external_reference` vs `external_service`).
+8. `protected_services.csv` — URLs classified as `PROTECTED_SERVICE` (e.g. ERP, portals; never fetched).
+9. `malformed_review.csv` — Unparseable or malformed URLs requiring human review.
+10. `template_junk_candidates.csv` — Quarantined template junk candidate URLs with classification reasons.
+11. `unfetched_candidates.csv` — Registered candidate URLs not yet fetched in this or prior runs.
+12. `provenance_completeness.csv` — Audit log of any URLs missing provenance in `discoveries` (empty/header-only in clean runs).
+13. `discovered_urls.csv` — Complete master inventory of all discovered URLs with classifications, crawl states, first/last seen timestamps, and fetch counts.
+
 ## Requirements
 
 - Python 3.12 or newer
