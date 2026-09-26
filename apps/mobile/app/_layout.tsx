@@ -1,0 +1,47 @@
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { theme } from "../src/theme";
+
+export default function RootLayout() {
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: theme.colors.surface,
+          },
+          headerTintColor: theme.colors.heading,
+          headerTitleStyle: {
+            fontWeight: "700",
+            fontSize: 18,
+          },
+          headerShadowVisible: false,
+          contentStyle: {
+            backgroundColor: theme.colors.background,
+          },
+        }}
+      >
+        <Stack.Screen
+          name="index"
+          options={{
+            title: "BIT Mesra Modernization",
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen name="about" options={{ title: "About" }} />
+        <Stack.Screen name="admissions" options={{ title: "Admissions" }} />
+        <Stack.Screen name="academics" options={{ title: "Academics" }} />
+        <Stack.Screen name="research" options={{ title: "Research" }} />
+        <Stack.Screen name="campus-life" options={{ title: "Campus Life" }} />
+        <Stack.Screen name="placements" options={{ title: "Placements" }} />
+        <Stack.Screen name="news-events" options={{ title: "News & Events" }} />
+        <Stack.Screen name="campuses" options={{ title: "Campuses" }} />
+        <Stack.Screen name="notices" options={{ title: "Notices" }} />
+        <Stack.Screen name="search" options={{ title: "Search" }} />
+        <Stack.Screen name="directory" options={{ title: "Directory" }} />
+        <Stack.Screen name="+not-found" options={{ title: "Page Not Found" }} />
+      </Stack>
+    </>
+  );
+}
