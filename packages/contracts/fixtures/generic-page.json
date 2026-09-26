@@ -43,5 +43,16 @@
   ],
   "routeFamily": "content",
   "sourcePath": "/content/1/8",
-  "categoryLabel": "Institutional Info"
+  "categoryLabel": "Institutional Info",
+  "plainText": "Synthetic Content Complete source copy for about-overview without truncation or loss.",
+  "breadcrumbs": [
+    {
+      "label": "Synthetic Home",
+      "url": "https://synthetic.bitmesra.test/",
+      "rawHref": "/"
+    },
+    {
+      "label": "Synthetic Institutional Overview"
+    }
+  ]
 }

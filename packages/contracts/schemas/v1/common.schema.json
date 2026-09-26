@@ -210,6 +210,30 @@
           }
         }
       }
+    },
+    "breadcrumbItem": {
+      "type": "object",
+      "description": "One breadcrumb item preserved in source/document order without rewriting.",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact or whitespace-normalized visible breadcrumb label; rewriting or summarization is prohibited."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Deterministically resolved breadcrumb target when the source breadcrumb is linked."
+        },
+        "rawHref": {
+          "type": "string",
+          "description": "Exact parsed href spelling from source evidence when a linked breadcrumb exists."
+        }
+      }
     }
   }
 }

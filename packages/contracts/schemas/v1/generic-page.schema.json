@@ -12,6 +12,7 @@
       "type": "object",
       "required": [
         "bodyHtml",
+        "plainText",
         "contentSections",
         "sourceLinks"
       ],
@@ -24,6 +25,11 @@
           "minLength": 1,
           "description": "Complete source copy for the generic page. Truncation or summarization is prohibited."
         },
+        "plainText": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete normalized visible source text corresponding to the generic page body. Whitespace normalization is allowed; rewriting, summarization, and truncation are prohibited."
+        },
         "contentSections": {
           "type": "array",
           "items": {
@@ -34,6 +40,13 @@
           "type": "array",
           "items": {
             "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "breadcrumbs": {
+          "type": "array",
+          "description": "Breadcrumb navigation evidence preserved in source/document order; may be empty or absent when the source exposes no breadcrumb trail.",
+          "items": {
+            "$ref": "common.schema.json#/$defs/breadcrumbItem"
           }
         },
         "content": {
