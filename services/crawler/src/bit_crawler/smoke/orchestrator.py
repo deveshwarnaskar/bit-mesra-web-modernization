@@ -491,7 +491,13 @@ class SmokeOrchestrator:
             run_id=self.config.run_id,
         )
 
-        # 5. Robots bootstrap
+        # 5. Recover interrupted fetches from prior crashes OFFLINE
+        scheduler.recover_interrupted()
+
+        # 6. Exhaust persistent retryable failures before network activity OFFLINE
+        scheduler.exhaust_retryable()
+
+        # 7. Robots bootstrap
         robots_decision = self._bootstrap_robots(fetcher)
         if robots_decision.action not in (
             RobotsAction.PARSE_AND_OBEY,
@@ -508,10 +514,7 @@ class SmokeOrchestrator:
                 stop_reason=stop_reason,
             )
 
-        # 6. Recover interrupted fetches from prior crashes
-        scheduler.recover_interrupted()
-
-        # 7. Seed handling
+        # 8. Seed handling
         now = self._clock()
         fetchable_seeds = 0
         for seed in self.config.seeds:
@@ -559,11 +562,10 @@ class SmokeOrchestrator:
             if is_internal_page:
                 fetchable_seeds += 1
 
-        # 8. Queue ready URLs
-        scheduler.exhaust_retryable()
+        # 9. Queue ready URLs
         scheduler.queue_ready()
 
-        # 9. Bounded claim and fetch loop
+        # 10. Bounded claim and fetch loop
         content_fetch_attempts = 0
         successful_snapshots = 0
         stop_reason = ""
