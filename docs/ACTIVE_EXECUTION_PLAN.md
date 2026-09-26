@@ -1,10 +1,10 @@
 # Active Execution Plan
 
-**Status date:** 2026-09-22  
+**Status date:** 2026-09-26
 **Project:** BIT Mesra Public Web Modernization  
 **Authority:** Operational companion to `docs/MASTER_SPEC.md` and `docs/EXECUTION_BIBLE.md`  
 **Owner:** deveshwarnaskar  
-**Current gate:** Gate 2 — Deterministic discovery crawler and frontend shell system
+**Current gate:** Gate 3 — Complete public discovery inventory
 
 > This file is a live execution ledger. It does not replace the Master Spec or Execution Bible. If this file conflicts with either, the higher-authority document wins.
 
@@ -29,12 +29,21 @@ Completed and merged:
 - CRAWL-004 — conservative URL normalization
 - CRAWL-005 — deterministic sitemap parser
 - CRAWL-006 — deterministic recon seed importer
-
-Paused:
 - CRAWL-007 — scope policy
+- CRAWL-008 — robots policy
+- CRAWL-009 — safe HTTP fetcher
+- CRAWL-010 — immutable content-addressed snapshot store
+- CRAWL-010A — snapshot integrity hardening
+- CRAWL-011 — deterministic HTML link extractor
+- CRAWL-012 — link graph persistence
+- CRAWL-013 — resumable scheduler/state machine
+- CRAWL-014 — deterministic URL classification registry
+- CRAWL-015 — deterministic discovery reports
+- CRAWL-016 — controlled live smoke crawl CLI
+- CRAWL-016A — same-invocation retry deferral and interrupt recovery hardening
+- CRAWL-016B — smoke retry/resume regression coverage and documentation
 
-Reason:
-- OpenCode / Coder A is temporarily unavailable.
+Gate 2 crawler lane is complete. Gate 3 begins with CRAWL-017 full discovery.
 
 ### Frontend lane
 Completed and merged:
@@ -80,7 +89,7 @@ This is a role reassignment, not a path-boundary exception. While assigned a cra
 
 Do not run OpenCode and Gemini on the same crawler ticket simultaneously. If OpenCode returns while Gemini owns an active crawler ticket, OpenCode waits until that ticket is reviewed and merged or abandoned.
 
-Temporary reassignment starts at:
+Gate 2 temporary reassignment completed:
 1. CRAWL-007 — scope policy
 2. CRAWL-008 — robots policy
 3. CRAWL-009 — HTTP fetcher
@@ -91,12 +100,13 @@ Temporary reassignment starts at:
 8. CRAWL-014 — classification registry
 9. CRAWL-015 — discovery reports
 10. CRAWL-016 — controlled live smoke crawl CLI
+11. CRAWL-016A/B — smoke retry/resume hardening and regression coverage
 
-Each ticket requires a separate branch, PR, review, and green CI before the next ticket starts.
+Gate 3 continues the same one-ticket-at-a-time temporary crawler assignment beginning with CRAWL-017 full discovery. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
 
-## 3. Gate 2 exit blockers
+## 3. Gate 2 closeout — PASS
 
-Gate 2 cannot close until all of the following are verified:
+Gate 2 closed on 2026-09-26 after all of the following were verified:
 
 ### Crawler
 - unit suite green;
@@ -123,6 +133,31 @@ Gate 2 cannot close until all of the following are verified:
 - Crawler CI green;
 - Contracts CI green;
 - Web CI green.
+
+### Controlled live smoke evidence
+
+The reviewed Gate 2 live smoke used the merged CRAWL-016/016A/016B code and the same SQLite database plus run ID across two bounded invocations: first 5 content pages, then 45 more. This verified bounded pause/resume behavior without weakening the safety envelope.
+
+Observed after the combined 50-page run:
+- 50 public HTML pages fetched and snapshotted;
+- 1,992 URL identities registered;
+- 1,118 queueable page candidates remained durable for later discovery;
+- 10,303 link observations persisted;
+- 7,547 discovery provenance records persisted;
+- 286 documents registered and 0 fetched;
+- 73 assets registered and 0 fetched;
+- 93 external references/services registered and 0 fetched recursively;
+- 3 protected-service URLs registered and 0 fetched;
+- 343 legacy-template-junk candidates registered and 0 fetched;
+- 0 URLs left in fetching;
+- 0 registered URLs missing discovery provenance;
+- 0 failed-retryable, failed-terminal, or review-required URLs in this smoke sample;
+- exactly 50 immutable HTML snapshots plus 50 metadata sidecars stored;
+- all seven CRAWL-015 discovery reports generated successfully.
+
+The live smoke retained the documented controls: explicit --live, 0.5 requests/second, concurrency 1, GET/HEAD only, robots policy required, no authentication/forms/persistent cookies/JavaScript, no automatic redirects, no recursive external crawl, and no document/asset bulk download.
+
+Post-merge main CI is green for Author identity guard, Crawler, Contracts, and Web.
 
 ## 4. After Gate 2
 
@@ -202,14 +237,12 @@ Default ownership:
 ## 6. Current worker allocation
 
 ### Gemini
-Frontend role: Gate 2 complete; no WEB-011 yet.
+Frontend role: Gate 2 shell work is complete. Real-content frontend work remains gated by reviewed Gate 3/4 evidence and contracts.
 
-Temporary crawler role: may execute exactly one approved CRAWL ticket at a time, beginning with CRAWL-007, under the Coder A playbook and crawler path restrictions.
+Temporary crawler role: may execute exactly one approved CRAWL ticket at a time under the Coder A playbook and crawler path restrictions. The next assignment is CRAWL-017 after this Gate 2 closeout is merged.
 
 ### OpenCode / Coder A
-PAUSED due to token availability.
-
-When OpenCode returns, it resumes from the next unassigned crawler ticket after the currently active Gemini crawler ticket is merged or stopped. Do not duplicate work.
+Standby. Do not duplicate the active Gemini crawler ticket. If reassigned, it starts only from the next unowned reviewed ticket on current main.
 
 ## 7. Current definition of success
 
@@ -244,11 +277,10 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 
 ## 9. Next action right now
 
-1. Assign Gemini temporarily as Coder A for CRAWL-007 only.
-2. Gemini reads `docs/AI_CODER_A_PLAYBOOK.md`, branches from current `main`, and changes only approved crawler paths.
-3. Gemini opens the CRAWL-007 PR and stops.
-4. Architecture reviewer inspects diff, tests, safety behavior, author identity, and CI.
-5. If approved, merge and wait for green `main` CI.
-6. Repeat one ticket at a time for CRAWL-008 onward only after each prior crawler ticket is reviewed.
-7. If OpenCode returns, avoid duplicate ownership: it resumes from the next unassigned crawler ticket.
-8. Run a formal Gate 2 exit audit only after CRAWL-016 and all Gate 2 exit criteria are satisfied.
+1. Merge this Gate 2 closeout after documentation review and green CI.
+2. Assign CRAWL-017 — full discovery command — from the resulting current main.
+3. CRAWL-017 must consume the complete locked seed union: official sitemap evidence, recon outlink destinations, homepage/manual seeds, crawler-discovered links, and redirect destinations.
+4. Run the full discovery command in controlled resumable mode until every registered in-scope page candidate reaches a stable fetched, excluded, failed, or review-required state.
+5. Generate and review the Gate 3 route-family, document, asset, external-service, template-junk, failure, malformed/review, and provenance-completeness inventories.
+6. Freeze Gate 3 evidence before CONTRACT-002/003 or route-specific extraction tickets begin.
+7. Keep frontend on fixture/review infrastructure until reviewed contracts are available; no shortening or AI rewriting of official BIT public content.
