@@ -126,3 +126,44 @@ jobs:
       - name: Run npm test in packages/contracts
         working-directory: packages/contracts
         run: npm test
+
+  mobile:
+    name: Mobile (Expo / React Native)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run ESLint
+        run: pnpm lint
+
+      - name: Run TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Run unit and invariant tests
+        run: pnpm test
+
+      - name: Check Expo configuration
+        run: pnpm config:check
+
+      - name: Clean export output directory
+        run: rm -rf /tmp/bit-mesra-mobile-ci-export
+
+      - name: Export Android bundle
+        run: pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-ci-export
