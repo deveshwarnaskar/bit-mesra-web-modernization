@@ -451,7 +451,8 @@ No gate is complete because code "looks okay." Each gate has objective exit crit
 ## Gate 9 - Demo release
 
 **Outputs:**
-- preview deployment
+- preview web deployment
+- installable/testable mobile release candidate
 - migration dashboard
 - source review mode
 - architecture PDF/MD
@@ -532,11 +533,78 @@ Shared contracts change only through a dedicated contract ticket.
 
 At the end of each gate both workers stop. The owner reviews results before the next gate starts.
 
+## 9.3 Mobile application lane
+
+The modernization also includes a public mobile application. The mobile app is
+not a second content system and does not crawl BIT independently. It consumes
+the same reviewed normalized public-content contracts and provenance used by
+the web application.
+
+Architecture:
+
+- framework: Expo + React Native + strict TypeScript;
+- navigation: Expo Router;
+- application root: `apps/mobile/**`;
+- branch prefix: `mobile/MOB-###-short-name`;
+- data access: repository/adapter boundary aligned to reviewed shared contracts;
+- prototype data: synthetic fixtures first, then the same normalized snapshot
+  published for the web experience;
+- production data: authorized BIT CMS/API adapter after Gate 10 technical
+  discovery;
+- protected services: external deep links only; no ERP/student/staff credential
+  collection or private-system scraping inside the app;
+- no WebView-based mirroring of the legacy site as the primary architecture;
+- no duplicated manually copied institutional facts between web and mobile.
+
+The app should expose essentially the same useful public information estate as
+the website where the mobile form factor is appropriate: academics,
+departments, programmes, public people/directory information, notices, events,
+news, research/publications, campuses, public documents, admissions/public
+placement information, contacts, search, and source-aware links.
+
+Mobile-specific behavior may include safe caching, deep links, share actions,
+saved public items, and optional notifications only after a source/API and
+privacy model are reviewed. Cached content must retain snapshot/version
+identity so stale content can be detected rather than silently presented as
+current.
+
+Planned mobile ticket sequence:
+
+- MOB-001 - Expo/React Native foundation and local run baseline
+- MOB-002 - navigation shell, accessibility baseline, and public route map
+- MOB-003 - fixture content repository/adapter aligned to shared contracts
+- MOB-004 - fixture-driven mobile home
+- MOB-005 - academics, department, and programme views
+- MOB-006 - public people/directory views
+- MOB-007 - notices, events, news, and public documents
+- MOB-008 - research, campuses, admissions, placements, contacts
+- MOB-009 - search, deep links, loading/error/offline states
+- MOB-010 - normalized snapshot adapter and parity checks
+- MOB-011 - accessibility/performance/security hardening
+- MOB-012 - Expo Go/development-build validation and Android APK release
+  candidate
+
+Mobile implementation may proceed in parallel only when its changed paths do
+not overlap an active shared-contract ticket. Shared types remain controlled by
+dedicated `CONTRACT-*` tickets.
+
+Gate alignment:
+
+- Gate 3: MOB-001/002 may establish a synthetic fixture-only shell.
+- Gate 4: MOB-003..008 align to frozen evidence-backed contracts.
+- Gate 6: MOB-009/010 integrate the same normalized public snapshot.
+- Gates 7-8: MOB-011 performs quality hardening.
+- Gate 9: MOB-012 produces a testable mobile release candidate alongside the
+  web demo.
+- Gates 10-13: any live production API, push-notification, analytics, account,
+  store-release, or managed backend integration requires BIT authorization and
+  the relevant platform credentials/ownership.
+
 # 10. Git and PR rules
 
 - `main` is release-quality and should be protected when repository settings permit it.
 - Each ticket gets one branch.
-- Branch names: `crawler/CRAWL-###-short-name`, `web/WEB-###-short-name`, `contracts/CONTRACT-###-short-name`.
+- Branch names: `crawler/CRAWL-###-short-name`, `web/WEB-###-short-name`, `mobile/MOB-###-short-name`, `contracts/CONTRACT-###-short-name`.
 - One ticket per PR unless the architect explicitly groups them.
 - No generated raw crawl HTML in Git.
 - Lockfiles are committed.
@@ -1339,7 +1407,8 @@ It is done only when:
 - protected systems were not crawled
 - normalized entities are source-traceable
 - every discovered legacy page has a migration disposition
-- content templates render from repository interfaces
+- web and mobile content surfaces render through repository/adapter interfaces
+- mobile and web consume the same normalized public-content source of truth
 - review mode can trace content to source
 - internal new-site links pass
 - accessibility baseline passes

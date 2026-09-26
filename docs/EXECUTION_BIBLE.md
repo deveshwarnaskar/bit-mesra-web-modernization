@@ -1112,6 +1112,52 @@ Template tickets may run in limited parallel only if they do not overlap files o
 
 # 23. Shared contract roadmap
 
+## Mobile ticket sequence
+
+### MOB-001 - Expo foundation
+
+Create `apps/mobile` with Expo, React Native, strict TypeScript, linting,
+typecheck, tests, deterministic configuration, and a development baseline that
+can run without production credentials.
+
+### MOB-002 - navigation shell
+
+Add Expo Router public navigation, accessible screen structure, loading/error
+boundaries, and fixture-only top-level route shells.
+
+### MOB-003 - shared-content fixture adapter
+
+Create a mobile repository/adapter boundary aligned to reviewed contracts.
+Synthetic fixtures only until Gate 4 contracts freeze.
+
+### MOB-004..008 - fixture-driven public surfaces
+
+Implement mobile home, academics/programmes/departments, public people,
+notices/events/news/documents, research/campuses/admissions/placements/contacts.
+No duplicated hard-coded institutional facts.
+
+### MOB-009 - search/deep-link/offline states
+
+Add public search UX, safe deep-link routing, connectivity-aware loading/error
+states, and bounded public-content caching without credentials.
+
+### MOB-010 - normalized snapshot adapter
+
+Consume the same versioned normalized snapshot/public API contract as the web
+application and add web/mobile parity tests.
+
+### MOB-011 - mobile quality hardening
+
+Accessibility, performance, dependency/security review, crash-safe error
+handling, privacy review, and automated checks.
+
+### MOB-012 - testable Android release candidate
+
+Validate Expo Go where compatible and create a development/release Android
+build suitable for project-owner testing. App-store publication remains outside
+the pre-authorization demo scope and requires the relevant store ownership and
+credentials.
+
 ## CONTRACT-001 - Gate 1 common schema foundation
 
 Status: **COMPLETE / MERGED**
@@ -1201,18 +1247,18 @@ Gate 9.
 
 # 25. Parallelization matrix
 
-| Stage | OpenCode / Coder A | Gemini / Coder B | Shared |
-|---|---|---|---|
-| Gate 1 | CRAWL-001..004 | WEB-001..003A | CONTRACT-001 |
-| Gate 2 | CRAWL-005..016 | WEB-004..010 | INFRA-001 recommended |
-| Gate 3 | CRAWL-017 + reports | fixture templates | none unless evidence demands |
-| Gate 4 | CRAWL-018..024 | WEB-011..018 | CONTRACT-002/003 |
-| Gate 5 | mapping tooling | navigation/route alignment | CONTRACT-004 |
-| Gate 6 | CRAWL-025..026 | WEB-019/020 + review UI | parity integration |
-| Gate 7 | data QA/search support | WEB-021..025 | SEO/a11y/perf policies |
-| Gate 8 | crawler/data regression | e2e/security-facing UI | SECURITY/CI |
-| Gate 9 | snapshot/parity support | deployed demo UI | release docs |
-| Gate 10+ | only by authorization | only by authorization | BIT technical ownership |
+| Stage | OpenCode / Coder A | Gemini / Coder B | Mobile lane | Shared |
+|---|---|---|---|---|
+| Gate 1 | CRAWL-001..004 | WEB-001..003A | not started | CONTRACT-001 |
+| Gate 2 | CRAWL-005..016 | WEB-004..010 | not started | INFRA-001 recommended |
+| Gate 3 | CRAWL-017 + reports | fixture templates | MOB-001/002 synthetic shell | none unless evidence demands |
+| Gate 4 | CRAWL-018..024 | WEB-011..018 | MOB-003..008 | CONTRACT-002/003 |
+| Gate 5 | mapping tooling | navigation/route alignment | route/deep-link alignment | CONTRACT-004 |
+| Gate 6 | CRAWL-025..026 | WEB-019/020 + review UI | MOB-009/010 parity integration | parity integration |
+| Gate 7 | data QA/search support | WEB-021..025 | MOB-011 quality hardening | SEO/a11y/perf policies |
+| Gate 8 | crawler/data regression | e2e/security-facing UI | MOB-011 release QA | SECURITY/CI |
+| Gate 9 | snapshot/parity support | deployed demo UI | MOB-012 Android/Expo release candidate | release docs |
+| Gate 10+ | only by authorization | only by authorization | only by authorization | BIT technical ownership |
 
 Workers may run simultaneously only if allowed paths do not overlap.
 
