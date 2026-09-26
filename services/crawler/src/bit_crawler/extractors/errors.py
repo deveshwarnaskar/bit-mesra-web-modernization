@@ -21,3 +21,7 @@ class ExtractorNotFoundError(ExtractionFrameworkError):
 
 class ExtractionContractError(ExtractionFrameworkError):
     """Raised when extraction output violates contract invariants or provenance."""
+
+
+class GenericPageExtractionError(ExtractionFrameworkError):
+    """Raised when a GenericPage snapshot cannot be extracted safely."""

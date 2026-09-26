@@ -3,7 +3,7 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-018 complete.**
+Status: **CRAWL-001 through CRAWL-019 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
@@ -572,6 +572,28 @@ Upon completion or pause, writes 13 byte-deterministic reports directly into `--
 11. `unfetched_candidates.csv` — Registered candidate URLs not yet fetched in this or prior runs.
 12. `provenance_completeness.csv` — Audit log of any URLs missing provenance in `discoveries` (empty/header-only in clean runs).
 13. `discovered_urls.csv` — Complete master inventory of all discovered URLs with classifications, crawl states, first/last seen timestamps, and fetch counts.
+
+
+## Generic page extractor (CRAWL-019)
+
+GenericPageExtractor is a deterministic, offline fallback extractor for public pages
+that are not yet handled by a more specific route extractor. It uses the CRAWL-018
+framework and the merged GenericPage contract.
+
+- Extracts one reviewed main-body candidate without network or database access.
+- Preserves complete sanitized bodyHtml plus complete whitespace-normalized plainText;
+  no summarization, truncation, or LLM rewriting occurs.
+- Preserves optional source-order breadcrumbs and classifies only links found inside
+  the selected body fragment.
+- Validates the supplied raw HTML SHA-256 before emitting provenance.
+- Routes legacy "There is no published content" placeholders and body/title fallbacks
+  to explicit review-required results instead of silently treating them as good copy.
+- Tests include two byte-identical frozen Gate-3 HTML snapshots and synthetic
+  sanitizer/link-classification edge cases.
+
+CRAWL-019 does not implement department/profile/notice/program/news extraction and
+does not complete Gate 4. Those remain later route-specific tickets.
+
 
 ## Extractor framework (CRAWL-018)
 
