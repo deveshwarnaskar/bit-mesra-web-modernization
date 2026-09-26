@@ -17,6 +17,12 @@ from bit_crawler.discovery.models import (
     validate_discovery_run_id,
 )
 from bit_crawler.discovery.orchestrator import DiscoveryOrchestrator
+from bit_crawler.discovery.status import (
+    STATUS_DB_BUSY,
+    STATUS_READY_FOR_GATE3_REVIEW,
+    format_gate3_status,
+    get_gate3_status,
+)
 from bit_crawler.http.models import LiveNetworkDisabledError
 from bit_crawler.smoke.banner import format_safety_banner
 from bit_crawler.smoke.models import SmokeConfig, validate_smoke_run_id
@@ -143,6 +149,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=500,
         help="Maximum content pages to fetch in this invocation (default: 500).",
+    )
+
+    # 3. status subcommand (CRAWL-017B)
+    status_parser = subparsers.add_parser(
+        "status",
+        help="Check offline Gate 3 discovery status and readiness without mutation.",
+    )
+    status_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to the SQLite database file.",
+    )
+    status_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        default=None,
+        help="Optional directory containing Gate 3 discovery reports to inspect.",
     )
 
     return parser
@@ -273,6 +297,41 @@ def main(argv: Sequence[str] | None = None) -> int:
         except Exception as exc:
             sys.stderr.write(f"Error: {exc}\n")
             return 1
+
+    elif args.subcommand == "status":
+        # Validate db path
+        if not args.db.exists():
+            sys.stderr.write(f"Error: --db path does not exist: {args.db}\n")
+            return 2
+        if not args.db.is_file():
+            sys.stderr.write(f"Error: --db path is not a file: {args.db}\n")
+            return 2
+
+        # Validate reports-dir if supplied
+        if args.reports_dir is not None:
+            if not args.reports_dir.exists() or not args.reports_dir.is_dir():
+                sys.stderr.write(
+                    f"Error: --reports-dir does not exist or is not a directory: "
+                    f"{args.reports_dir}\n"
+                )
+                return 2
+
+        try:
+            result = get_gate3_status(db_path=args.db, reports_dir=args.reports_dir)
+        except Exception as exc:
+            sys.stderr.write(f"Error: {exc}\n")
+            return 1
+
+        output = format_gate3_status(result)
+        sys.stdout.write(output)
+        sys.stdout.flush()
+
+        if result.status == STATUS_READY_FOR_GATE3_REVIEW:
+            return 0
+        elif result.status == STATUS_DB_BUSY:
+            return 4
+        else:
+            return 3
 
     return 0
 
