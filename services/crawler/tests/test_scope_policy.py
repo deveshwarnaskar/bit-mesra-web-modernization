@@ -454,3 +454,79 @@ def test_percent_encoded_protected_precedence_over_extension() -> None:
     assert decision.reasons == ("protected_service",)
     assert decision.raw_url == "https://bitmesra.ac.in/%6Cogin/manual.pdf"
     assert decision.normalized_url == "https://bitmesra.ac.in/%6Cogin/manual.pdf"
+
+
+# =============================================================================
+# 12. CRAWL-017A Precision & Evidence Regression Tests
+# =============================================================================
+
+
+def test_recruitment_erp_associate_slug_is_page() -> None:
+    """ERP in long human-readable slug must classify as PAGE candidate."""
+    url = (
+        "https://bitmesra.ac.in/show/recruitment/1/536/"
+        "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate"
+    )
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.PAGE
+    assert decision.action == ScopeAction.FETCH_CANDIDATE
+    assert decision.reasons == ("allowed_internal_page",)
+
+
+def test_guidelines_uploading_marks_on_erp_pdf_is_document() -> None:
+    """ERP in PDF document title must classify as DOCUMENT + REGISTER_ONLY."""
+    url = (
+        "https://bitmesra.ac.in/UploadedDocuments/adminexam/files/"
+        "Guidelines%20for%20Evaluation%20of%20Answer%20Scripts%20and%20"
+        "Uploading%20of%20Marks%20on%20ERP.pdf"
+    )
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.DOCUMENT
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("document_extension",)
+
+
+def test_mentor_batch_erp_list_xlsx_is_document() -> None:
+    """ERP in XLSX document title must classify as DOCUMENT + REGISTER_ONLY."""
+    url = (
+        "https://bitmesra.ac.in/UploadedDocuments/adminece/files/"
+        "MENTOR_2018_to_2025_Batch_ERP_LIST%20(1).xlsx"
+    )
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.DOCUMENT
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("document_extension",)
+
+
+def test_account_audit_report_png_is_asset() -> None:
+    """Account in PNG asset filename must classify as ASSET + REGISTER_ONLY."""
+    url = (
+        "https://bitmesra.ac.in/UploadedDocuments/pratyush_869/CardPage/images/"
+        "Card_th91a27099df4a4b2d9c50d4cd897e7df2TI_Account_audit_report.png"
+    )
+    decision = evaluate_scope(url)
+    assert decision.host_scope == HostScope.ALLOWED
+    assert decision.classification == UrlClassification.ASSET
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert decision.reasons == ("image_asset",)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://erpportal.bitmesra.ac.in/login.htm",
+        "http://erpportal.bitmesra.ac.in/login.htm",
+        "https://erpportal.bitmesra.ac.in/login.htm;jsessionid=CA2DC8BA1FF38008CCE421A0043865EC",
+        "https://archive.bitmesra.ac.in/Login_To_Apply_Online_8939KKjy8390kl-0o009K?advno=GO/RECTT/2025/DOC-MO",
+        "https://bitmesra.ac.in/UploadedDocuments/admictcell/files/sophos_client_win/client_auth_agent.rar",
+    ],
+)
+def test_gate3_evidence_genuine_protected_services_remain_protected(url: str) -> None:
+    """Gate-3 genuine login/auth endpoints and subdomains remain PROTECTED_SERVICE."""
+    decision = evaluate_scope(url)
+    assert decision.classification == UrlClassification.PROTECTED_SERVICE
+    assert decision.action == ScopeAction.REGISTER_ONLY
+    assert "protected_service" in decision.reasons
