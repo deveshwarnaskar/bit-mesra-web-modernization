@@ -42,8 +42,9 @@ Completed and merged:
 - CRAWL-016 — controlled live smoke crawl CLI
 - CRAWL-016A — same-invocation retry deferral and interrupt recovery hardening
 - CRAWL-016B — smoke retry/resume regression coverage and documentation
+- CRAWL-017 — resumable full discovery command (PR #40)
 
-Gate 2 crawler lane is complete. Gate 3 begins with CRAWL-017 full discovery.
+Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) is merged; live Gate 3 full discovery execution is RUNNING/IN PROGRESS (active bounded resume under run ID `gate3-2026-09-26`), not complete.
 
 ### Frontend lane
 Completed and merged:
@@ -59,31 +60,36 @@ Completed and merged:
 - WEB-008 — mobile navigation
 - WEB-009 — entity layout primitives
 - WEB-010 — review-mode shell
+- WEB-011 — fixture-driven homepage structure (PR #42)
 
-Gate 2 frontend lane is complete. Do not start WEB-011 before Gate 2 exit review.
+Gate 2 frontend lane is complete and WEB-011 is merged. Real-content frontend work remains strictly gated by reviewed Gate 3/4 evidence and contracts; no premature real-content integration.
 
 ### Mobile lane
-Architecture extension approved by project owner:
-- public mobile app will live under `apps/mobile/**`;
+Completed and merged:
+- ARCH-006 — mobile application architecture lane (PR #41)
+- MOB-001 — Expo mobile application foundation (PR #43)
+- MOB-002 — public mobile navigation shell (PR #44)
+
+Architecture controls:
+- public mobile app lives under `apps/mobile/**`;
 - Expo + React Native + strict TypeScript + Expo Router;
 - web and mobile must share the same normalized public-content source of truth;
 - no independent mobile crawler, private-system scraping, or duplicated
   institutional facts;
-- MOB-001/002 may begin as synthetic fixture-only work while Gate 3 discovery
-  completes;
-- real-content integration waits for reviewed Gate 4 contracts and Gate 6
-  normalized snapshot output.
+- mobile remains synthetic/fixture-only; real-content integration remains strictly gated by reviewed Gate 4 contracts and Gate 6 normalized snapshot output.
 
 ### Shared / platform
 Completed and merged:
 - CONTRACT-001 — shared JSON Schema foundation
+- ARCH-007 — durable project recovery ledger (PR #45)
 - INFRA-001 — GitHub Actions CI
 - INFRA-002 — author identity correction/guard
+- INFRA-004 — mobile application CI (PR #46)
 
 ## 2. Immediate execution order
 
-### Frontend — complete for Gate 2
-WEB-004 through WEB-010 are merged. Gemini must not continue to WEB-011 until Gate 2 exits.
+### Frontend and mobile status
+WEB-004 through WEB-011 are merged. ARCH-006, MOB-001, and MOB-002 are merged. Real institutional facts must not replace fixtures until crawler extraction/normalization gates establish reviewed evidence.
 
 ### Temporary crawler-worker reassignment
 Because OpenCode / Coder A is temporarily unavailable, Gemini may be reassigned **one crawler ticket at a time** as a temporary Coder A substitute.
@@ -114,7 +120,7 @@ Gate 2 temporary reassignment completed:
 10. CRAWL-016 — controlled live smoke crawl CLI
 11. CRAWL-016A/B — smoke retry/resume hardening and regression coverage
 
-Gate 3 continues the same one-ticket-at-a-time temporary crawler assignment beginning with CRAWL-017 full discovery. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
+Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged). Live Gate 3 bounded discovery is currently RUNNING/IN PROGRESS. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
 
 ## 3. Gate 2 closeout — PASS
 
@@ -144,7 +150,8 @@ Gate 2 closed on 2026-09-26 after all of the following were verified:
 - Author identity guard green;
 - Crawler CI green;
 - Contracts CI green;
-- Web CI green.
+- Web CI green;
+- Mobile CI green.
 
 ### Controlled live smoke evidence
 
@@ -169,7 +176,7 @@ Observed after the combined 50-page run:
 
 The live smoke retained the documented controls: explicit --live, 0.5 requests/second, concurrency 1, GET/HEAD only, robots policy required, no authentication/forms/persistent cookies/JavaScript, no automatic redirects, no recursive external crawl, and no document/asset bulk download.
 
-Post-merge main CI is green for Author identity guard, Crawler, Contracts, and Web.
+Post-merge main CI is green across all five active jobs: Author identity guard, Crawler, Web, Contracts, and Mobile.
 
 ## 4. After Gate 2
 
@@ -178,7 +185,7 @@ Primary objective:
 Measure the public information estate before freezing selectors, extractors, or final content schemas.
 
 Crawler:
-- CRAWL-017 full discovery command
+- CRAWL-017 full discovery command (implementation merged, live execution in progress)
 - complete seed union
 - stable terminal crawl states
 - route-family inventory
@@ -249,13 +256,11 @@ Default ownership:
 
 ## 6. Current worker allocation
 
-### Gemini
-Frontend role: Gate 2 shell work is complete. Real-content frontend work remains gated by reviewed Gate 3/4 evidence and contracts.
-
-Temporary crawler role: may execute exactly one approved CRAWL ticket at a time under the Coder A playbook and crawler path restrictions. The next assignment is CRAWL-017 after this Gate 2 closeout is merged.
+### Gemini / Antigravity
+Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Temporary crawler role executed CRAWL-017 under Coder A playbook rules.
 
 ### OpenCode / Coder A
-Standby. Do not duplicate the active Gemini crawler ticket. If reassigned, it starts only from the next unowned reviewed ticket on current main.
+Standby; OpenCode is not currently needed right now unless reassigned. Default ownership model remains preserved (Coder A: `services/crawler/**`, Coder B: `apps/web/**`, mobile: `apps/mobile/**`). If reassigned, it starts only from the next unowned reviewed ticket on current main and must not duplicate active tickets.
 
 ## 7. Current definition of success
 
@@ -290,10 +295,8 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 
 ## 9. Next action right now
 
-1. Merge this Gate 2 closeout after documentation review and green CI.
-2. Assign CRAWL-017 — full discovery command — from the resulting current main.
-3. CRAWL-017 must consume the complete locked seed union: official sitemap evidence, recon outlink destinations, homepage/manual seeds, crawler-discovered links, and redirect destinations.
-4. Run the full discovery command in controlled resumable mode until every registered in-scope page candidate reaches a stable fetched, excluded, failed, or review-required state.
-5. Generate and review the Gate 3 route-family, document, asset, external-service, template-junk, failure, malformed/review, and provenance-completeness inventories.
-6. Freeze Gate 3 evidence before CONTRACT-002/003 or route-specific extraction tickets begin.
-7. Keep frontend on fixture/review infrastructure until reviewed contracts are available; no shortening or AI rewriting of official BIT public content.
+1. Continue CRAWL-017 bounded discovery execution with the same SQLite database and run ID (`gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`) until every registered in-scope candidate reaches a stable terminal state (`pending + queued + fetching + failed_retryable == 0`).
+2. Review final Gate 3 discovery reports: route-family, document, asset, external-service, template-junk, failure, malformed/review, and provenance-completeness inventories.
+3. Verify SQLite integrity and ensure no hot journal remains after the final discovery run.
+4. Freeze Gate 3 evidence before CONTRACT-002 (entity schemas), CONTRACT-003 (snapshot envelope), or route-specific extraction tickets (CRAWL-018+) begin.
+5. Keep web and mobile strictly on synthetic fixture infrastructure until reviewed contracts are available; preserve all safety controls and no-real-content-before-evidence rules; no shortening or AI rewriting of official BIT public content.
