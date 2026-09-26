@@ -196,38 +196,44 @@ Primary objective:
 Measure the public information estate before freezing selectors, extractors, or final content schemas.
 
 Crawler:
-- CRAWL-017 full discovery command (implementation merged, live execution in progress under run id `gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`)
+- CRAWL-017 full discovery command (implementation merged, live execution complete under run id `gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`)
 - CRAWL-017A protected-service classification recovery hardening merged
 - CRAWL-017B offline read-only `bit-crawler status` command merged
 - CRAWL-017C offline read-only `bit-crawler validate-gate3` validator merged
 - CRAWL-017D terminal recognized-media protected-token precision merged
 - CRAWL-017E exhaust persistent retryable failures merged (PR #53)
 - CRAWL-017F recover smoke state before robots bootstrap merged (PR #54)
-- Current read-only status checkpoint (TRANSIENT runtime observation during active invocation):
-  - status: `RESUME_REQUIRED`
-  - total registered URLs: 15,129
-  - remaining work: 1,459
-  - fetched: 1,676
-  - pending: 167
-  - queued: 1,111
-  - fetching: 1
-  - failed_retryable: 180
-  - failed_terminal: 273
-  - review_required: 312
-  - excluded: 11,409
-  - document count: 3,543
-  - asset count: 1,184
-  - external count: 2,459
+- CRAWL-017 queue convergence is complete; final mechanical state is `READY_FOR_GATE3_REVIEW`.
+- Final verification checkpoint:
+  - run id: `gate3-2026-09-26`
+  - runtime root: `/home/dev/bit-mesra-runtime/gate3-2026-09-26`
+  - status: `READY_FOR_GATE3_REVIEW`
+  - total registered URLs: 22,091
+  - remaining work: 0
+  - fetched: 2,475
+  - pending: 0
+  - queued: 0
+  - fetching: 0
+  - failed_retryable: 0
+  - failed_terminal: 1,000 (all HTTP 404 client errors)
+  - review_required: 629 (exact decomposition: 340 retry_exhausted HTTP 500 + 278 redirects [259 x 307, 19 x 301] + 11 unexpected_content_type HTTP 200)
+  - excluded: 17,987
+  - document count: 6,195
+  - asset count: 1,439
+  - external count: 4,881
   - protected count: 5
-  - template junk candidates: 4,158
-  - provenance missing count: 0
+  - template junk candidates: 5,402
+  - provenance missing count: 0 (provenance_completeness.csv has zero data rows)
   - reports present: 13/13
   - missing reports: none
-  - queue exhausted: no
-- Note on retryable failures: The increase of `failed_retryable` (to 180) during the active invocation is EXPECTED under CRAWL-017E because retryable failures created during the current invocation are intentionally deferred. On the next invocation startup, any row at/over the 3-claim budget is moved to `REVIEW_REQUIRED` (with `error_code=retry_exhausted`) before queueing. This is not a regression.
-- Canonical closeout flow:
-  `status -> bounded resume(s) until remaining_work == 0 -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
-- Note: Gate 3 is RUNNING / NOT COMPLETE; queue exhaustion has not been reached. Do not activate CONTRACT-002/003 or CRAWL-018+.
+  - queue exhausted: yes
+- Mechanical validation result: `validate-gate3` result: `PASS` (9/9 checks passed, 0 failed, failure codes: none).
+- ARCH-011 prepares owner-review packet in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`.
+- Gate 3 is still NOT COMPLETE pending human owner review.
+- CONTRACT-002/003 and CRAWL-018+ remain blocked.
+- Canonical current flow is now:
+  `mechanical PASS -> owner evidence review -> separate Gate-3 closure/evidence-freeze ticket -> Gate 4`
+- Note: Gate 3 is NOT marked complete/closed. Do not activate CONTRACT-002/003 or CRAWL-018+.
 
 Frontend:
 - fixture-only exploration may continue where useful;
@@ -292,7 +298,7 @@ Default ownership:
 ## 6. Current worker allocation
 
 ### Gemini / Antigravity
-Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-010 durable Gate-3 hardening ledger synchronization.
+Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D/E/F) and recovery ledger sync (ARCH-009, ARCH-010) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-011: prepare final Gate 3 owner review packet (`docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`).
 
 ### OpenCode / Coder A
 Standby; OpenCode is not currently needed right now unless reassigned. Default ownership model remains preserved (Coder A: `services/crawler/**`, Coder B: `apps/web/**`, mobile: `apps/mobile/**`). If reassigned, it starts only from the next unowned reviewed ticket on current main and must not duplicate active tickets.
@@ -331,23 +337,10 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 ## 9. Next action right now
 
 Canonical Gate-3 closeout flow:
-`status -> bounded resume(s) until remaining_work == 0 -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
+`mechanical PASS -> owner evidence review -> separate Gate-3 closure/evidence-freeze ticket -> Gate 4`
 
-1. Await completion of the active bounded CRAWL-017 discovery invocation under run ID `gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`.
-2. Update local `main` to origin `main` (merge commit `dedade5`).
-3. Run strictly read-only status inspection:
-   ```bash
-   bit-crawler status \
-     --db /home/dev/bit-mesra-runtime/gate3-2026-09-26/crawler.db \
-     --reports-dir /home/dev/bit-mesra-runtime/gate3-2026-09-26/reports
-   ```
-4. If readiness status is `RESUME_REQUIRED`: resume CRAWL-017 bounded discovery execution with the same SQLite database and run ID until every registered in-scope candidate reaches a stable terminal state (`remaining_work == 0`, `pending + queued + fetching + failed_retryable == 0`).
-5. If readiness status is `READY_FOR_GATE3_REVIEW`: execute strictly read-only Gate 3 evidence consistency validator:
-   ```bash
-   bit-crawler validate-gate3 \
-     --db /home/dev/bit-mesra-runtime/gate3-2026-09-26/crawler.db \
-     --reports-dir /home/dev/bit-mesra-runtime/gate3-2026-09-26/reports
-   ```
-6. Only after mechanical PASS from `validate-gate3` and complete human evidence review may Gate 3 be marked complete/closed.
-7. Freeze Gate 3 evidence before CONTRACT-002 (entity schemas), CONTRACT-003 (snapshot envelope), or route-specific extraction tickets (CRAWL-018+) begin.
-8. Keep web and mobile strictly on synthetic fixture infrastructure until reviewed contracts are available; preserve all safety controls and no-real-content-before-evidence rules; no shortening or AI rewriting of official BIT public content.
+1. Human owner reviews the durable owner review packet in `docs/history/GATE3_OWNER_REVIEW_2026-09-26.md`.
+2. Human owner verifies and signs off on the 11-point decision matrix (A–K) covering terminal 404s, retry-exhausted 500s, redirects, unexpected binary/media types, protected service exclusions, external dependencies, route-family inventory, template junk, recon import issues, and cms.aspx inspection.
+3. Only after explicit human owner sign-off, execute a dedicated Gate-3 closure/evidence-freeze ticket to mark Gate 3 closed/PASS and authorize Gate 4.
+4. CONTRACT-002 (entity schemas), CONTRACT-003 (snapshot envelope), and route-specific extraction tickets (CRAWL-018+) remain strictly blocked until the Gate-3 closure ticket is approved and merged.
+5. Keep web and mobile strictly on synthetic fixture infrastructure until reviewed contracts are available; preserve all safety controls and no-real-content-before-evidence rules; no shortening or AI rewriting of official BIT public content.
