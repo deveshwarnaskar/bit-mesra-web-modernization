@@ -678,3 +678,62 @@ def test_claim_next_increments_exactly_once(
     assert claimed.id == url_id
     assert claimed.fetch_count == 2
     assert scheduler.get_url(url_id).fetch_count == 2
+
+
+# CRAWL-016A: invocation-scoped queueing
+
+
+def test_queue_pending_excludes_failed_retryable(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """queue_pending queues new pending work but defers retryable work."""
+    conn, _ = db_conn
+    pending_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/pending-only",
+        state=CrawlState.PENDING,
+    )
+    retry_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/retry-next-invocation",
+        state=CrawlState.FAILED_RETRYABLE,
+    )
+    scheduler = CrawlScheduler(conn)
+
+    queued = scheduler.queue_pending()
+
+    assert [record.id for record in queued] == [pending_id]
+    assert scheduler.get_url(pending_id).crawl_state == CrawlState.QUEUED
+    assert scheduler.get_url(retry_id).crawl_state == CrawlState.FAILED_RETRYABLE
+
+
+def test_queue_pending_preserves_id_order(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """queue_pending returns pending rows in deterministic URL-id order."""
+    conn, _ = db_conn
+    first = insert_url(conn, "https://bitmesra.ac.in/pending-a")
+    insert_url(
+        conn,
+        "https://bitmesra.ac.in/retry-between",
+        state=CrawlState.FAILED_RETRYABLE,
+    )
+    third = insert_url(conn, "https://bitmesra.ac.in/pending-b")
+    scheduler = CrawlScheduler(conn)
+
+    queued = scheduler.queue_pending()
+
+    assert [record.id for record in queued] == [first, third]
+
+
+@pytest.mark.parametrize("bad_limit", [0, -1, True, False, "2", 1.5])
+def test_queue_pending_rejects_invalid_limit(
+    db_conn: tuple[sqlite3.Connection, Path],
+    bad_limit: object,
+) -> None:
+    """queue_pending applies the same strict limit validation as queue_ready."""
+    conn, _ = db_conn
+    scheduler = CrawlScheduler(conn)
+
+    with pytest.raises(SchedulerValidationError, match="limit"):
+        scheduler.queue_pending(limit=bad_limit)  # type: ignore[arg-type]

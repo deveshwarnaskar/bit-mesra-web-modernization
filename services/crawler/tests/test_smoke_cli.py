@@ -1111,3 +1111,249 @@ def test_reports_written_only_if_requested(temp_crawler_env, tmp_path):
     }
     written_files = {p.name for p in reports_dir.iterdir() if p.is_file()}
     assert written_files == expected_files
+
+
+# ======================================================================
+# CRAWL-016A: retry deferral and interrupt recovery
+# ======================================================================
+
+
+def test_retryable_http_500_is_deferred_until_next_invocation(temp_crawler_env):
+    """A 500 response is claimed once and left retryable for the next run."""
+    db_path, storage_root = temp_crawler_env
+    content_calls: list[str] = []
+
+    def failing_handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        content_calls.append(str(request.url))
+        return httpx.Response(500, text="server error")
+
+    first = SmokeOrchestrator(
+        SmokeConfig(
+            db_path=db_path,
+            storage_root=storage_root,
+            run_id="retry-deferral",
+            seeds=("https://bitmesra.ac.in/retry-me",),
+            live=True,
+            max_urls=5,
+        ),
+        fetcher=make_mock_fetcher(failing_handler),
+    ).run()
+
+    assert first.content_fetch_attempts == 1
+    assert len(content_calls) == 1
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/retry-me'"
+        ).fetchone()
+        assert row == ("failed_retryable", 1)
+    finally:
+        conn.close()
+
+    def success_handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text="<html><body>recovered</body></html>",
+        )
+
+    second = SmokeOrchestrator(
+        SmokeConfig(
+            db_path=db_path,
+            storage_root=storage_root,
+            run_id="retry-deferral",
+            seeds=("https://bitmesra.ac.in/retry-me",),
+            live=True,
+            max_urls=5,
+        ),
+        fetcher=make_mock_fetcher(success_handler),
+    ).run()
+
+    assert second.fetched_count == 1
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/retry-me'"
+        ).fetchone()
+        assert row == ("fetched", 2)
+    finally:
+        conn.close()
+
+
+def test_transport_failure_not_scheduler_retried_same_invocation(temp_crawler_env):
+    """Transport retries stay inside SafeFetcher; scheduler claims the URL once."""
+    db_path, storage_root = temp_crawler_env
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        raise httpx.ConnectTimeout("offline fixture timeout")
+
+    summary = SmokeOrchestrator(
+        SmokeConfig(
+            db_path=db_path,
+            storage_root=storage_root,
+            run_id="transport-deferral",
+            seeds=("https://bitmesra.ac.in/timeout-once",),
+            live=True,
+            max_urls=5,
+        ),
+        fetcher=make_mock_fetcher(handler),
+    ).run()
+
+    assert summary.content_fetch_attempts == 1
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/timeout-once'"
+        ).fetchone()
+        assert row == ("failed_retryable", 1)
+    finally:
+        conn.close()
+
+
+def test_new_pending_child_can_fetch_same_invocation(temp_crawler_env):
+    """Newly discovered pending pages remain eligible in the current run."""
+    db_path, storage_root = temp_crawler_env
+    fetched: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        fetched.append(url)
+        if url == "https://bitmesra.ac.in/":
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/html"},
+                text='<html><body><a href="/child">Child</a></body></html>',
+            )
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text="<html><body>child</body></html>",
+        )
+
+    summary = SmokeOrchestrator(
+        SmokeConfig(
+            db_path=db_path,
+            storage_root=storage_root,
+            run_id="pending-child",
+            seeds=("https://bitmesra.ac.in/",),
+            live=True,
+            max_urls=2,
+        ),
+        fetcher=make_mock_fetcher(handler),
+    ).run()
+
+    assert fetched == [
+        "https://bitmesra.ac.in/",
+        "https://bitmesra.ac.in/child",
+    ]
+    assert summary.content_fetch_attempts == 2
+    assert summary.fetched_count == 2
+
+
+def test_keyboard_interrupt_propagates_and_next_run_recovers(temp_crawler_env):
+    """Interrupted FETCHING state is durable and recovered on the next run."""
+    db_path, storage_root = temp_crawler_env
+
+    def interrupting_handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        raise KeyboardInterrupt
+
+    interrupted = SmokeOrchestrator(
+        SmokeConfig(
+            db_path=db_path,
+            storage_root=storage_root,
+            run_id="interrupt-recovery",
+            seeds=("https://bitmesra.ac.in/interrupted-page",),
+            live=True,
+            max_urls=3,
+        ),
+        fetcher=make_mock_fetcher(interrupting_handler),
+    )
+
+    with pytest.raises(KeyboardInterrupt):
+        interrupted.run()
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/interrupted-page'"
+        ).fetchone()
+        assert row == ("fetching", 1)
+    finally:
+        conn.close()
+
+    def success_handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text="<html><body>resumed</body></html>",
+        )
+
+    resumed = SmokeOrchestrator(
+        SmokeConfig(
+            db_path=db_path,
+            storage_root=storage_root,
+            run_id="interrupt-recovery",
+            seeds=("https://bitmesra.ac.in/interrupted-page",),
+            live=True,
+            max_urls=3,
+        ),
+        fetcher=make_mock_fetcher(success_handler),
+    ).run()
+
+    assert resumed.fetched_count == 1
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/interrupted-page'"
+        ).fetchone()
+        assert row == ("fetched", 2)
+    finally:
+        conn.close()
+
+
+def test_cli_main_returns_130_for_keyboard_interrupt(
+    temp_crawler_env,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The CLI exposes a conventional nonzero interrupt exit code."""
+    db_path, storage_root = temp_crawler_env
+
+    def raise_interrupt(_self: SmokeOrchestrator):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(SmokeOrchestrator, "run", raise_interrupt)
+
+    code = main(
+        [
+            "smoke",
+            "--live",
+            "--db",
+            str(db_path),
+            "--storage-root",
+            str(storage_root),
+            "--run-id",
+            "interrupt-cli",
+            "--seed",
+            "https://bitmesra.ac.in/",
+        ]
+    )
+
+    assert code == 130
