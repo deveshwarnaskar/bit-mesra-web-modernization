@@ -420,6 +420,210 @@ def test_reconciliation_never_reopens_safety_or_terminal_exclusions(tmp_path: Pa
     conn.close()
 
 
+def test_reconciliation_protected_classification_recovery(tmp_path: Path):
+    """CRAWL-017A: Reconciliation reopens safe internal false-protected pages
+    to PENDING, corrects false-protected document/asset classifications while
+    preserving EXCLUDED, leaves true protected rows EXCLUDED, and never reopens
+    rows with durable errors or terminal/fetched states.
+    """
+    db_path = tmp_path / "rec_recovery_test.db"
+    migrate(db_path)
+    conn = connect_database(db_path)
+    registry = RegistryRepository(conn)
+    now = datetime.now(UTC)
+
+    # 1. Recoverable false-protected page (safe internal, no fetch/status/error)
+    # Expected: reopens to PENDING, classification -> PAGE
+    u_rec = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+
+    # 2. False-protected document (ERP in PDF filename)
+    # Expected: classification -> DOCUMENT, crawl_state remains EXCLUDED
+    u_doc = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/UploadedDocuments/adminexam/files/"
+            "Guidelines%20for%20Evaluation%20of%20Answer%20Scripts%20and%20"
+            "Uploading%20of%20Marks%20on%20ERP.pdf"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/UploadedDocuments/adminexam/files/"
+            "Guidelines%20for%20Evaluation%20of%20Answer%20Scripts%20and%20"
+            "Uploading%20of%20Marks%20on%20ERP.pdf"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+
+    # 3. False-protected asset (Account in PNG filename)
+    # Expected: classification -> ASSET, crawl_state remains EXCLUDED
+    u_asset = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/UploadedDocuments/pratyush_869/CardPage/images/"
+            "Card_th91a27099df4a4b2d9c50d4cd897e7df2TI_Account_audit_report.png"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/UploadedDocuments/pratyush_869/CardPage/images/"
+            "Card_th91a27099df4a4b2d9c50d4cd897e7df2TI_Account_audit_report.png"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+
+    # 4. True protected service
+    # Expected: remains PROTECTED_SERVICE and EXCLUDED
+    u_true_prot = registry.register_url(
+        raw_url="https://bitmesra.ac.in/account/login",
+        normalized_url="https://bitmesra.ac.in/account/login",
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+
+    # 5. False-protected page with durable error_code (e.g. robots_disallowed)
+    # Expected: classification -> PAGE, but crawl_state remains EXCLUDED
+    u_err = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-blocked"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-blocked"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+    conn.execute(
+        "UPDATE urls SET error_code = 'robots_disallowed' WHERE id = ?", (u_err.id,)
+    )
+
+    # 6. False-protected page with fetch history (fetch_count > 0)
+    # Expected: does NOT reopen, crawl_state remains EXCLUDED
+    u_fetched_count = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-fetched-count"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-fetched-count"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+    conn.execute("UPDATE urls SET fetch_count = 1 WHERE id = ?", (u_fetched_count.id,))
+
+    # 7. False-protected page with HTTP status
+    # Expected: does NOT reopen, crawl_state remains EXCLUDED
+    u_http_status = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-status"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-status"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.EXCLUDED,
+        seen_at=now,
+    )
+    conn.execute("UPDATE urls SET http_status = 403 WHERE id = ?", (u_http_status.id,))
+
+    # 8. Non-EXCLUDED states: FETCHED, REVIEW_REQUIRED, FAILED_TERMINAL
+    # Expected: state never reopened to PENDING
+    u_fetched = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-fetched"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-fetched"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.FETCHED,
+        seen_at=now,
+    )
+    u_review = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-review"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-review"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.REVIEW_REQUIRED,
+        seen_at=now,
+    )
+    u_term = registry.register_url(
+        raw_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-terminal"
+        ),
+        normalized_url=(
+            "https://bitmesra.ac.in/show/recruitment/1/536/"
+            "recruitment-on-a-contractual-basis-for-the-post-of-erp-associate-terminal"
+        ),
+        classification=UrlClassification.PROTECTED_SERVICE,
+        crawl_state=CrawlState.FAILED_TERMINAL,
+        seen_at=now,
+    )
+    conn.commit()
+
+    # First reconciliation pass
+    updates_count = reconcile_url_classifications(conn)
+    assert updates_count > 0
+
+    rows = {
+        r[0]: (r[1], r[2])
+        for r in conn.execute(
+            "SELECT id, classification, crawl_state FROM urls"
+        ).fetchall()
+    }
+
+    # Verify 8: reopens to PENDING
+    assert rows[u_rec.id] == ("page", "pending")
+
+    # Verify 9: document/asset updated but remain EXCLUDED
+    assert rows[u_doc.id] == ("document", "excluded")
+    assert rows[u_asset.id] == ("asset", "excluded")
+
+    # Verify 10: true protected stays EXCLUDED
+    assert rows[u_true_prot.id] == ("protected_service", "excluded")
+
+    # Verify 11: durable error or fetch/status evidence prevents reopening
+    assert rows[u_err.id] == ("page", "excluded")
+    assert rows[u_fetched_count.id] == ("page", "excluded")
+    assert rows[u_http_status.id] == ("page", "excluded")
+
+    # Verify 12: terminal/fetched/review states never reopen
+    assert rows[u_fetched.id] == ("page", "fetched")
+    assert rows[u_review.id] == ("page", "review_required")
+    assert rows[u_term.id] == ("page", "failed_terminal")
+
+    # Verify 13: second pass is idempotent (0 updates)
+    assert reconcile_url_classifications(conn) == 0
+    conn.close()
+
+
 # ======================================================================
 # 4. Recon Import Review Issues Preservation in Reports (Blocker 3)
 # ======================================================================

@@ -31,6 +31,10 @@ STYLE_FONT_EXTENSIONS: frozenset[str] = frozenset(
 
 SCRIPT_EXTENSIONS: frozenset[str] = frozenset({".js", ".mjs"})
 
+RECOGNIZED_MEDIA_EXTENSIONS: frozenset[str] = (
+    DOCUMENT_EXTENSIONS | IMAGE_EXTENSIONS | STYLE_FONT_EXTENSIONS | SCRIPT_EXTENSIONS
+)
+
 PROTECTED_TOKENS: frozenset[str] = frozenset(
     {
         "login",
@@ -86,16 +90,38 @@ def _has_protected_tokens(host: str, path: str, query: str) -> bool:
     # 2. Path tokens (inspect decoded view)
     decoded_path = unquote(path)
     segments = [s.strip() for s in decoded_path.split("/") if s.strip()]
-    for segment in segments:
+    for i, segment in enumerate(segments):
         seg_lower = segment.lower()
-        if seg_lower in PROTECTED_TOKENS:
+        seg_clean = seg_lower.split(";", 1)[0]
+        if seg_lower in PROTECTED_TOKENS or seg_clean in PROTECTED_TOKENS:
             return True
-        stem = seg_lower.rsplit(".", 1)[0] if "." in seg_lower else seg_lower
+        stem = seg_clean.rsplit(".", 1)[0] if "." in seg_clean else seg_clean
         if stem in PROTECTED_TOKENS:
             return True
-        sub_tokens = set(re.split(r"[_\-+\s]+", stem))
-        if sub_tokens & PROTECTED_TOKENS:
-            return True
+
+        # Check if terminal segment has a recognized media extension
+        is_terminal = i == len(segments) - 1
+        ext = ("." + seg_clean.rsplit(".", 1)[-1].lower()) if "." in seg_clean else ""
+        if is_terminal and ext in RECOGNIZED_MEDIA_EXTENSIONS:
+            # For a terminal segment whose extension is already a recognized
+            # DOCUMENT, IMAGE, STYLE/FONT, or SCRIPT extension, do NOT scan
+            # arbitrary delimited words inside that filename stem for protected tokens.
+            # Parent directory segments still protect normally.
+            continue
+
+        # For page-like/non-recognized-extension segments, delimited-token matching
+        # may remain only for short service-like compounds of at most 3 non-empty
+        # tokens, or compounds starting with a login/auth action.
+        sub_tokens = [t for t in re.split(r"[_\-+\s]+", stem) if t]
+        if set(sub_tokens) & PROTECTED_TOKENS:
+            if len(sub_tokens) <= 3 or sub_tokens[0] in (
+                "login",
+                "signin",
+                "sign-in",
+                "auth",
+                "oauth",
+            ):
+                return True
 
     # 3. Query tokens (inspect decoded view via parse_qsl)
     if query:
