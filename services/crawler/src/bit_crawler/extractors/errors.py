@@ -1,0 +1,23 @@
+"""Structured exception classes for the extractor framework (CRAWL-018)."""
+
+from __future__ import annotations
+
+
+class ExtractionFrameworkError(Exception):
+    """Base exception for all extractor framework errors."""
+
+
+class InvalidExtractorError(ExtractionFrameworkError):
+    """Raised when an extractor does not conform to protocol or has invalid metadata."""
+
+
+class DuplicateExtractorError(ExtractionFrameworkError):
+    """Raised when an extractor is registered with an ID that already exists."""
+
+
+class ExtractorNotFoundError(ExtractionFrameworkError):
+    """Raised when an extractor cannot be found by ID in the registry."""
+
+
+class ExtractionContractError(ExtractionFrameworkError):
+    """Raised when extraction output violates contract invariants or provenance."""

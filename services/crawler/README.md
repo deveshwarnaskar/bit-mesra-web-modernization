@@ -3,10 +3,10 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-016 complete.**
+Status: **CRAWL-001 through CRAWL-018 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
-explicit `--live` flag).
+explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
 The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
@@ -573,6 +573,44 @@ Upon completion or pause, writes 13 byte-deterministic reports directly into `--
 12. `provenance_completeness.csv` — Audit log of any URLs missing provenance in `discoveries` (empty/header-only in clean runs).
 13. `discovered_urls.csv` — Complete master inventory of all discovered URLs with classifications, crawl states, first/last seen timestamps, and fetch counts.
 
+## Extractor framework (CRAWL-018)
+
+`bit_crawler.extractors` provides the deterministic, offline foundation for content
+extraction before route-specific parsing begins in CRAWL-019+.
+
+- **Deterministic offline framework**: Pure Python execution with zero live network
+  requests, zero database operations or migrations, zero CLI commands, and zero ERP/auth handling.
+- **Pydantic models**: `pydantic>=2.9,<3` enforces strict runtime type validation, frozen
+  immutability, and alias-based JSON serialization for extraction inputs and outputs.
+- **ExtractionSource model**: Immutable container for raw extraction evidence (`source_url`,
+  `source_snapshot_id`, `source_sha256`, `raw_html`, and optional `route_family`). Preserves
+  caller URL spelling, hex hash casing, and raw HTML bytes without normalization or mutation.
+- **Mandatory source provenance**: `SourceProvenance` and `build_source_provenance()` mirror the
+  canonical `common.schema.json` `sourceProvenance` contract. Requires caller-injected, timezone-aware
+  timestamps and serializes exactly to contract camelCase keys (`sourceUrl`, `sourceSnapshotId`,
+  `sourceSha256`, `extractedAt`, `extractorId`, `extractorVersion`, `verification`).
+- **Confidence & review state semantics**: Explicit pipeline quality metadata (`ExtractionConfidence`:
+  `high`, `medium`, `low`; `ExtractionReviewState`: `accepted`, `review-required`). Enforces strict
+  invariants: `accepted` results must have zero review reasons; `review-required` must supply at
+  least one non-empty machine-readable reason. Review states are never inferred from arbitrary thresholds.
+- **ExtractionResult model**: Immutable result holding the canonical `EntityType`, the owned normalized
+  entity payload mapping with required provenance, quality confidence, and review state. `to_contract_dict()`
+  provides deep JSON-compatible copies preventing caller mutation from altering internal state.
+- **Extractor protocol & base class**: `ExtractorProtocol` runtime-checkable interface defining
+  metadata (`extractor_id`, `extractor_version`, `entity_type`) and `extract(source, *, extracted_at)`.
+  `BaseExtractor` provides reusable provenance boilerplate reduction without HTML parsing or guessing.
+- **Deterministic extractor registry**: `ExtractorRegistry` manages extractors in deterministic
+  registration order, rejects duplicate IDs and malformed extractors, delegates extraction, and verifies
+  result contracts (validating that emitted `entity_type` and provenance metadata match registered
+  extractor identity and input source).
+- **Canonical contracts remain read-only**: Shared JSON Schemas in `packages/contracts` remain the
+  immutable single source of truth. The crawler framework validates against them offline without redefining
+  or mutating contract schemas.
+- **No route parsing or LLM rewriting**: CRAWL-018 establishes framework architecture only; actual
+  route-specific HTML extraction begins in CRAWL-019+. Official text is never rewritten by an LLM.
+- **Downstream consumers**: Web and mobile lanes consume normalized content downstream through the
+  snapshot exporter (CRAWL-025).
+
 ## Requirements
 
 - Python 3.12 or newer
@@ -608,8 +646,7 @@ pytest
 
 ## Notes
 
-- Runtime dependencies `httpx`, `beautifulsoup4`, and `lxml` are declared;
-  `pydantic` will be added by the tickets that require it.
+- Runtime dependencies `httpx`, `beautifulsoup4`, `lxml`, and `pydantic` are declared.
 - Live network access is disabled by default. CRAWL-009 introduces controlled
   HTTP capability only when explicitly enabled through validated FetchConfig;
   automated tests make no live network requests.
@@ -626,6 +663,7 @@ pytest
   scheduler (`bit_crawler.scheduler`) is pure, deterministic, and offline;
   URL classification registry (`bit_crawler.classification`) is pure, deterministic, and offline;
   discovery reports (`bit_crawler.reports`) are pure, deterministic, and offline;
-  crawl orchestration and live smoke command belong to CRAWL-016+.
+  crawl orchestration and live smoke command belong to CRAWL-016+;
+  extractor framework (`bit_crawler.extractors`) is pure, deterministic, and offline.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
