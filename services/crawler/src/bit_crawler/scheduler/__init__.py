@@ -8,12 +8,17 @@ from bit_crawler.scheduler.errors import (
     SchedulerNotFoundError,
     SchedulerValidationError,
 )
-from bit_crawler.scheduler.scheduler import ALLOWED_TRANSITIONS, CrawlScheduler
+from bit_crawler.scheduler.scheduler import (
+    ALLOWED_TRANSITIONS,
+    MAX_SCHEDULER_FETCH_CLAIMS,
+    CrawlScheduler,
+)
 
 __all__ = [
     "ALLOWED_TRANSITIONS",
     "CrawlScheduler",
     "InvalidStateTransitionError",
+    "MAX_SCHEDULER_FETCH_CLAIMS",
     "SchedulerError",
     "SchedulerNotFoundError",
     "SchedulerValidationError",

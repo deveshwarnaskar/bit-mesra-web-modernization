@@ -1115,6 +1115,234 @@ def test_retryable_failure_deferred_to_subsequent_invocation(test_env):
     assert summary2.queue_exhausted is True
 
 
+def test_discovery_persistent_500_exhaustion(test_env):
+    """17-19. Persistent 500 across 3 invocations exhausts on 4th invocation:
+
+    - fetch_count reaches 3 across 3 failed invocations
+    - 4th invocation: URL becomes review_required without being fetched
+    - failed_retryable becomes 0, review_required incremented
+    - queue_exhausted becomes True when only remaining nonterminal work was at budget
+    """
+    db_path, storage_root, evidence_dir, reports_dir = test_env
+
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url><loc>https://bitmesra.ac.in/</loc></url>\n"
+        "</urlset>\n"
+    )
+    ev_dir = build_test_evidence(
+        test_env[0].parent,
+        sitemap=sitemap,
+        outlinks="Source,Destination\n",
+    )
+
+    content_calls: list[str] = []
+
+    def handler_fail(request: httpx.Request) -> httpx.Response:
+        url_str = str(request.url)
+        if url_str == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        content_calls.append(url_str)
+        return httpx.Response(500, text="Persistent 500 Error")
+
+    config = DiscoveryConfig(
+        live=True,
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="disc-exhaust-01",
+        evidence_dir=ev_dir,
+        reports_dir=reports_dir,
+        max_pages_per_invocation=10,
+    )
+
+    # Invocations 1, 2, 3: fail with 500
+    for i in range(1, 4):
+        summary = DiscoveryOrchestrator(
+            config, fetcher=make_mock_fetcher(handler_fail)
+        ).run()
+        assert summary.content_attempts_this_invocation == 1
+        assert summary.failed_retryable == 1
+        assert summary.review_required == 0
+        assert summary.queue_exhausted is False
+        assert len(content_calls) == i
+
+    # Invocation 4: startup exhaustion moves it to review_required
+    summary4 = DiscoveryOrchestrator(
+        config, fetcher=make_mock_fetcher(handler_fail)
+    ).run()
+    assert summary4.content_attempts_this_invocation == 0
+    assert len(content_calls) == 3  # not called in 4th invocation
+    assert summary4.failed_retryable == 0
+    assert summary4.review_required == 1
+    assert summary4.queue_exhausted is True
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code, error_detail FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/'"
+        ).fetchone()
+        assert row[0] == "review_required"
+        assert row[1] == 3
+        assert row[2] == "retry_exhausted"
+        assert "budget=3" in row[3]
+        assert "after 3 scheduler claims" in row[3]
+    finally:
+        conn.close()
+
+
+def test_discovery_retryable_at_fetch_count_2_recovers(test_env):
+    """20. A retryable row at fetch_count=2 is attempted and recovers."""
+    db_path, storage_root, evidence_dir, reports_dir = test_env
+
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url><loc>https://bitmesra.ac.in/</loc></url>\n"
+        "</urlset>\n"
+    )
+    ev_dir = build_test_evidence(
+        test_env[0].parent,
+        sitemap=sitemap,
+        outlinks="Source,Destination\n",
+    )
+
+    def handler_fail(request: httpx.Request) -> httpx.Response:
+        url_str = str(request.url)
+        if url_str == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        return httpx.Response(500, text="Fail")
+
+    config = DiscoveryConfig(
+        live=True,
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="disc-recover-count2",
+        evidence_dir=ev_dir,
+        reports_dir=reports_dir,
+        max_pages_per_invocation=10,
+    )
+
+    # Invocations 1 and 2: fail
+    DiscoveryOrchestrator(config, fetcher=make_mock_fetcher(handler_fail)).run()
+    summary2 = DiscoveryOrchestrator(
+        config, fetcher=make_mock_fetcher(handler_fail)
+    ).run()
+    assert summary2.failed_retryable == 1
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/'"
+        ).fetchone()
+        assert row == ("failed_retryable", 2)
+    finally:
+        conn.close()
+
+    # Invocation 3: recovers successfully
+    def handler_ok(request: httpx.Request) -> httpx.Response:
+        url_str = str(request.url)
+        if url_str == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/html; charset=utf-8"},
+            text="<html><body>Recovered on claim 3</body></html>",
+        )
+
+    summary3 = DiscoveryOrchestrator(
+        config, fetcher=make_mock_fetcher(handler_ok)
+    ).run()
+    assert summary3.content_attempts_this_invocation == 1
+    assert summary3.fetched == 1
+    assert summary3.failed_retryable == 0
+    assert summary3.queue_exhausted is True
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/'"
+        ).fetchone()
+        assert row == ("fetched", 3)
+    finally:
+        conn.close()
+
+
+def test_discovery_interrupted_fetching_at_budget_exhausts(test_env):
+    """21. Interrupted FETCHING row at budget recovers to FAILED_RETRYABLE,
+
+    then startup exhaustion transitions it to REVIEW_REQUIRED instead of requeueing.
+    """
+    db_path, storage_root, evidence_dir, reports_dir = test_env
+
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url><loc>https://bitmesra.ac.in/</loc></url>\n"
+        "</urlset>\n"
+    )
+    ev_dir = build_test_evidence(
+        test_env[0].parent,
+        sitemap=sitemap,
+        outlinks="Source,Destination\n",
+    )
+
+    migrate(db_path)
+    conn = connect_database(db_path)
+    try:
+        conn.execute(
+            "INSERT INTO urls (raw_url, normalized_url, scheme, host, path, query, "
+            "classification, crawl_state, fetch_count, first_seen_at, last_seen_at) "
+            "VALUES ('https://bitmesra.ac.in/', 'https://bitmesra.ac.in/', 'https', "
+            "'bitmesra.ac.in', '/', '', 'page', 'fetching', 3, "
+            "'2026-09-26T12:00:00Z', '2026-09-26T12:00:00Z')"
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    content_called = False
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal content_called
+        url_str = str(request.url)
+        if url_str == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        content_called = True
+        return httpx.Response(200, text="<html><body>ok</body></html>")
+
+    config = DiscoveryConfig(
+        live=True,
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="disc-interrupted-exhaust",
+        evidence_dir=ev_dir,
+        reports_dir=reports_dir,
+        max_pages_per_invocation=10,
+    )
+
+    summary = DiscoveryOrchestrator(config, fetcher=make_mock_fetcher(handler)).run()
+
+    assert content_called is False
+    assert summary.content_attempts_this_invocation == 0
+    assert summary.failed_retryable == 0
+    assert summary.review_required == 1
+    assert summary.queue_exhausted is True
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/'"
+        ).fetchone()
+        assert row == ("review_required", 3, "retry_exhausted")
+    finally:
+        conn.close()
+
+
 def test_interruption_ctrl_c_exits_130_and_recovers(test_env):
     """KeyboardInterrupt during fetch is caught and state recovered on next run."""
     db_path, storage_root, evidence_dir, reports_dir = test_env

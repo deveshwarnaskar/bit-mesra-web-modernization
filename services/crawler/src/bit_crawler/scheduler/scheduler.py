@@ -29,9 +29,13 @@ URL_COLUMNS = (
     "first_seen_at, last_seen_at, fetched_at, fetch_count, error_code, error_detail"
 )
 
+MAX_SCHEDULER_FETCH_CLAIMS: int = 3
+
 ALLOWED_TRANSITIONS: dict[CrawlState, frozenset[CrawlState]] = {
     CrawlState.PENDING: frozenset({CrawlState.QUEUED}),
-    CrawlState.FAILED_RETRYABLE: frozenset({CrawlState.QUEUED}),
+    CrawlState.FAILED_RETRYABLE: frozenset(
+        {CrawlState.QUEUED, CrawlState.REVIEW_REQUIRED}
+    ),
     CrawlState.QUEUED: frozenset({CrawlState.FETCHING}),
     CrawlState.FETCHING: frozenset(
         {
@@ -213,6 +217,59 @@ class CrawlScheduler:
                 f"WHERE id IN ({placeholders})",
                 ids,
             )
+            updated_rows = cursor.execute(
+                f"SELECT {URL_COLUMNS} FROM urls WHERE id IN ({placeholders}) "
+                "ORDER BY id ASC",
+                ids,
+            ).fetchall()
+            self._connection.execute("COMMIT")
+            return tuple(_build_url_record(r) for r in updated_rows)
+        except Exception:
+            self._connection.execute("ROLLBACK")
+            raise
+
+    def exhaust_retryable(
+        self,
+        max_fetch_claims: int = MAX_SCHEDULER_FETCH_CLAIMS,
+    ) -> tuple[UrlRecord, ...]:
+        """Transition FAILED_RETRYABLE URLs at or over claim budget to REVIEW_REQUIRED.
+
+        Does not alter fetch_count or HTTP outcome attributes. Returns transitioned
+        UrlRecords in ascending id order. Idempotent on repeated calls.
+        """
+        validated_budget = _validate_positive_int(max_fetch_claims, "max_fetch_claims")
+        cursor = self._connection.cursor()
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            rows = cursor.execute(
+                "SELECT id, fetch_count, error_code, error_detail FROM urls "
+                "WHERE crawl_state = 'failed_retryable' AND fetch_count >= ? "
+                "ORDER BY id ASC",
+                (validated_budget,),
+            ).fetchall()
+            if not rows:
+                self._connection.execute("COMMIT")
+                return ()
+
+            for r in rows:
+                url_id, fetch_count, old_error_code, old_error_detail = r
+                last_code = old_error_code if old_error_code is not None else "none"
+                last_detail = (
+                    old_error_detail if old_error_detail is not None else "none"
+                )
+                detail = (
+                    f"Retry budget exhausted after {fetch_count} scheduler claims "
+                    f"(budget={validated_budget}); last_error={last_code}; "
+                    f"last_detail={last_detail}"
+                )
+                cursor.execute(
+                    "UPDATE urls SET crawl_state = 'review_required', "
+                    "error_code = ?, error_detail = ? WHERE id = ?",
+                    ("retry_exhausted", detail, url_id),
+                )
+
+            ids = [r[0] for r in rows]
+            placeholders = ",".join("?" for _ in ids)
             updated_rows = cursor.execute(
                 f"SELECT {URL_COLUMNS} FROM urls WHERE id IN ({placeholders}) "
                 "ORDER BY id ASC",
@@ -406,4 +463,8 @@ class CrawlScheduler:
         )
 
 
-__all__ = ["ALLOWED_TRANSITIONS", "CrawlScheduler"]
+__all__ = [
+    "ALLOWED_TRANSITIONS",
+    "CrawlScheduler",
+    "MAX_SCHEDULER_FETCH_CLAIMS",
+]

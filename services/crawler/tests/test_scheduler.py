@@ -11,6 +11,7 @@ import pytest
 from bit_crawler.db import connect_database, migrate
 from bit_crawler.registry.enums import CrawlState
 from bit_crawler.scheduler import (
+    MAX_SCHEDULER_FETCH_CLAIMS,
     CrawlScheduler,
     InvalidStateTransitionError,
     SchedulerNotFoundError,
@@ -737,3 +738,285 @@ def test_queue_pending_rejects_invalid_limit(
 
     with pytest.raises(SchedulerValidationError, match="limit"):
         scheduler.queue_pending(limit=bad_limit)  # type: ignore[arg-type]
+
+
+# ======================================================================
+# CRAWL-017E: Retry exhaustion tests
+# ======================================================================
+
+
+def test_max_scheduler_fetch_claims_constant() -> None:
+    """1. MAX_SCHEDULER_FETCH_CLAIMS == 3."""
+    assert MAX_SCHEDULER_FETCH_CLAIMS == 3
+
+
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_failed_retryable_below_budget_not_exhausted(
+    db_conn: tuple[sqlite3.Connection, Path],
+    count: int,
+) -> None:
+    """2. FAILED_RETRYABLE fetch_count 0, 1, 2 are NOT exhausted."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        f"https://bitmesra.ac.in/retryable-{count}",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=count,
+        error_code="http_server_error",
+        error_detail="HTTP 500",
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert exhausted == ()
+    rec = scheduler.get_url(url_id)
+    assert rec.crawl_state == CrawlState.FAILED_RETRYABLE
+    assert rec.fetch_count == count
+    assert rec.error_code == "http_server_error"
+    assert rec.error_detail == "HTTP 500"
+
+
+def test_failed_retryable_at_budget_exhausted(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """3. FAILED_RETRYABLE fetch_count 3 is transitioned to REVIEW_REQUIRED."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/retryable-3",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=3,
+        error_code="http_server_error",
+        error_detail="HTTP 500",
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert len(exhausted) == 1
+    assert exhausted[0].id == url_id
+    assert exhausted[0].crawl_state == CrawlState.REVIEW_REQUIRED
+
+
+@pytest.mark.parametrize("count", [4, 5, 6])
+def test_failed_retryable_over_budget_exhausted(
+    db_conn: tuple[sqlite3.Connection, Path],
+    count: int,
+) -> None:
+    """4. FAILED_RETRYABLE fetch_count 4,5,6 are transitioned to REVIEW_REQUIRED."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        f"https://bitmesra.ac.in/retryable-{count}",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=count,
+        error_code="http_server_error",
+        error_detail="HTTP 500",
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert len(exhausted) == 1
+    assert exhausted[0].id == url_id
+    assert exhausted[0].crawl_state == CrawlState.REVIEW_REQUIRED
+
+
+def test_transitioned_row_attributes_and_evidence(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """5. Transitioned row keeps count, sets retry_exhausted, details evidence."""
+    conn, _ = db_conn
+    target_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/evidence-test",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=3,
+        error_code="http_server_error",
+        error_detail="HTTP 500",
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable(max_fetch_claims=3)
+    assert len(exhausted) == 1
+    rec = exhausted[0]
+    assert rec.id == target_id
+    assert rec.fetch_count == 3
+    assert rec.error_code == "retry_exhausted"
+    assert "budget=3" in rec.error_detail
+    assert "after 3 scheduler claims" in rec.error_detail
+    assert "last_error=http_server_error" in rec.error_detail
+    assert "last_detail=HTTP 500" in rec.error_detail
+
+    # Also test with missing prior error_code/detail
+    target_id2 = insert_url(
+        conn,
+        "https://bitmesra.ac.in/evidence-test-no-prior",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=4,
+    )
+    exhausted2 = scheduler.exhaust_retryable(max_fetch_claims=3)
+    assert len(exhausted2) == 1
+    rec2 = exhausted2[0]
+    assert rec2.id == target_id2
+    assert rec2.fetch_count == 4
+    assert rec2.error_code == "retry_exhausted"
+    assert "budget=3" in rec2.error_detail
+    assert "after 4 scheduler claims" in rec2.error_detail
+    assert "last_error=none" in rec2.error_detail
+    assert "last_detail=none" in rec2.error_detail
+
+
+def test_exhaustion_order_ascending_id(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """6. exhaustion order is ascending id."""
+    conn, _ = db_conn
+    id1 = insert_url(
+        conn,
+        "https://bitmesra.ac.in/exhaust-1",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=3,
+    )
+    id2 = insert_url(
+        conn,
+        "https://bitmesra.ac.in/exhaust-2",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=5,
+    )
+    id3 = insert_url(
+        conn,
+        "https://bitmesra.ac.in/exhaust-3",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=4,
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert [r.id for r in exhausted] == [id1, id2, id3]
+
+
+def test_exhaustion_is_idempotent(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """7. second exhaustion call is idempotent/no-op."""
+    conn, _ = db_conn
+    insert_url(
+        conn,
+        "https://bitmesra.ac.in/exhaust-idem",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=3,
+    )
+    scheduler = CrawlScheduler(conn)
+    first = scheduler.exhaust_retryable()
+    assert len(first) == 1
+    second = scheduler.exhaust_retryable()
+    assert second == ()
+
+
+@pytest.mark.parametrize(
+    "other_state",
+    [
+        CrawlState.PENDING,
+        CrawlState.QUEUED,
+        CrawlState.FETCHING,
+        CrawlState.FETCHED,
+        CrawlState.FAILED_TERMINAL,
+        CrawlState.REVIEW_REQUIRED,
+        CrawlState.EXCLUDED,
+    ],
+)
+def test_other_states_not_touched(
+    db_conn: tuple[sqlite3.Connection, Path],
+    other_state: CrawlState,
+) -> None:
+    """8. Non-failed_retryable states are not touched by exhaustion."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        f"https://bitmesra.ac.in/{other_state.value}",
+        state=other_state,
+        fetch_count=5,
+        fetched_at=(
+            "2026-09-26T12:00:00Z" if other_state == CrawlState.FETCHED else None
+        ),
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert exhausted == ()
+    rec = scheduler.get_url(url_id)
+    assert rec.crawl_state == other_state
+    assert rec.fetch_count == 5
+
+
+@pytest.mark.parametrize("bad_budget", [0, -1, True, False, "3", 3.0, None])
+def test_bad_max_fetch_claims_rejected(
+    db_conn: tuple[sqlite3.Connection, Path],
+    bad_budget: object,
+) -> None:
+    """9. bad max_fetch_claims values (0, negative, bool, non-int) are rejected."""
+    conn, _ = db_conn
+    scheduler = CrawlScheduler(conn)
+    with pytest.raises(SchedulerValidationError, match="max_fetch_claims"):
+        scheduler.exhaust_retryable(max_fetch_claims=bad_budget)  # type: ignore[arg-type]
+
+
+def test_recover_interrupted_then_exhaust(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """10. Interrupted FETCHING row with count 3 recovers then exhausts."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/crashed-url",
+        state=CrawlState.FETCHING,
+        fetch_count=3,
+        error_code=None,
+    )
+    scheduler = CrawlScheduler(conn)
+    recovered = scheduler.recover_interrupted()
+    assert len(recovered) == 1
+    assert recovered[0].id == url_id
+    assert recovered[0].crawl_state == CrawlState.FAILED_RETRYABLE
+    assert recovered[0].fetch_count == 3
+
+    exhausted = scheduler.exhaust_retryable()
+    assert len(exhausted) == 1
+    assert exhausted[0].id == url_id
+    assert exhausted[0].crawl_state == CrawlState.REVIEW_REQUIRED
+    assert exhausted[0].fetch_count == 3
+    assert exhausted[0].error_code == "retry_exhausted"
+
+
+def test_queue_ready_queues_retryable_below_budget(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """11. queue_ready still queues a retryable row below budget."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/below-budget",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=2,
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert exhausted == ()
+    queued = scheduler.queue_ready()
+    assert len(queued) == 1
+    assert queued[0].id == url_id
+    assert queued[0].crawl_state == CrawlState.QUEUED
+
+
+def test_exhausted_row_cannot_be_queued_after_preprocessing(
+    db_conn: tuple[sqlite3.Connection, Path],
+) -> None:
+    """12. An exhausted row cannot be queued after preprocessing."""
+    conn, _ = db_conn
+    url_id = insert_url(
+        conn,
+        "https://bitmesra.ac.in/at-budget",
+        state=CrawlState.FAILED_RETRYABLE,
+        fetch_count=3,
+    )
+    scheduler = CrawlScheduler(conn)
+    exhausted = scheduler.exhaust_retryable()
+    assert len(exhausted) == 1
+    assert exhausted[0].crawl_state == CrawlState.REVIEW_REQUIRED
+    queued = scheduler.queue_ready()
+    assert queued == ()
+    rec = scheduler.get_url(url_id)
+    assert rec.crawl_state == CrawlState.REVIEW_REQUIRED

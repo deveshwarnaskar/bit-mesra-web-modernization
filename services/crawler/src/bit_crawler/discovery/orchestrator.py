@@ -210,6 +210,9 @@ class DiscoveryOrchestrator:
         # 4d. Reconcile classifications across the entire registry OFFLINE
         reconcile_url_classifications(connection)
 
+        # 4e. Exhaust persistent retryable failures before network activity and queueing
+        scheduler.exhaust_retryable()
+
         # 5. Robots bootstrap (NETWORK)
         robots_decision = bootstrap_robots(fetcher)
         if robots_decision.action not in (
