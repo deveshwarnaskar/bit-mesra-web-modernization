@@ -1512,3 +1512,251 @@ def test_cli_main_returns_130_for_keyboard_interrupt(
     )
 
     assert code == 130
+
+
+# ======================================================================
+# CRAWL-017F: smoke startup recovery before robots bootstrap
+# ======================================================================
+
+
+def test_prior_fetching_row_recovered_before_robots_429_stop(temp_crawler_env):
+    """Prior FETCHING row with fetch_count=1 is recovered before robots 429 stops.
+
+    Row is recovered to FAILED_RETRYABLE and no content URL is requested.
+    """
+    db_path, storage_root = temp_crawler_env
+    migrate(db_path)
+    conn = connect_database(db_path)
+    reg = RegistryRepository(conn)
+    rec = reg.register_url(
+        "https://bitmesra.ac.in/crashed-fetching-1",
+        "https://bitmesra.ac.in/crashed-fetching-1",
+        classification=UrlClassification.PAGE,
+        crawl_state=CrawlState.FETCHING,
+    )
+    conn.execute("UPDATE urls SET fetch_count = 1 WHERE id = ?", (rec.id,))
+    conn.commit()
+    conn.close()
+
+    content_requested = False
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal content_requested
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(429, text="Too Many Requests")
+        content_requested = True
+        return httpx.Response(200, text="content")
+
+    config = SmokeConfig(
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="smoke-recovery-429-budget1",
+        seeds=("https://bitmesra.ac.in/crashed-fetching-1",),
+        live=True,
+        max_urls=5,
+    )
+    summary = SmokeOrchestrator(config, fetcher=make_mock_fetcher(handler)).run()
+
+    # Robots stop condition met; no content attempted
+    assert "Robots stop condition" in summary.stop_reason
+    assert summary.content_fetch_attempts == 0
+    assert not content_requested
+
+    # Row is recovered to FAILED_RETRYABLE and fetch_count remains 1
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/crashed-fetching-1'"
+        ).fetchone()
+        assert row == ("failed_retryable", 1)
+    finally:
+        conn.close()
+
+
+def test_prior_fetching_row_exhausted_before_robots_429_stop(temp_crawler_env):
+    """Prior FETCHING row (count=3) is recovered and exhausted before robots 429.
+
+    recover_interrupted sets FAILED_RETRYABLE, exhaust_retryable sets REVIEW_REQUIRED.
+    """
+    db_path, storage_root = temp_crawler_env
+    migrate(db_path)
+    conn = connect_database(db_path)
+    reg = RegistryRepository(conn)
+    rec = reg.register_url(
+        "https://bitmesra.ac.in/crashed-fetching-3",
+        "https://bitmesra.ac.in/crashed-fetching-3",
+        classification=UrlClassification.PAGE,
+        crawl_state=CrawlState.FETCHING,
+    )
+    conn.execute(
+        "UPDATE urls SET fetch_count = 3, error_code = 'prior_error', "
+        "error_detail = 'prior_detail' WHERE id = ?",
+        (rec.id,),
+    )
+    conn.commit()
+    conn.close()
+
+    content_requested = False
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal content_requested
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(429, text="Too Many Requests")
+        content_requested = True
+        return httpx.Response(200, text="content")
+
+    config = SmokeConfig(
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="smoke-recovery-429-exhaust",
+        seeds=("https://bitmesra.ac.in/crashed-fetching-3",),
+        live=True,
+        max_urls=5,
+    )
+    summary = SmokeOrchestrator(config, fetcher=make_mock_fetcher(handler)).run()
+
+    # Robots stop condition met; no content attempted
+    assert "Robots stop condition" in summary.stop_reason
+    assert summary.content_fetch_attempts == 0
+    assert not content_requested
+
+    # Row was recovered to FAILED_RETRYABLE, then exhausted to REVIEW_REQUIRED
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code, error_detail FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/crashed-fetching-3'"
+        ).fetchone()
+        assert row[0] == "review_required"
+        assert row[1] == 3
+        assert row[2] == "retry_exhausted"
+        assert "budget=3" in row[3]
+    finally:
+        conn.close()
+
+
+def test_prior_fetching_row_exhausted_before_robots_500_stop(temp_crawler_env):
+    """Prior FETCHING row (count=3) is recovered and exhausted before robots 5xx.
+
+    Ensures at-budget row transitions to REVIEW_REQUIRED when robots returns 5xx.
+    """
+    db_path, storage_root = temp_crawler_env
+    migrate(db_path)
+    conn = connect_database(db_path)
+    reg = RegistryRepository(conn)
+    rec = reg.register_url(
+        "https://bitmesra.ac.in/crashed-fetching-500",
+        "https://bitmesra.ac.in/crashed-fetching-500",
+        classification=UrlClassification.PAGE,
+        crawl_state=CrawlState.FETCHING,
+    )
+    conn.execute(
+        "UPDATE urls SET fetch_count = 3, error_code = 'prior_500', "
+        "error_detail = 'prior_500_detail' WHERE id = ?",
+        (rec.id,),
+    )
+    conn.commit()
+    conn.close()
+
+    content_requested = False
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal content_requested
+        if str(request.url) == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(500, text="Internal Server Error")
+        content_requested = True
+        return httpx.Response(200, text="content")
+
+    config = SmokeConfig(
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="smoke-recovery-500-exhaust",
+        seeds=("https://bitmesra.ac.in/crashed-fetching-500",),
+        live=True,
+        max_urls=5,
+    )
+    summary = SmokeOrchestrator(config, fetcher=make_mock_fetcher(handler)).run()
+
+    # Robots stop condition met; no content attempted
+    assert "Robots stop condition" in summary.stop_reason
+    assert summary.content_fetch_attempts == 0
+    assert not content_requested
+
+    # Row was recovered to FAILED_RETRYABLE, then exhausted to REVIEW_REQUIRED
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count, error_code, error_detail FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/crashed-fetching-500'"
+        ).fetchone()
+        assert row[0] == "review_required"
+        assert row[1] == 3
+        assert row[2] == "retry_exhausted"
+        assert "budget=3" in row[3]
+    finally:
+        conn.close()
+
+
+def test_successful_robots_recovers_queues_and_processes_seeds_and_content(
+    temp_crawler_env,
+):
+    """Successful robots path recovers interrupted rows and processes content."""
+    db_path, storage_root = temp_crawler_env
+    migrate(db_path)
+    conn = connect_database(db_path)
+    reg = RegistryRepository(conn)
+    rec = reg.register_url(
+        "https://bitmesra.ac.in/interrupted-prior",
+        "https://bitmesra.ac.in/interrupted-prior",
+        classification=UrlClassification.PAGE,
+        crawl_state=CrawlState.FETCHING,
+    )
+    conn.execute("UPDATE urls SET fetch_count = 1 WHERE id = ?", (rec.id,))
+    conn.commit()
+    conn.close()
+
+    requested_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url == "https://bitmesra.ac.in/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        requested_urls.append(url)
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text="<html><body>Hello recovered world</body></html>",
+        )
+
+    config = SmokeConfig(
+        db_path=db_path,
+        storage_root=storage_root,
+        run_id="smoke-recovery-success",
+        seeds=("https://bitmesra.ac.in/new-seed",),
+        live=True,
+        max_urls=5,
+    )
+    summary = SmokeOrchestrator(config, fetcher=make_mock_fetcher(handler)).run()
+
+    # Both the recovered prior URL and the new seed are processed
+    assert "https://bitmesra.ac.in/interrupted-prior" in requested_urls
+    assert "https://bitmesra.ac.in/new-seed" in requested_urls
+    assert summary.successful_snapshots == 2
+    assert summary.content_fetch_attempts == 2
+
+    conn = connect_database(db_path)
+    try:
+        row = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/interrupted-prior'"
+        ).fetchone()
+        assert row == ("fetched", 2)
+
+        row_seed = conn.execute(
+            "SELECT crawl_state, fetch_count FROM urls "
+            "WHERE normalized_url = 'https://bitmesra.ac.in/new-seed'"
+        ).fetchone()
+        assert row_seed == ("fetched", 1)
+    finally:
+        conn.close()
