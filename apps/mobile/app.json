@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "BIT Mesra Modernization Prototype",
+    "slug": "bit-mesra-modernization-prototype",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "scheme": "bitmesra-modernization",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f8fafc"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype"
+    },
+    "android": {
+      "package": "com.deveshwarnaskar.bitmesraprototype",
+      "adaptiveIcon": {
+        "backgroundColor": "#f8fafc",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "prototype": true,
+      "contentMode": "synthetic-fixtures"
+    }
+  }
+}
