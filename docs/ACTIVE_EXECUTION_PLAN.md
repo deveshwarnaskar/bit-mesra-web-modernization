@@ -43,8 +43,12 @@ Completed and merged:
 - CRAWL-016A — same-invocation retry deferral and interrupt recovery hardening
 - CRAWL-016B — smoke retry/resume regression coverage and documentation
 - CRAWL-017 — resumable full discovery command (PR #40)
+- CRAWL-017A — protected-service classification recovery hardening (PR #48)
+- CRAWL-017B — offline Gate 3 status command (PR #49)
+- CRAWL-017C — Gate 3 evidence consistency validator (PR #50)
+- CRAWL-017D — terminal recognized-media protected-token precision (PR #51)
 
-Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) is merged; live Gate 3 full discovery execution is RUNNING/IN PROGRESS (active bounded resume under run ID `gate3-2026-09-26`), not complete.
+Gate 2 crawler lane is complete. Gate 3 full discovery implementation (CRAWL-017) and hardening/readiness tooling (CRAWL-017A/B/C/D) are merged; live Gate 3 full discovery execution is RUNNING/IN PROGRESS (active bounded resume under run ID `gate3-2026-09-26`), not complete.
 
 ### Frontend lane
 Completed and merged:
@@ -85,6 +89,10 @@ Completed and merged:
 - INFRA-001 — GitHub Actions CI
 - INFRA-002 — author identity correction/guard
 - INFRA-004 — mobile application CI (PR #46)
+- ARCH-008 — sync active execution state (PR #47)
+
+Active documentation ticket:
+- ARCH-009 — durable project state / history synchronization (branch `arch/ARCH-009-state-history-sync`, in review)
 
 ## 2. Immediate execution order
 
@@ -120,7 +128,7 @@ Gate 2 temporary reassignment completed:
 10. CRAWL-016 — controlled live smoke crawl CLI
 11. CRAWL-016A/B — smoke retry/resume hardening and regression coverage
 
-Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged). Live Gate 3 bounded discovery is currently RUNNING/IN PROGRESS. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
+Gate 3 temporary reassignment began with CRAWL-017 full discovery (PR #40, merged), followed by operational hardening and verification tickets CRAWL-017A (PR #48), CRAWL-017B (PR #49), CRAWL-017C (PR #50), and CRAWL-017D (PR #51). Live Gate 3 bounded discovery is currently RUNNING/IN PROGRESS. Each ticket still requires a separate branch, PR, architecture review, and green CI before the next dependent ticket starts.
 
 ## 3. Gate 2 closeout — PASS
 
@@ -185,14 +193,34 @@ Primary objective:
 Measure the public information estate before freezing selectors, extractors, or final content schemas.
 
 Crawler:
-- CRAWL-017 full discovery command (implementation merged, live execution in progress)
-- complete seed union
-- stable terminal crawl states
-- route-family inventory
-- document/asset/external/protected inventories
-- malformed/review queues
-- failure report
-- provenance completeness
+- CRAWL-017 full discovery command (implementation merged, live execution in progress under run id `gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`)
+- CRAWL-017A protected-service classification recovery hardening merged
+- CRAWL-017B offline read-only `bit-crawler status` command merged
+- CRAWL-017C offline read-only `bit-crawler validate-gate3` validator merged
+- CRAWL-017D terminal recognized-media protected-token precision merged
+- Current read-only status checkpoint (TRANSIENT runtime observation during active invocation):
+  - status: `RESUME_REQUIRED`
+  - total registered URLs: 12,494
+  - remaining work: 1,679
+  - fetched: 1,359
+  - pending: 217
+  - queued: 1,310
+  - fetching: 1
+  - failed_retryable: 151
+  - failed_terminal: 155
+  - review_required: 222
+  - excluded: 9,079
+  - document_count: 3,015
+  - asset_count: 1,082
+  - external_count: 1,644
+  - protected_count: 6
+  - template_junk_count: 3,273
+  - provenance_missing_count: 0
+  - queue_exhausted: no
+  - reports checked: yes (13/13 present, 0 missing)
+- Canonical closeout flow:
+  `status -> bounded resume(s) until queue exhausted -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
+- Note: Gate 3 is NOT complete; queue exhaustion has not been reached.
 
 Frontend:
 - fixture-only exploration may continue where useful;
@@ -257,7 +285,7 @@ Default ownership:
 ## 6. Current worker allocation
 
 ### Gemini / Antigravity
-Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Temporary crawler role executed CRAWL-017 under Coder A playbook rules.
+Active coding agent. Frontend and mobile foundation shells (through WEB-011, MOB-001, MOB-002) and CRAWL-017 full discovery implementation and operational hardening/validator tools (CRAWL-017A/B/C/D) are merged. Real-content frontend/mobile work remains strictly gated by reviewed Gate 3/4 evidence and contracts. Currently executing ARCH-009 durable recovery ledger synchronization.
 
 ### OpenCode / Coder A
 Standby; OpenCode is not currently needed right now unless reassigned. Default ownership model remains preserved (Coder A: `services/crawler/**`, Coder B: `apps/web/**`, mobile: `apps/mobile/**`). If reassigned, it starts only from the next unowned reviewed ticket on current main and must not duplicate active tickets.
@@ -295,8 +323,24 @@ No worker proceeds to the next ticket until the current PR is merged and `main` 
 
 ## 9. Next action right now
 
-1. Continue CRAWL-017 bounded discovery execution with the same SQLite database and run ID (`gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`) until every registered in-scope candidate reaches a stable terminal state (`pending + queued + fetching + failed_retryable == 0`).
-2. Review final Gate 3 discovery reports: route-family, document, asset, external-service, template-junk, failure, malformed/review, and provenance-completeness inventories.
-3. Verify SQLite integrity and ensure no hot journal remains after the final discovery run.
-4. Freeze Gate 3 evidence before CONTRACT-002 (entity schemas), CONTRACT-003 (snapshot envelope), or route-specific extraction tickets (CRAWL-018+) begin.
-5. Keep web and mobile strictly on synthetic fixture infrastructure until reviewed contracts are available; preserve all safety controls and no-real-content-before-evidence rules; no shortening or AI rewriting of official BIT public content.
+Canonical Gate-3 closeout flow:
+`status -> bounded resume(s) until queue exhausted -> validate-gate3 -> human evidence review -> evidence freeze -> Gate 4`
+
+1. Await completion of the active bounded CRAWL-017 discovery invocation under run ID `gate3-2026-09-26` at runtime root `/home/dev/bit-mesra-runtime/gate3-2026-09-26`.
+2. Update local `main` to origin `main` (merge commit `04b055b`).
+3. Run strictly read-only status inspection:
+   ```bash
+   bit-crawler status \
+     --db /home/dev/bit-mesra-runtime/gate3-2026-09-26/crawler.db \
+     --reports-dir /home/dev/bit-mesra-runtime/gate3-2026-09-26/reports
+   ```
+4. If readiness status is `RESUME_REQUIRED`: resume CRAWL-017 bounded discovery execution with the same SQLite database and run ID until every registered in-scope candidate reaches a stable terminal state (`remaining_work == 0`, `pending + queued + fetching + failed_retryable == 0`).
+5. If readiness status is `READY_FOR_GATE3_REVIEW`: execute strictly read-only Gate 3 evidence consistency validator:
+   ```bash
+   bit-crawler validate-gate3 \
+     --db /home/dev/bit-mesra-runtime/gate3-2026-09-26/crawler.db \
+     --reports-dir /home/dev/bit-mesra-runtime/gate3-2026-09-26/reports
+   ```
+6. Only after mechanical PASS from `validate-gate3` and complete human evidence review may Gate 3 be marked complete/closed.
+7. Freeze Gate 3 evidence before CONTRACT-002 (entity schemas), CONTRACT-003 (snapshot envelope), or route-specific extraction tickets (CRAWL-018+) begin.
+8. Keep web and mobile strictly on synthetic fixture infrastructure until reviewed contracts are available; preserve all safety controls and no-real-content-before-evidence rules; no shortening or AI rewriting of official BIT public content.
