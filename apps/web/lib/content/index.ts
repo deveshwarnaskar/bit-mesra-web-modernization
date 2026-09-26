@@ -18,3 +18,4 @@ export type {
   SourceProvenance,
   VerificationState,
 } from "./types";
+export { getHomepageContent, type HomePageContent } from "./homepage";
