@@ -29,3 +29,7 @@ class GenericPageExtractionError(ExtractionFrameworkError):
 
 class DepartmentExtractionError(ExtractionFrameworkError):
     """Raised when a Department snapshot cannot be extracted safely."""
+
+
+class ProfileExtractionError(ExtractionFrameworkError):
+    """Raised when a Person profile snapshot cannot be extracted safely."""
