@@ -165,13 +165,18 @@ if (!manifest.schemas.includes(snapshotSchemaRelPath)) {
   fail(`Manifest must include "${snapshotSchemaRelPath}"`);
 }
 
+const snapshotV2SchemaRelPath = "schemas/v2/normalized-snapshot.schema.json";
+if (!manifest.schemas.includes(snapshotV2SchemaRelPath)) {
+  fail(`Manifest must include "${snapshotV2SchemaRelPath}"`);
+}
+
 for (const coreRelPath of Object.keys(EXPECTED_ENTITY_SCHEMAS)) {
   if (!manifest.schemas.includes(coreRelPath)) {
     fail(`Missing expected core schema in manifest: "${coreRelPath}"`);
   }
 }
 
-const expectedTotalSchemas = 1 + Object.keys(EXPECTED_ENTITY_SCHEMAS).length + 1;
+const expectedTotalSchemas = 1 + Object.keys(EXPECTED_ENTITY_SCHEMAS).length + 2;
 if (manifest.schemas.length !== expectedTotalSchemas) {
   fail(`manifest.json schemas count mismatch: expected ${expectedTotalSchemas}, got ${manifest.schemas.length}`);
 }
@@ -180,6 +185,7 @@ if (manifest.schemas.length !== expectedTotalSchemas) {
 const seenIds = new Set();
 const seenEntityTypes = new Set();
 const loadedSchemas = new Map();
+const idToSchemaMap = new Map();
 const schemaRawTexts = new Map();
 
 for (const relativePath of manifest.schemas) {
@@ -225,10 +231,18 @@ for (const relativePath of manifest.schemas) {
   }
 
   // Check $id format and uniqueness
-  if (typeof schema.$id !== "string" || !schema.$id.startsWith("urn:bit-mesra-modernization:contracts:v1:")) {
-    fail(
-      `Schema in "${relativePath}" must have a stable $id starting with "urn:bit-mesra-modernization:contracts:v1:", got "${schema.$id}"`
-    );
+  if (relativePath === snapshotV2SchemaRelPath) {
+    if (schema.$id !== "urn:bit-mesra-modernization:contracts:v2:normalized-snapshot") {
+      fail(
+        `Schema in "${relativePath}" must have $id "urn:bit-mesra-modernization:contracts:v2:normalized-snapshot", got "${schema.$id}"`
+      );
+    }
+  } else {
+    if (typeof schema.$id !== "string" || !schema.$id.startsWith("urn:bit-mesra-modernization:contracts:v1:")) {
+      fail(
+        `Schema in "${relativePath}" must have a stable $id starting with "urn:bit-mesra-modernization:contracts:v1:", got "${schema.$id}"`
+      );
+    }
   }
 
   if (seenIds.has(schema.$id)) {
@@ -237,6 +251,7 @@ for (const relativePath of manifest.schemas) {
   seenIds.add(schema.$id);
 
   loadedSchemas.set(relativePath, schema);
+  idToSchemaMap.set(schema.$id, schema);
 }
 
 // 4. Verify common.schema.json and its required $defs (CONTRACT-001 foundation)
@@ -829,6 +844,201 @@ for (const [collName, expectedRef] of Object.entries(V1_SNAPSHOT_COLLECTIONS)) {
   }
 }
 
+// 5.C. Verify CONTRACT-003A normalized snapshot v2 schema
+const snapshotV2Schema = loadedSchemas.get(snapshotV2SchemaRelPath);
+if (!snapshotV2Schema) {
+  fail(`Manifest must load "${snapshotV2SchemaRelPath}"`);
+}
+
+if (snapshotV2Schema.$id !== "urn:bit-mesra-modernization:contracts:v2:normalized-snapshot") {
+  fail(
+    `Snapshot v2 schema must have $id "urn:bit-mesra-modernization:contracts:v2:normalized-snapshot", got "${snapshotV2Schema.$id}"`
+  );
+}
+if (snapshotV2Schema.$schema !== "https://json-schema.org/draft/2020-12/schema") {
+  fail(`Snapshot v2 schema must use draft 2020-12, got "${snapshotV2Schema.$schema}"`);
+}
+if (snapshotV2Schema.type !== "object") {
+  fail(`Snapshot v2 schema must have top-level type: "object"`);
+}
+if (snapshotV2Schema.additionalProperties !== false) {
+  fail(`Snapshot v2 schema must have top-level additionalProperties: false`);
+}
+
+const expectedV2Required = [
+  "snapshotKind",
+  "snapshotVersion",
+  "schemaVersion",
+  "generatedAt",
+  "generator",
+  "sourceEvidence",
+  "compatibility",
+  "entities"
+];
+const actualV2Required = snapshotV2Schema.required || [];
+if (
+  actualV2Required.length !== expectedV2Required.length ||
+  !expectedV2Required.every((r) => actualV2Required.includes(r))
+) {
+  fail(
+    `Snapshot v2 schema required properties must match [${expectedV2Required.join(", ")}], got [${actualV2Required.join(", ")}]`
+  );
+}
+
+const v2SnapProps = snapshotV2Schema.properties || {};
+
+if (v2SnapProps.snapshotKind?.const !== "bit-mesra-public-content-snapshot") {
+  fail(`Snapshot v2 schema snapshotKind must be const "bit-mesra-public-content-snapshot"`);
+}
+if (v2SnapProps.snapshotVersion?.type !== "integer" || v2SnapProps.snapshotVersion?.minimum !== 1) {
+  fail(`Snapshot v2 schema snapshotVersion must be type "integer" with minimum 1`);
+}
+if (v2SnapProps.schemaVersion?.type !== "integer" || v2SnapProps.schemaVersion?.const !== 2) {
+  fail(`Snapshot v2 schema schemaVersion must be integer const 2`);
+}
+if (v2SnapProps.generatedAt?.type !== "string" || v2SnapProps.generatedAt?.format !== "date-time") {
+  fail(`Snapshot v2 schema generatedAt must be string with format "date-time"`);
+}
+
+const v2GenProp = v2SnapProps.generator;
+if (v2GenProp?.type !== "object" || v2GenProp?.additionalProperties !== false) {
+  fail(`Snapshot v2 schema generator must be object with additionalProperties: false`);
+}
+if (!Array.isArray(v2GenProp.required) || !v2GenProp.required.includes("id") || !v2GenProp.required.includes("version")) {
+  fail(`Snapshot v2 schema generator must require id and version`);
+}
+if (v2GenProp.properties?.id?.type !== "string" || (v2GenProp.properties?.id?.minLength ?? 0) < 1) {
+  fail(`Snapshot v2 schema generator.id must be non-empty string`);
+}
+if (v2GenProp.properties?.version?.type !== "string" || (v2GenProp.properties?.version?.minLength ?? 0) < 1) {
+  fail(`Snapshot v2 schema generator.version must be non-empty string`);
+}
+
+const v2SrcProp = v2SnapProps.sourceEvidence;
+if (v2SrcProp?.type !== "object" || v2SrcProp?.additionalProperties !== false) {
+  fail(`Snapshot v2 schema sourceEvidence must be object with additionalProperties: false`);
+}
+if (!Array.isArray(v2SrcProp.required) || !v2SrcProp.required.includes("runId")) {
+  fail(`Snapshot v2 schema sourceEvidence must require "runId"`);
+}
+if (v2SrcProp.properties?.runId?.type !== "string" || (v2SrcProp.properties?.runId?.minLength ?? 0) < 1) {
+  fail(`Snapshot v2 schema sourceEvidence.runId must be non-empty string`);
+}
+if (v2SrcProp.properties?.evidenceManifestSha256) {
+  if (v2SrcProp.properties.evidenceManifestSha256.pattern !== "^[0-9a-fA-F]{64}$") {
+    fail(`Snapshot v2 schema sourceEvidence.evidenceManifestSha256 must match 64 hex pattern`);
+  }
+}
+if (v2SrcProp.properties?.evidenceLabel) {
+  if (
+    v2SrcProp.properties.evidenceLabel.type !== "string" ||
+    (v2SrcProp.properties.evidenceLabel.minLength ?? 0) < 1
+  ) {
+    fail(`Snapshot v2 schema sourceEvidence.evidenceLabel must be non-empty string when present`);
+  }
+}
+
+const v2CompProp = v2SnapProps.compatibility;
+if (v2CompProp?.type !== "object" || v2CompProp?.additionalProperties !== false) {
+  fail(`Snapshot v2 schema compatibility must be object with additionalProperties: false`);
+}
+const expectedV2CompRequired = [
+  "contractVersion",
+  "minimumReaderContractVersion",
+  "snapshotSchemaVersion",
+  "minimumReaderSnapshotSchemaVersion"
+];
+if (
+  !Array.isArray(v2CompProp.required) ||
+  v2CompProp.required.length !== expectedV2CompRequired.length ||
+  !expectedV2CompRequired.every((p) => v2CompProp.required.includes(p))
+) {
+  fail(`Snapshot v2 schema compatibility required must match [${expectedV2CompRequired.join(", ")}]`);
+}
+if (v2CompProp.properties?.contractVersion?.const !== 1) {
+  fail(`Snapshot v2 schema compatibility.contractVersion must be const 1`);
+}
+if (v2CompProp.properties?.minimumReaderContractVersion?.const !== 1) {
+  fail(`Snapshot v2 schema compatibility.minimumReaderContractVersion must be const 1`);
+}
+if (v2CompProp.properties?.snapshotSchemaVersion?.const !== 2) {
+  fail(`Snapshot v2 schema compatibility.snapshotSchemaVersion must be const 2`);
+}
+if (v2CompProp.properties?.minimumReaderSnapshotSchemaVersion?.const !== 2) {
+  fail(`Snapshot v2 schema compatibility.minimumReaderSnapshotSchemaVersion must be const 2`);
+}
+
+const v2EntitiesProp = v2SnapProps.entities;
+if (v2EntitiesProp?.type !== "object" || v2EntitiesProp?.additionalProperties !== false) {
+  fail(`Snapshot v2 schema entities must be object with additionalProperties: false`);
+}
+
+const V2_SNAPSHOT_COLLECTIONS = {
+  campuses: "urn:bit-mesra-modernization:contracts:v1:campus",
+  departments: "urn:bit-mesra-modernization:contracts:v1:department",
+  programs: "urn:bit-mesra-modernization:contracts:v1:program",
+  people: "urn:bit-mesra-modernization:contracts:v1:person",
+  notices: "urn:bit-mesra-modernization:contracts:v1:notice",
+  events: "urn:bit-mesra-modernization:contracts:v1:event",
+  news: "urn:bit-mesra-modernization:contracts:v1:news",
+  achievements: "urn:bit-mesra-modernization:contracts:v1:achievement",
+  publications: "urn:bit-mesra-modernization:contracts:v1:publication",
+  documents: "urn:bit-mesra-modernization:contracts:v1:document",
+  genericPages: "urn:bit-mesra-modernization:contracts:v1:generic-page"
+};
+
+const expectedV2CollectionNames = Object.keys(V2_SNAPSHOT_COLLECTIONS).sort();
+const actualV2CollectionRequired = [...(v2EntitiesProp.required || [])].sort();
+if (
+  actualV2CollectionRequired.length !== expectedV2CollectionNames.length ||
+  !expectedV2CollectionNames.every((c, idx) => actualV2CollectionRequired[idx] === c)
+) {
+  fail(
+    `Snapshot v2 schema entities required collections must exactly match [${expectedV2CollectionNames.join(", ")}], got [${actualV2CollectionRequired.join(", ")}]`
+  );
+}
+
+const v2EntityProps = v2EntitiesProp.properties || {};
+const actualV2EntityPropKeys = Object.keys(v2EntityProps).sort();
+if (
+  actualV2EntityPropKeys.length !== expectedV2CollectionNames.length ||
+  !expectedV2CollectionNames.every((k, idx) => actualV2EntityPropKeys[idx] === k)
+) {
+  fail(
+    `Snapshot v2 schema entities properties must define exactly the 11 collections, got [${actualV2EntityPropKeys.join(", ")}]`
+  );
+}
+
+for (const [collName, expectedRef] of Object.entries(V2_SNAPSHOT_COLLECTIONS)) {
+  const collDef = v2EntityProps[collName];
+  if (collDef.type !== "array") {
+    fail(`Collection "${collName}" in snapshot v2 schema must have type: "array"`);
+  }
+  if (collDef.maxItems !== undefined) {
+    fail(`Forbidden maxItems limit on snapshot v2 collection "${collName}"`);
+  }
+  const itemRef = collDef.items?.$ref;
+  if (itemRef !== expectedRef) {
+    fail(`Collection "${collName}" items.$ref must be "${expectedRef}", got "${itemRef}"`);
+  }
+}
+
+// Version-separation regression assertions:
+const v1CollectionKeys = Object.keys(snapshotSchema.properties.entities.properties);
+if (v1CollectionKeys.length !== 9) {
+  fail(`Version separation assertion failed: v1 snapshot schema must have exactly 9 collections, got ${v1CollectionKeys.length}`);
+}
+if (v1CollectionKeys.includes("achievements") || v1CollectionKeys.includes("publications")) {
+  fail(`Version separation assertion failed: v1 snapshot schema must NOT contain achievements or publications`);
+}
+const v2CollectionKeys = Object.keys(snapshotV2Schema.properties.entities.properties);
+if (v2CollectionKeys.length !== 11) {
+  fail(`Version separation assertion failed: v2 snapshot schema must have exactly 11 collections, got ${v2CollectionKeys.length}`);
+}
+if (!v2CollectionKeys.includes("achievements") || !v2CollectionKeys.includes("publications")) {
+  fail(`Version separation assertion failed: v2 snapshot schema MUST contain achievements and publications`);
+}
+
 // 6. Check that NO body/content field has maxLength constraint and no collection has maxItems
 function checkNoMaxLengthOrMaxItems(node, pathStr = "") {
   if (typeof node !== "object" || node === null) return;
@@ -840,7 +1050,7 @@ function checkNoMaxLengthOrMaxItems(node, pathStr = "") {
         fail(`Forbidden maxLength constraint found on full-copy field "${currentPath}"`);
       }
     }
-    if (Object.keys(V1_SNAPSHOT_COLLECTIONS).includes(key) && typeof val === "object" && val !== null) {
+    if ((Object.keys(V1_SNAPSHOT_COLLECTIONS).includes(key) || Object.keys(V2_SNAPSHOT_COLLECTIONS).includes(key)) && typeof val === "object" && val !== null) {
       if ("maxItems" in val) {
         fail(`Forbidden maxItems constraint found on collection "${currentPath}"`);
       }
@@ -890,17 +1100,33 @@ for (const [relPath, schema] of loadedSchemas.entries()) {
     } else if (ref.startsWith("urn:bit-mesra-modernization:contracts:v1:common#")) {
       targetSchema = commonSchema;
       pointer = ref.slice("urn:bit-mesra-modernization:contracts:v1:common#".length);
-    } else if (/^[a-z0-9_-]+\.schema\.json(#.*)?$/.test(ref)) {
+    } else if (idToSchemaMap.has(ref)) {
+      targetSchema = idToSchemaMap.get(ref);
+      pointer = "";
+    } else if (ref.includes("#")) {
       const hashIdx = ref.indexOf("#");
-      const targetFilename = hashIdx === -1 ? ref : ref.slice(0, hashIdx);
-      pointer = hashIdx === -1 ? "" : ref.slice(hashIdx + 1);
-
+      const targetBase = ref.slice(0, hashIdx);
+      pointer = ref.slice(hashIdx + 1);
+      if (idToSchemaMap.has(targetBase)) {
+        targetSchema = idToSchemaMap.get(targetBase);
+      } else if (/^[a-z0-9_-]+\.schema\.json$/.test(targetBase)) {
+        const dir = path.posix.dirname(relPath);
+        const targetRelPath = path.posix.join(dir, targetBase);
+        if (!loadedSchemas.has(targetRelPath)) {
+          fail(`Unresolvable file ref "${ref}" in "${relPath}" (target "${targetRelPath}" not in loaded schemas)`);
+        }
+        targetSchema = loadedSchemas.get(targetRelPath);
+      } else {
+        fail(`Unsupported reference format "${ref}" in "${relPath}"`);
+      }
+    } else if (/^[a-z0-9_-]+\.schema\.json$/.test(ref)) {
       const dir = path.posix.dirname(relPath);
-      const targetRelPath = path.posix.join(dir, targetFilename);
+      const targetRelPath = path.posix.join(dir, ref);
       if (!loadedSchemas.has(targetRelPath)) {
         fail(`Unresolvable file ref "${ref}" in "${relPath}" (target "${targetRelPath}" not in loaded schemas)`);
       }
       targetSchema = loadedSchemas.get(targetRelPath);
+      pointer = "";
     } else {
       fail(`Unsupported reference format "${ref}" in "${relPath}"`);
     }
@@ -1241,9 +1467,149 @@ for (const [collName, expEntityType] of Object.entries(collectionToEntityType)) 
   }
 }
 
+
+
+// Validate normalized-snapshot-v2.json
+const snapshotV2FixtureFile = "normalized-snapshot-v2.json";
+if (!fixtureFiles.includes(snapshotV2FixtureFile)) {
+  fail(`Missing required snapshot v2 fixture "${snapshotV2FixtureFile}"`);
+}
+
+let snapshotV2Fixture;
+try {
+  snapshotV2Fixture = JSON.parse(fs.readFileSync(path.join(fixturesDir, snapshotV2FixtureFile), "utf-8"));
+} catch (err) {
+  fail(`Failed to parse "${snapshotV2FixtureFile}": ${err.message}`);
+}
+
+if (snapshotV2Fixture.snapshotKind !== "bit-mesra-public-content-snapshot") {
+  fail(
+    `Snapshot v2 fixture snapshotKind must be "bit-mesra-public-content-snapshot", got "${snapshotV2Fixture.snapshotKind}"`
+  );
+}
+if (!Number.isInteger(snapshotV2Fixture.snapshotVersion) || snapshotV2Fixture.snapshotVersion < 1) {
+  fail(`Snapshot v2 fixture snapshotVersion must be positive integer >= 1`);
+}
+if (snapshotV2Fixture.schemaVersion !== 2) {
+  fail(`Snapshot v2 fixture schemaVersion must be 2, got ${snapshotV2Fixture.schemaVersion}`);
+}
+if (typeof snapshotV2Fixture.generatedAt !== "string" || isNaN(Date.parse(snapshotV2Fixture.generatedAt))) {
+  fail(`Snapshot v2 fixture generatedAt must be a valid ISO 8601 date-time`);
+}
+if (!snapshotV2Fixture.generator || typeof snapshotV2Fixture.generator !== "object") {
+  fail(`Snapshot v2 fixture generator must be an object`);
+}
+if (!snapshotV2Fixture.generator.id || !snapshotV2Fixture.generator.version) {
+  fail(`Snapshot v2 fixture generator must include non-empty id and version`);
+}
+if (!snapshotV2Fixture.sourceEvidence || typeof snapshotV2Fixture.sourceEvidence !== "object") {
+  fail(`Snapshot v2 fixture sourceEvidence must be an object`);
+}
+if (!snapshotV2Fixture.sourceEvidence.runId) {
+  fail(`Snapshot v2 fixture sourceEvidence must include non-empty runId`);
+}
+if (snapshotV2Fixture.sourceEvidence.evidenceManifestSha256) {
+  if (!/^[0-9a-fA-F]{64}$/.test(snapshotV2Fixture.sourceEvidence.evidenceManifestSha256)) {
+    fail(`Snapshot v2 fixture sourceEvidence.evidenceManifestSha256 must be 64 hex characters`);
+  }
+}
+if (!snapshotV2Fixture.compatibility || typeof snapshotV2Fixture.compatibility !== "object") {
+  fail(`Snapshot v2 fixture compatibility must be an object`);
+}
+if (snapshotV2Fixture.compatibility.contractVersion !== 1) {
+  fail(`Snapshot v2 fixture compatibility.contractVersion must be 1`);
+}
+if (snapshotV2Fixture.compatibility.minimumReaderContractVersion !== 1) {
+  fail(`Snapshot v2 fixture compatibility.minimumReaderContractVersion must be 1`);
+}
+if (snapshotV2Fixture.compatibility.snapshotSchemaVersion !== 2) {
+  fail(`Snapshot v2 fixture compatibility.snapshotSchemaVersion must be 2`);
+}
+if (snapshotV2Fixture.compatibility.minimumReaderSnapshotSchemaVersion !== 2) {
+  fail(`Snapshot v2 fixture compatibility.minimumReaderSnapshotSchemaVersion must be 2`);
+}
+
+const allowedSnapshotV2Keys = new Set([
+  "snapshotKind",
+  "snapshotVersion",
+  "schemaVersion",
+  "generatedAt",
+  "generator",
+  "sourceEvidence",
+  "compatibility",
+  "entities"
+]);
+for (const k of Object.keys(snapshotV2Fixture)) {
+  if (!allowedSnapshotV2Keys.has(k)) {
+    fail(`Snapshot v2 fixture contains unexpected top-level property "${k}"`);
+  }
+}
+
+if (!snapshotV2Fixture.entities || typeof snapshotV2Fixture.entities !== "object") {
+  fail(`Snapshot v2 fixture must include an entities object`);
+}
+
+const snapshotV2EntityKeys = Object.keys(snapshotV2Fixture.entities);
+const expectedV2CollectionNamesList = Object.keys(V2_SNAPSHOT_COLLECTIONS).sort();
+
+for (const collName of expectedV2CollectionNamesList) {
+  if (!snapshotV2EntityKeys.includes(collName)) {
+    fail(`Snapshot v2 fixture entities is missing required collection "${collName}"`);
+  }
+  const coll = snapshotV2Fixture.entities[collName];
+  if (!Array.isArray(coll)) {
+    fail(`Snapshot v2 fixture entities collection "${collName}" must be an array`);
+  }
+}
+for (const k of snapshotV2EntityKeys) {
+  if (!expectedV2CollectionNamesList.includes(k)) {
+    fail(`Snapshot v2 fixture entities contains extra collection "${k}"`);
+  }
+}
+
+const collectionToEntityTypeV2 = {
+  campuses: "campus",
+  departments: "department",
+  programs: "program",
+  people: "person",
+  notices: "notice",
+  events: "event",
+  news: "news",
+  achievements: "achievement",
+  publications: "publication",
+  documents: "document",
+  genericPages: "generic-page"
+};
+
+const seenV2EntityIds = new Set();
+
+for (const [collName, expEntityType] of Object.entries(collectionToEntityTypeV2)) {
+  const coll = snapshotV2Fixture.entities[collName];
+  if (coll.length === 0) {
+    fail(`Snapshot v2 synthetic fixture entities.${collName} must contain at least one entity`);
+  }
+  for (let idx = 0; idx < coll.length; idx++) {
+    const entity = coll[idx];
+    if (entity.entityType !== expEntityType) {
+      fail(
+        `Snapshot v2 fixture entities.${collName}[${idx}] entityType must be "${expEntityType}", got "${entity.entityType}"`
+      );
+    }
+    if (!entity.provenance || !Array.isArray(entity.provenance) || entity.provenance.length === 0) {
+      fail(`Snapshot v2 fixture entities.${collName}[${idx}] must have non-empty provenance`);
+    }
+    if (seenV2EntityIds.has(entity.id)) {
+      fail(`Duplicate entity id "${entity.id}" found across snapshot v2 collections`);
+    }
+    seenV2EntityIds.add(entity.id);
+
+    validateEntityFixture(entity, expEntityType, `Snapshot v2 fixture entities.${collName}[${idx}]`);
+  }
+}
+
 // Validate all standalone entity fixtures
 for (const fName of fixtureFiles) {
-  if (fName === snapshotFixtureFile) continue;
+  if (fName === snapshotFixtureFile || fName === snapshotV2FixtureFile) continue;
   const fPath = path.join(fixturesDir, fName);
   let fixture;
   try {

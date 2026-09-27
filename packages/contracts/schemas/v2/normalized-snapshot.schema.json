@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v2:normalized-snapshot",
+  "title": "BIT Mesra Normalized Public Content Snapshot Envelope Schema v2",
+  "description": "Version 2 of the canonical normalized public-content snapshot envelope. It preserves the v1 entity contract family while extending the completeness boundary to eleven first-class collections, including achievements and publications.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshotKind",
+    "snapshotVersion",
+    "schemaVersion",
+    "generatedAt",
+    "generator",
+    "sourceEvidence",
+    "compatibility",
+    "entities"
+  ],
+  "properties": {
+    "snapshotKind": {
+      "const": "bit-mesra-public-content-snapshot",
+      "description": "Canonical discriminator for normalized public-content snapshots."
+    },
+    "snapshotVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Publication/instance sequence number; it may increase without changing snapshot-envelope schema compatibility."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2,
+      "description": "Normalized snapshot-envelope schema version. V2 adds achievement and publication collections while continuing to reference v1 entity contracts."
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 generation timestamp."
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "Tool identity/version that emitted this snapshot."
+    },
+    "sourceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "evidenceLabel": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "Dataset-level evidence linkage. Per-entity provenance remains mandatory through each referenced entity schema."
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "minimumReaderContractVersion",
+        "snapshotSchemaVersion",
+        "minimumReaderSnapshotSchemaVersion"
+      ],
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1,
+          "description": "Entity contract family version; referenced entity schemas remain v1."
+        },
+        "minimumReaderContractVersion": {
+          "type": "integer",
+          "const": 1,
+          "description": "Minimum entity-contract reader version required."
+        },
+        "snapshotSchemaVersion": {
+          "type": "integer",
+          "const": 2,
+          "description": "Snapshot-envelope schema version carried by this payload."
+        },
+        "minimumReaderSnapshotSchemaVersion": {
+          "type": "integer",
+          "const": 2,
+          "description": "Minimum snapshot-envelope reader version required; v1-only readers must reject v2 rather than guess."
+        }
+      },
+      "description": "Separates entity-contract compatibility from normalized snapshot-envelope compatibility."
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "campuses",
+        "departments",
+        "programs",
+        "people",
+        "notices",
+        "events",
+        "news",
+        "achievements",
+        "publications",
+        "documents",
+        "genericPages"
+      ],
+      "properties": {
+        "campuses": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:campus"
+          },
+          "description": "All normalized campus entities; always present and may be empty."
+        },
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:department"
+          },
+          "description": "All normalized department entities; always present and may be empty."
+        },
+        "programs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:program"
+          },
+          "description": "All normalized program entities; always present and may be empty."
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:person"
+          },
+          "description": "All normalized person entities; always present and may be empty."
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:notice"
+          },
+          "description": "All normalized notice entities; always present and may be empty."
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:event"
+          },
+          "description": "All normalized event entities; always present and may be empty."
+        },
+        "news": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:news"
+          },
+          "description": "All normalized news entities; always present and may be empty."
+        },
+        "achievements": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:achievement"
+          },
+          "description": "All normalized achievement entities; always present and may be empty."
+        },
+        "publications": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:publication"
+          },
+          "description": "All normalized publication entities; always present and may be empty."
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:document"
+          },
+          "description": "All normalized document entities; always present and may be empty."
+        },
+        "genericPages": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:bit-mesra-modernization:contracts:v1:generic-page"
+          },
+          "description": "All normalized generic-page entities; always present and may be empty."
+        }
+      },
+      "description": "Completeness boundary for all eleven canonical public content entity collections."
+    }
+  }
+}
