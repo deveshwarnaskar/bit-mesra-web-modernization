@@ -1,19 +1,21 @@
 # BIT Mesra Modernization — Mobile Prototype
 
-MOB-004 establishes a fixture-driven mobile home experience powered by the `MobileContentRepository` with a prominent, safe external handoff to the official BIT Mesra ERP portal.
+MOB-005 establishes a fixture-driven repository-backed academics catalog and detail view for departments and degree programmes, powered by the `MobileContentRepository`.
 
 ## Status
 
-- **Milestone**: MOB-004 Fixture-Driven Mobile Home + Prominent Official ERP Handoff (Gate 4)
+- **Milestone**: MOB-005 Fixture-Driven Academics, Department, and Programme Views (Gate 4)
 - **Framework**: Expo SDK 57 (React Native 0.86, React 19)
 - **Routing**: Expo Router (`expo-router/entry`, file-based Stack routing in `app/`)
 - **Type Safety**: Strict TypeScript (`strict: true`) with 100% readonly typed entity models and zero `any` escapes
 - **Contract Alignment**: V2 11-collection normalized snapshot contract (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `achievements`, `publications`, `documents`, `genericPages`)
-- **Home Data Flow**: 100% repository-driven presentation model (`HomeViewModel` via `createHomeViewModel(repository)`). No hardcoded synthetic institutional entity facts in home JSX.
-- **Official ERP Handoff**: Prominent external CTA linking to `https://erpportal.bitmesra.ac.in/` using `expo-linking`. Zero credentials, fake auth, WebViews, scraping, or SSO claims.
-- **Public Routes**: All 10 public route shells remain accessible alongside featured content spotlight sections and quick navigation shortcuts.
+- **Academics Data Flow**: 100% repository-driven presentation model (`AcademicCatalogViewModel` via `createAcademicCatalogViewModel(repository)`). No hardcoded synthetic institutional entity facts in academics JSX/components.
+- **Source Copy Presentation**: Deterministic text-only helper (`convertSourceHtmlToCopyText`) converts `bodyHtml` into readable plain text for presentation. `bodyHtml` remains authoritative. No WebViews, DOM evaluation, or truncation in full detail views.
+- **Relationship Resolution**: Department-to-programme and programme-to-department relationships are resolved dynamically and purely through `repository.getById`. Unresolved or missing IDs are omitted.
+- **Official ERP Handoff**: Remains external and unchanged (`https://erpportal.bitmesra.ac.in/`) via `expo-linking`. Zero credentials, fake auth, WebViews, scraping, or SSO claims.
+- **Public Routes**: Approved public route registry remains unchanged. `/academics` provides in-screen catalog/detail interaction without adding new routes.
 - **Linting**: ESLint flat config with 0 warnings allowed
-- **Testing**: Deterministic Node test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`, `tests/content-repository.test.mjs`, `tests/home.test.mjs`)
+- **Testing**: Bounded deterministic test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`, `tests/content-repository.test.mjs`, `tests/home.test.mjs`, `tests/academics.test.mjs`)
 - **Compatibility**: Expo Go compatible (no custom native code requirements)
 
 ## Shared Contract Alignment & Repository Architecture
@@ -38,8 +40,8 @@ The mobile app accesses public content through the abstract [`MobileContentRepos
 
 ### Future Adapter Replacement (MOB-010)
 
-The home screen consumes content strictly via `createHomeViewModel(repository)`. Currently powered by `FixtureContentRepository`.
-Later in MOB-010, swapping the repository adapter for real normalized snapshot files will update the home screen automatically without modifying UI components.
+The academics catalog consumes content strictly via `createAcademicCatalogViewModel(repository)`. Currently powered by `FixtureContentRepository`.
+Later in MOB-010, swapping the repository adapter for real normalized snapshot files will update the academics views automatically without modifying UI components.
 
 ## ERP Security & External Boundary
 
@@ -54,9 +56,9 @@ The mobile app provides a dedicated external handoff:
 
 ## Synthetic Content Limitation
 
-The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). Real normalized snapshot integration arrives at MOB-010.
+The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). No claim is made that real normalized snapshot content is integrated.
 
-**Next Milestone (MOB-005)**: Academic & Department Catalog.
+**Next Milestone**: MOB-006 is next.
 
 ## Local Verification
 
@@ -70,8 +72,8 @@ pnpm typecheck
 pnpm test
 pnpm test:content
 pnpm config:check
-rm -rf /tmp/bit-mesra-mobile-mob004-export
-pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob004-export
+rm -rf /tmp/bit-mesra-mobile-mob005-export
+pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob005-export
 ```
 
 ## Running the Application
