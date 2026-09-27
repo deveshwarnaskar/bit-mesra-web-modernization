@@ -2,12 +2,22 @@ import { type Href, Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { createDefaultFixtureRepository } from "../src/content";
+import { ErpCard } from "../src/home/ErpCard";
+import { HomeSection } from "../src/home/HomeSection";
+import { createHomeViewModel } from "../src/home/homeModel";
+import { QuickLinks } from "../src/home/QuickLinks";
+import { SpotlightCard } from "../src/home/SpotlightCard";
+import { TrustStrip } from "../src/home/TrustStrip";
 import { PUBLIC_ROUTES } from "../src/navigation/publicRoutes";
 import { theme } from "../src/theme";
 
 const PROTOTYPE_LABEL = "UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE";
 
 export default function HomeScreen() {
+  const repository = createDefaultFixtureRepository();
+  const viewModel = createHomeViewModel(repository);
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right", "bottom"]}>
       <ScrollView
@@ -22,30 +32,195 @@ export default function HomeScreen() {
         >
           <Text style={styles.eyebrow}>{PROTOTYPE_LABEL}</Text>
           <Text accessibilityRole="header" style={styles.title}>
-            BIT Mesra modernization
+            BIT Mesra public information
           </Text>
           <Text style={styles.body}>
-            Mobile application navigation prototype. Public institutional content
-            will be supplied through reviewed shared contracts; no private student or staff systems are included.
+            Mobile application navigation prototype. Public institutional content is
+            supplied through reviewed shared contracts; No private student or staff systems are included in this prototype; protected and private systems remain external.
           </Text>
           <View
             style={styles.statusBadge}
             accessible
-            accessibilityLabel="Prototype status: navigation shell ready"
+            accessibilityLabel="Prototype status: fixture-driven home ready"
           >
-            <Text style={styles.statusText}>Navigation shell ready</Text>
+            <Text style={styles.statusText}>Fixture-driven home ready</Text>
           </View>
         </View>
 
-        {/* Navigation Section */}
-        <View style={styles.navSection}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>
-            Public Route Shells
-          </Text>
-          <Text style={styles.sectionSubtitle}>
-            Select a pathway to explore planned public information routes.
-          </Text>
+        {/* Prominent Official ERP Handoff */}
+        <ErpCard />
 
+        {/* Explore Public Information Quick Actions */}
+        <HomeSection
+          eyebrow="NAVIGATION"
+          title="Explore public information"
+          subtitle="Direct pathways to institutional resources and public routes."
+        >
+          <QuickLinks />
+        </HomeSection>
+
+        {/* Fixture-Driven Featured Content Sections */}
+        {(viewModel.featuredDepartment || viewModel.featuredProgram) && (
+          <HomeSection
+            eyebrow="ACADEMICS"
+            title="Explore academics"
+            subtitle="Featured academic department and degree program spotlight."
+          >
+            {viewModel.featuredDepartment && (
+              <SpotlightCard
+                eyebrow="DEPARTMENT SPOTLIGHT"
+                title={viewModel.featuredDepartment.title}
+                summary={viewModel.featuredDepartment.summary}
+                badge={viewModel.featuredDepartment.code}
+                routePath="/academics"
+                routeLabel="Explore academics"
+              />
+            )}
+            {viewModel.featuredProgram && (
+              <SpotlightCard
+                eyebrow="PROGRAM SPOTLIGHT"
+                title={viewModel.featuredProgram.title}
+                summary={viewModel.featuredProgram.summary}
+                badge={
+                  viewModel.featuredProgram.degreeLevel
+                    ? viewModel.featuredProgram.degreeLevel.toUpperCase()
+                    : undefined
+                }
+                routePath="/academics"
+                routeLabel="View academic programs"
+              />
+            )}
+          </HomeSection>
+        )}
+
+        {/* Notice Spotlight */}
+        {viewModel.latestNotice && (
+          <HomeSection
+            eyebrow="ANNOUNCEMENTS"
+            title="Latest notices"
+            subtitle="Official administrative circulars and public announcements."
+          >
+            <SpotlightCard
+              eyebrow="FEATURED NOTICE"
+              title={viewModel.latestNotice.title}
+              summary={viewModel.latestNotice.summary}
+              badge={
+                viewModel.latestNotice.noticeNumber ||
+                viewModel.latestNotice.sourceDateLabel
+              }
+              routePath="/notices"
+              routeLabel="View all notices"
+            />
+          </HomeSection>
+        )}
+
+        {/* News & Events Spotlight */}
+        {(viewModel.featuredNews || viewModel.featuredEvent) && (
+          <HomeSection
+            eyebrow="HAPPENINGS"
+            title="News & events"
+            subtitle="Campus highlights, academic events, and press updates."
+          >
+            {viewModel.featuredNews && (
+              <SpotlightCard
+                eyebrow="NEWS"
+                title={viewModel.featuredNews.title}
+                summary={viewModel.featuredNews.summary}
+                routePath="/news-events"
+                routeLabel="Read news & events"
+              />
+            )}
+            {viewModel.featuredEvent && (
+              <SpotlightCard
+                eyebrow="EVENT"
+                title={viewModel.featuredEvent.title}
+                summary={viewModel.featuredEvent.summary}
+                badge={
+                  viewModel.featuredEvent.locationLabel ||
+                  viewModel.featuredEvent.startsAt
+                }
+                routePath="/news-events"
+                routeLabel="View events"
+              />
+            )}
+          </HomeSection>
+        )}
+
+        {/* Research Spotlight */}
+        {(viewModel.featuredAchievement || viewModel.featuredPublication) && (
+          <HomeSection
+            eyebrow="RESEARCH & IMPACT"
+            title="Featured public content"
+            subtitle="Institutional achievements and research publications."
+          >
+            {viewModel.featuredAchievement && (
+              <SpotlightCard
+                eyebrow="ACHIEVEMENT"
+                title={viewModel.featuredAchievement.title}
+                summary={viewModel.featuredAchievement.summary}
+                badge={viewModel.featuredAchievement.sourceDateLabel}
+                routePath="/search"
+                routeLabel="Explore research"
+              />
+            )}
+            {viewModel.featuredPublication && (
+              <SpotlightCard
+                eyebrow="PUBLICATION"
+                title={viewModel.featuredPublication.title}
+                summary={
+                  viewModel.featuredPublication.summary ||
+                  viewModel.featuredPublication.citationText
+                }
+                routePath="/search"
+                routeLabel="View publications"
+              />
+            )}
+          </HomeSection>
+        )}
+
+        {/* Campus & Location Spotlight */}
+        {(viewModel.featuredCampus || viewModel.featuredPerson) && (
+          <HomeSection
+            eyebrow="CAMPUSES & DIRECTORY"
+            title="Locations & directory"
+            subtitle="BIT Mesra campus centers and directory lookup."
+          >
+            {viewModel.featuredCampus && (
+              <SpotlightCard
+                eyebrow="CAMPUS"
+                title={viewModel.featuredCampus.title}
+                summary={viewModel.featuredCampus.summary}
+                badge={viewModel.featuredCampus.code}
+                routePath="/campuses"
+                routeLabel="View campuses"
+              />
+            )}
+            {viewModel.featuredPerson && (
+              <SpotlightCard
+                eyebrow="FACULTY & STAFF"
+                title={viewModel.featuredPerson.title}
+                summary={viewModel.featuredPerson.summary}
+                badge={viewModel.featuredPerson.designation}
+                routePath="/directory"
+                routeLabel="Open directory"
+              />
+            )}
+          </HomeSection>
+        )}
+
+        {/* Provenance & Trust Strip */}
+        <TrustStrip
+          schemaVersion={viewModel.schemaVersion}
+          snapshotVersion={viewModel.snapshotVersion}
+          generatedAt={viewModel.snapshotGeneratedAt}
+        />
+
+        {/* Full Public Route Directory */}
+        <HomeSection
+          eyebrow="DIRECTORY"
+          title="All public sections"
+          subtitle="Complete registry of public navigation route shells."
+        >
           <View style={styles.routeGrid}>
             {PUBLIC_ROUTES.map((route) => (
               <Link
@@ -80,7 +255,7 @@ export default function HomeScreen() {
               </Link>
             ))}
           </View>
-        </View>
+        </HomeSection>
       </ScrollView>
       <StatusBar style="dark" />
     </SafeAreaView>
@@ -134,18 +309,6 @@ const styles = StyleSheet.create({
     color: theme.colors.statusReadyText,
     fontWeight: "600",
   },
-  navSection: {
-    gap: theme.spacing.sm,
-  },
-  sectionTitle: {
-    ...theme.typography.subtitle,
-    color: theme.colors.heading,
-  },
-  sectionSubtitle: {
-    ...theme.typography.body,
-    color: theme.colors.textMuted,
-    marginBottom: theme.spacing.sm,
-  },
   routeGrid: {
     gap: theme.spacing.md,
   },
@@ -155,7 +318,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
-    minHeight: 88,
+    minHeight: 80,
     justifyContent: "center",
     gap: 4,
   },

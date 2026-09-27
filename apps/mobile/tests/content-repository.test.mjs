@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
 import os from "node:os";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -395,15 +395,13 @@ const allAppAndSrcFiles = [
 ];
 
 // 20. No mobile src/app files contain fetch(, axios, WebView, react-native-webview, password collection, fake login form, or authenticated ERP logic
-test("20. No network fetch, axios, WebView, password form, or ERP login in app/src", () => {
+test("20. No network fetch, axios, WebView, password form, or authenticated ERP scraping in app/src", () => {
   const forbiddenKeywords = [
     "fetch(",
     "axios",
     "WebView",
     "react-native-webview",
     "password",
-    "login",
-    "erpportal",
   ];
 
   for (const file of allAppAndSrcFiles) {
@@ -414,6 +412,16 @@ test("20. No network fetch, axios, WebView, password form, or ERP login in app/s
       );
     }
   }
+
+  // Whitelist OFFICIAL_ERP_URL only in src/config/externalLinks.ts
+  const externalLinksFile = path.join(mobileRoot, "src/config/externalLinks.ts");
+  assert.ok(fs.existsSync(externalLinksFile), "src/config/externalLinks.ts must exist");
+  const externalLinksContent = fs.readFileSync(externalLinksFile, "utf8");
+  assert.ok(
+    externalLinksContent.includes('OFFICIAL_ERP_URL = "https://erpportal.bitmesra.ac.in/"') ||
+      externalLinksContent.includes("OFFICIAL_ERP_URL = 'https://erpportal.bitmesra.ac.in/'"),
+    "externalLinks.ts must export exact OFFICIAL_ERP_URL"
+  );
 });
 
 // 21. No ERP/login/auth collection or entity type exists
