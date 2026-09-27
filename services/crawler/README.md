@@ -3,7 +3,7 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-023 complete.**
+Status: **CRAWL-001 through CRAWL-024 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
@@ -754,6 +754,41 @@ packages/contracts/schemas/v1/program.schema.json.
     (2ae3d7ac7333a6957b9b9ed2da53f9f5588e40857afa9b89f1c4da62a247db69)
 
 CRAWL-023 does not implement event/news/achievement extraction (CRAWL-024+) and does not claim Gate-4 completion.
+
+
+## Event, News, Achievement, and Publication extractors (CRAWL-024)
+
+CRAWL-024 implements four deterministic offline route-specific extractors for Gate-3 evidence:
+
+1. **`EventListingExtractor`** (`BaseBatchExtractor`):
+   - **Route family**: `Show_Events`
+   - **Path pattern**: `^/Show_Events/[1-9][0-9]*/[1-9][0-9]*/?$` (batch listing route emitting multiple `Event` entities).
+   - **Candidate selector**: `.rs-latest-news .tab-content .news-list-item`.
+   - **Fidelity**: Preserves losslessly complete row HTML in `bodyHtml`, date range in `.news-date` span, and department link in `sourceLinks`. Does not invent `startsAt`/`endsAt` timestamps or `location`/`locationLabel` values. Identity key incorporates source URL, row index, resolved detail target, and normalized title to retain distinct duplicate-looking rows.
+   - **Fixture**: `https://bitmesra.ac.in/Show_Events/1/500` (`a613af88368f5a58a06682b347f6b281c6da6c3d20fb1ce27b9500d282b3aaef.html`), batch size 2.
+
+2. **`NewsExtractor`** (`BaseExtractor`):
+   - **Route family**: `Show_edu_news`
+   - **Path pattern**: `^/Show_edu_news/[1-9][0-9]*/[1-9][0-9]*/[1-9][0-9]*/?$` (single detail route emitting one `News` entity).
+   - **Selectors**: Title `#ContentPlaceHolder_MainBody_Edu_ctitle`, body `#ContentPlaceHolder_MainBody_Edu_lblPublishedContent`.
+   - **Fidelity**: Preserves exact main detail body and embedded PDF links in `sourceLinks`. Excludes unrelated sidebar `.news-list-item` achievement rows and sidebar dates. Omits `publishedAt`/`sourceDateLabel` when absent from main detail.
+   - **Fixture**: `https://bitmesra.ac.in/Show_edu_news/1/335/169` (`7233a790d4b8fbc2401181b144f84e098a1d1269b31b9d9c0fccdd1a35dca369.html`), HIGH / ACCEPTED.
+
+3. **`AchievementExtractor`** (`BaseExtractor`):
+   - **Route family**: `achievement`
+   - **Path pattern**: `^/achievement/details/[1-9][0-9]*/[1-9][0-9]*/?$` (single detail route emitting one `Achievement` entity).
+   - **Selectors**: Title `#ContentPlaceHolder_Main_body_Main_Content_Body_Content_ctitle`, content `#ContentPlaceHolder_Main_body_Main_Content_Body_Content_lblPublishedContent`.
+   - **Fidelity**: Preserves image-dominant body markup (`img src`) and exact title without inventing prose or captions. Does not use generic document title "Achievement Details" as entity title. If content node is absent, retains sanitized title element in `bodyHtml` with `MEDIUM` / `REVIEW_REQUIRED` reason `"achievement-content-selector-missing"`.
+   - **Fixture**: `https://bitmesra.ac.in/achievement/details/1/281` (`fcec049d93dd9bcc3012f9de1f5349da925e3672ec5998d13e220f966874392f.html`), HIGH / ACCEPTED.
+
+4. **`PublicationListingExtractor`** (`BaseBatchExtractor`):
+   - **Route family**: `publication`
+   - **Path pattern**: `^/publication/Details/[1-9][0-9]*/[1-9][0-9]*/?$` (case-sensitive capital `D` in `Details`; batch listing route emitting multiple `Publication` entities).
+   - **Accordion selectors**: Category cards `#accordion > .card`, heading `.card-header .acdn-title`, records `.card-body ul.custombullet-list > li`.
+   - **Completeness & Fidelity**: Preserves all 113 publication records across 3 categories (38 Other Journals, 27 Non-paid Scopus Journals, 48 SCI/SSCI Journals) in DOM order without deduplication. `title` and `citationText` set to complete whitespace-normalized visible text. `authorsText` extracted from first non-empty `<b>`, `yearLabel` extracted from last non-empty `<b>` after authors (omitted when absent). `categoryLabel` preserved on entity and content section heading.
+   - **Fixture**: `https://bitmesra.ac.in/publication/Details/1/51` (`07fdd598a8f0a619852382607e452b3a91fb9d28365b30be9d07e0df72b9db6b.html`), 113 Publication entities.
+
+CRAWL-024 completes the planned route-specific extractor sequence for Gate 4. Gate 4 itself remains open until final review and coverage measurement are complete. CRAWL-025 remains the future Gate-6 exporter.
 
 
 ## Extractor framework (CRAWL-018)

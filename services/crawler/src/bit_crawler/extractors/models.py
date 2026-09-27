@@ -25,6 +25,8 @@ class EntityType(StrEnum):
     NEWS = "news"
     DOCUMENT = "document"
     GENERIC_PAGE = "generic-page"
+    ACHIEVEMENT = "achievement"
+    PUBLICATION = "publication"
 
 
 class VerificationState(StrEnum):

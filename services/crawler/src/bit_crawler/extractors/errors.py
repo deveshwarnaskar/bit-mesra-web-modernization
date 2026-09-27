@@ -41,3 +41,19 @@ class NoticeExtractionError(ExtractionFrameworkError):
 
 class ProgramExtractionError(ExtractionFrameworkError):
     """Raised when a Program snapshot cannot be extracted safely."""
+
+
+class EventExtractionError(ExtractionFrameworkError):
+    """Raised when an Event listing snapshot cannot be extracted safely."""
+
+
+class NewsExtractionError(ExtractionFrameworkError):
+    """Raised when a News detail snapshot cannot be extracted safely."""
+
+
+class AchievementExtractionError(ExtractionFrameworkError):
+    """Raised when an Achievement detail snapshot cannot be extracted safely."""
+
+
+class PublicationExtractionError(ExtractionFrameworkError):
+    """Raised when a Publication listing snapshot cannot be extracted safely."""
