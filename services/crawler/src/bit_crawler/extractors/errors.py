@@ -37,3 +37,7 @@ class ProfileExtractionError(ExtractionFrameworkError):
 
 class NoticeExtractionError(ExtractionFrameworkError):
     """Raised when a Notice current-updates snapshot cannot be extracted safely."""
+
+
+class ProgramExtractionError(ExtractionFrameworkError):
+    """Raised when a Program snapshot cannot be extracted safely."""
