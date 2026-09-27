@@ -5,9 +5,11 @@ from __future__ import annotations
 from bit_crawler.extractors.achievement import AchievementExtractor
 from bit_crawler.extractors.batch_registry import BatchExtractorRegistry
 from bit_crawler.extractors.department import DepartmentExtractor
+from bit_crawler.extractors.document_wrapper import DocumentWrapperExtractor
 from bit_crawler.extractors.errors import (
     AchievementExtractionError,
     DepartmentExtractionError,
+    DocumentWrapperExtractionError,
     DuplicateExtractorError,
     EventExtractionError,
     ExtractionContractError,
@@ -55,6 +57,8 @@ __all__ = [
     "BatchExtractorRegistry",
     "DepartmentExtractionError",
     "DepartmentExtractor",
+    "DocumentWrapperExtractionError",
+    "DocumentWrapperExtractor",
     "DuplicateExtractorError",
     "EntityType",
     "EventExtractionError",

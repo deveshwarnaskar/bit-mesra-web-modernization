@@ -57,3 +57,7 @@ class AchievementExtractionError(ExtractionFrameworkError):
 
 class PublicationExtractionError(ExtractionFrameworkError):
     """Raised when a Publication listing snapshot cannot be extracted safely."""
+
+
+class DocumentWrapperExtractionError(ExtractionFrameworkError):
+    """Raised when a document wrapper snapshot cannot be extracted safely."""
