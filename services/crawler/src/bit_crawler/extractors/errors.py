@@ -25,3 +25,7 @@ class ExtractionContractError(ExtractionFrameworkError):
 
 class GenericPageExtractionError(ExtractionFrameworkError):
     """Raised when a GenericPage snapshot cannot be extracted safely."""
+
+
+class DepartmentExtractionError(ExtractionFrameworkError):
+    """Raised when a Department snapshot cannot be extracted safely."""
