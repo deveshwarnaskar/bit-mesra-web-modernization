@@ -60,7 +60,7 @@ def test_department_real_fixtures_exact_sha256() -> None:
 # 2. Architecture real fixture tests
 def test_architecture_fixture_extraction() -> None:
     raw = ARCH_FIXTURE.read_bytes()
-    source = _source(raw, url=ARCH_URL, sha256=ARCH_SHA)
+    source = _source(raw, url=ARCH_URL, snapshot_id=ARCH_SHA, sha256=ARCH_SHA)
     extractor = DepartmentExtractor()
 
     result = extractor.extract(source, extracted_at=EXTRACTED_AT)
@@ -76,8 +76,6 @@ def test_architecture_fixture_extraction() -> None:
     assert entity["slug"] == f"department-{arch_digest[:16]}"
     assert entity["entityType"] == "department"
     assert entity["title"] == "Architecture and Planning"
-    assert entity["routeFamily"] == "edudepartment"
-    assert entity["sourcePath"] == "/edudepartment/1/49"
     assert entity["status"] == "current"
     assert entity["tags"] == []
     assert entity["audienceIds"] == []
@@ -112,6 +110,7 @@ def test_architecture_fixture_extraction() -> None:
     prov = entity["provenance"]
     assert isinstance(prov, list) and len(prov) == 1
     assert prov[0]["sourceUrl"] == ARCH_URL
+    assert prov[0]["sourceSnapshotId"] == ARCH_SHA
     assert prov[0]["sourceSha256"] == ARCH_SHA
     assert prov[0]["extractorId"] == "department"
     assert prov[0]["extractorVersion"] == "1.0.0"
@@ -120,7 +119,7 @@ def test_architecture_fixture_extraction() -> None:
 # 3. CSE real fixture tests
 def test_cse_fixture_extraction() -> None:
     raw = CSE_FIXTURE.read_bytes()
-    source = _source(raw, url=CSE_URL, sha256=CSE_SHA)
+    source = _source(raw, url=CSE_URL, snapshot_id=CSE_SHA, sha256=CSE_SHA)
     extractor = DepartmentExtractor()
 
     result = extractor.extract(source, extracted_at=EXTRACTED_AT)
@@ -131,8 +130,6 @@ def test_cse_fixture_extraction() -> None:
 
     entity = result.to_contract_dict()
     assert entity["title"] == "Computer Science and Engineering"
-    assert entity["routeFamily"] == "edudepartment"
-    assert entity["sourcePath"] == "/edudepartment/1/70"
 
     body_html = str(entity["bodyHtml"])
     early_cse_text = (
@@ -154,6 +151,15 @@ def test_cse_fixture_extraction() -> None:
     # Sidebars not in bodyHtml
     assert "Browse More Department" not in body_html
     assert "footer-contact-desc" not in body_html
+
+    # Provenance
+    prov = entity["provenance"]
+    assert isinstance(prov, list) and len(prov) == 1
+    assert prov[0]["sourceUrl"] == CSE_URL
+    assert prov[0]["sourceSnapshotId"] == CSE_SHA
+    assert prov[0]["sourceSha256"] == CSE_SHA
+    assert prov[0]["extractorId"] == "department"
+    assert prov[0]["extractorVersion"] == "1.0.0"
 
 
 # 4. Route rejection parametrized
@@ -357,8 +363,28 @@ def test_no_invented_relationship_fields() -> None:
         "summary",
         "plainText",
         "breadcrumbs",
+        "routeFamily",
+        "sourcePath",
     ):
         assert forbidden not in entity, f"Found forbidden invented key: {forbidden}"
+
+    allowed_keys = {
+        "id",
+        "slug",
+        "entityType",
+        "title",
+        "provenance",
+        "status",
+        "tags",
+        "audienceIds",
+        "bodyHtml",
+        "contentSections",
+        "sourceLinks",
+        "contactEmail",
+        "contactPhone",
+        "location",
+    }
+    assert set(entity).issubset(allowed_keys)
 
 
 # 14. Deterministic same source + extracted_at output

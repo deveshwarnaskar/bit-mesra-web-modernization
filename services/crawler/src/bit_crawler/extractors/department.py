@@ -63,7 +63,7 @@ def _verify_source_hash(source: ExtractionSource) -> None:
         )
 
 
-def _validate_route(source: ExtractionSource) -> str:
+def _validate_route(source: ExtractionSource) -> None:
     if source.route_family is not None and source.route_family != "edudepartment":
         raise DepartmentExtractionError(
             f"Unsupported route_family '{source.route_family}'; "
@@ -76,7 +76,6 @@ def _validate_route(source: ExtractionSource) -> str:
             f"Unsupported Department URL path '{path}'; only top-level "
             "/edudepartment/<campus>/<dept> landing URLs are supported"
         )
-    return path
 
 
 def _meaningful_document_title(soup: BeautifulSoup) -> str | None:
@@ -276,7 +275,7 @@ class DepartmentExtractor(BaseExtractor):
         self, source: ExtractionSource, *, extracted_at: datetime
     ) -> ExtractionResult:
         _verify_source_hash(source)
-        path = _validate_route(source)
+        _validate_route(source)
 
         soup = BeautifulSoup(source.raw_html, "lxml")
         title = _derive_title(soup)
@@ -314,8 +313,6 @@ class DepartmentExtractor(BaseExtractor):
             "bodyHtml": body_html,
             "contentSections": [{"bodyHtml": body_html, "order": 0}],
             "sourceLinks": source_links,
-            "routeFamily": "edudepartment",
-            "sourcePath": path,
         }
         if "contactEmail" in contacts:
             entity["contactEmail"] = contacts["contactEmail"]
