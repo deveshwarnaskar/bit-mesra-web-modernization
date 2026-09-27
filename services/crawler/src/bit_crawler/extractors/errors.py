@@ -33,3 +33,7 @@ class DepartmentExtractionError(ExtractionFrameworkError):
 
 class ProfileExtractionError(ExtractionFrameworkError):
     """Raised when a Person profile snapshot cannot be extracted safely."""
+
+
+class NoticeExtractionError(ExtractionFrameworkError):
+    """Raised when a Notice current-updates snapshot cannot be extracted safely."""

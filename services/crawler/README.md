@@ -3,19 +3,20 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-021 complete.**
+Status: **CRAWL-001 through CRAWL-022 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
 Department extractor (CRAWL-020) provides deterministic offline extraction for academic
 department landing pages. Profile extractor (CRAWL-021) provides deterministic offline
-extraction for reviewed public faculty and staff profiles. The package provides linting, testing, packaging
-foundations, a deterministic SQLite migration runner, the durable
-crawl/URL-registry data model, the canonical HTTP(S) URL identity function
-future discovery tickets call before registering a URL, an offline sitemap
-parser that turns caller-supplied XML into immutable typed records, and an
-offline importer that seeds the registry from a caller-supplied reconnaissance
-evidence folder.
+extraction for reviewed public faculty and staff profiles. Notice batch extractor (CRAWL-022)
+provides deterministic offline batch extraction of current-updates listing pages into normalized
+Notice entities. The package provides linting, testing, packaging foundations, a deterministic
+SQLite migration runner, the durable crawl/URL-registry data model, the canonical HTTP(S) URL
+identity function future discovery tickets call before registering a URL, an offline sitemap
+parser that turns caller-supplied XML into immutable typed records, and an offline importer that
+seeds the registry from a caller-supplied reconnaissance evidence folder.
+
 
 ## Database migrations
 
@@ -656,7 +657,56 @@ staff profile pages using the CRAWL-018 extractor framework and the merged Perso
 CRAWL-021 does not implement notice/program/news extraction (CRAWL-022+) and does not claim Gate-4 completion.
 
 
+## Current-updates notice batch extractor (CRAWL-022)
+
+`NoticeListingExtractor` and `BatchExtractorRegistry` implement deterministic offline batch extraction
+of BIT Mesra current-update listing rows into normalized Notice entities, without pretending that
+one listing page is a single Notice.
+
+- **Batch list sources, not single pages**: Current-updates pages (`/updates/current/<positive-integer>`)
+  are batch collections of independent notice items, not single-entity pages. Across the 7 frozen Gate-3
+  pages (1, 4, 5, 7, 8, 10, 12), there are 686 total source rows and 682 unique exact (title, date, target) tuples.
+- **Additive batch framework extension**: Introduces `BatchExtractorProtocol`, `BaseBatchExtractor`, and
+  `BatchExtractorRegistry` in `bit_crawler.extractors` without altering the existing single-entity
+  `ExtractorProtocol`, `BaseExtractor`, or `ExtractorRegistry` public behavior.
+- **Route boundary**: Matches only exact, case-sensitive `/updates/current/[1-9][0-9]*/?$` paths without
+  query strings and with route family `updates` (if present). Tender (`tender/*`, `Tender/*`),
+  announcement (`announcement/*`), search (`search/updates/*`), and template-junk routes are rejected
+  with `NoticeExtractionError`.
+- **Row and date fidelity**:
+  - `title`: normalized visible `.news-title a` text; empty title raises `NoticeExtractionError`.
+  - `sourceDateLabel`: normalized visible `.news-date` text (e.g. `16-Sep-2026`).
+  - `publishedAt`: intentionally omitted from date-only evidence because no timestamp/timezone exists;
+    midnight UTC is never invented.
+  - Missing date triggers `MEDIUM` confidence with `REVIEW_REQUIRED` reason `"notice-date-missing"`.
+- **Target and attachment recovery**:
+  - Target recovered from non-empty anchor `href` or deterministic parsing of `makePopUp(...)` onclick argument,
+    resolved against the listing page URL via `urljoin`.
+  - Targets are not fetched and documents/PDFs are not downloaded. Attachments are preserved exclusively as
+    `sourceLinks` entries with classified `kind` (`internal`, `external`, `document`, `asset`, `other`).
+  - If a target contains unencoded spaces or fails canonical normalization, the raw URL is preserved in
+    `sourceLinks` as audit evidence with `kind="other"`, evaluated as `LOW` confidence and `REVIEW_REQUIRED`
+    with reason `"notice-target-malformed"`.
+  - Missing target triggers `LOW` confidence and `"notice-target-missing"` with `sourceLinks=[]`.
+  - Unsafe target scheme (non-http/https) triggers `LOW` confidence and `"notice-target-unsafe-scheme"`
+    with `sourceLinks=[]`.
+- **Sanitized row bodyHtml**: Deep copy of each `.news-list-item` is sanitized to strip active tags
+  (`script`, `style`, `noscript`, `template`), `on*` attributes (including `makePopUp` onclick),
+  `srcdoc`, and dangerous URL schemes. `bodyHtml` and `contentSections[0]` contain the complete sanitized
+  row HTML, representing the actual evidence present on the listing page.
+- **Deduplication and convergence**:
+  - Notice identity key is `normalized title + "\0" + sourceDateLabel + "\0" + target`.
+  - Listing source URL is excluded from the canonical identity key, allowing notices to converge across listing pages.
+  - Exact duplicate rows within a page (e.g. `Academic Calendar SP2026` in campus 10) are deduplicated,
+    preserving the first occurrence in document order.
+- **No invented relationships**: Fields like `summary`, `noticeNumber`, `documentIds`, `departmentIds`,
+  `campusIds`, and `programIds` are not populated. Listing path numeric suffix is not a campusId.
+
+CRAWL-022 does not implement program/event/news extraction (CRAWL-023+) and does not claim Gate-4 completion.
+
+
 ## Extractor framework (CRAWL-018)
+
 
 `bit_crawler.extractors` provides the deterministic, offline foundation for content
 extraction before route-specific parsing begins in CRAWL-019+.
