@@ -864,6 +864,8 @@ class TestContractAlignment:
             "news",
             "document",
             "generic-page",
+            "achievement",
+            "publication",
         ]
         schema_entity_types: set[str] = set()
 
@@ -889,7 +891,7 @@ class TestContractAlignment:
 
         framework_entity_types = {e.value for e in EntityType}
         assert framework_entity_types == schema_entity_types
-        assert len(framework_entity_types) == 9
+        assert len(framework_entity_types) == 11
 
     def test_source_provenance_keys_match_common_schema(
         self, contracts_schemas_dir: Path
