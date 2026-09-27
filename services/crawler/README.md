@@ -3,12 +3,13 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-020 complete.**
+Status: **CRAWL-001 through CRAWL-021 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
 Department extractor (CRAWL-020) provides deterministic offline extraction for academic
-department landing pages. The package provides linting, testing, packaging
+department landing pages. Profile extractor (CRAWL-021) provides deterministic offline
+extraction for reviewed public faculty and staff profiles. The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
 future discovery tickets call before registering a URL, an offline sitemap
@@ -620,6 +621,39 @@ CRAWL-018 extractor framework and the merged Department contract.
 
 CRAWL-020 does not implement profile/notice/program/news extraction (CRAWL-021+) and does not
 claim Gate-4 completion.
+
+
+## Public profile extractor (CRAWL-021)
+
+`ProfileExtractor` is a deterministic, offline extractor for reviewed public faculty and
+staff profile pages using the CRAWL-018 extractor framework and the merged Person contract.
+
+- **Authoritative route boundary**: Extracts only exact, case-sensitive `/Show_profile/<pure-hex-token>`
+  URLs matching `^/Show_profile/[0-9A-Fa-f]+$` with no query string. Based on Gate-3 frozen inventory
+  evidence, 479 of 482 fetched HTTP-200 `Show_profile` URLs match this pure-hex boundary. The 3 non-hex
+  slugs are conference/event titles and are strictly excluded from Person extraction. `facultyList`
+  directories, `Display_My_Profile`, `Visit_Faculty_Page`, casing variants, extra segments, and query-bearing
+  routes are rejected with `ProfileExtractionError`.
+- **Fidelity to source copy**: Preserves the complete, sanitized primary profile container (`.stylepanel`)
+  in `bodyHtml` and `contentSections[0]`. Truncation, summarization, and LLM rewriting are strictly prohibited.
+  Late content panels (e.g. Sponsored Projects, Publications, Intellectual Property) remain intact.
+- **Explicit public selector extraction**:
+  - `title`: primary visible `#lblname`, secondary document `<title>` (mismatch triggers `MEDIUM` confidence and `REVIEW_REQUIRED` with reason `profile-name-title-mismatch`).
+  - `designation`: visible normalized `#lbldesignation`.
+  - `joinedDate`: parsed from `#lbljoining` by stripping leading `Joined Institute on :` prefix without ISO conversion or date guessing.
+  - `qualifications`: visible normalized `#lblqualification`.
+  - `emailAddresses`: visible normalized `#lblemailid` (omitting placeholders `-`).
+  - `phoneNumbers`: examined in order from `#lblPhoneOff` and `#lblPhoneRes` (omitting placeholders `-`, deduplicating exact repeats preserving first occurrence).
+  - `profileImageUrl`: `#imgFaculty` src resolved against source URL via `urljoin` without network fetching.
+  - `officeAddress`: visible normalized `#lblAddP` (omitting `-`). `#lblAddRes` is residence data and is never mapped to `officeAddress` or any unsupported key.
+  - `workExperience`: from `#PanelWE` (.card-body or panel text), stripping only one leading `Work Experience` label.
+  - `researchAreas`: from `#PanelReasearch` (.card-body or panel text), stripping only one leading `Research Areas` label and preserving full source prose as a single list entry.
+- **No cross-entity ID or private inference**: `role`, `departmentIds`, `campusIds`, and `summary` are never
+  populated or inferred from department text, email domains, publications, or URLs.
+- **Evidence-backed tests**: Validated against two exact frozen Gate-3 HTML snapshots (Dr. Abhijit Mustafi
+  and Dr. Vandana Bhattacharjee) verifying exact SHAs, structured field accuracy, full body fidelity, and route rejection.
+
+CRAWL-021 does not implement notice/program/news extraction (CRAWL-022+) and does not claim Gate-4 completion.
 
 
 ## Extractor framework (CRAWL-018)

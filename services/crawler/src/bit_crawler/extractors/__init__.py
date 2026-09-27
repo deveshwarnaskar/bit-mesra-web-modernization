@@ -11,6 +11,7 @@ from bit_crawler.extractors.errors import (
     ExtractorNotFoundError,
     GenericPageExtractionError,
     InvalidExtractorError,
+    ProfileExtractionError,
 )
 from bit_crawler.extractors.generic_page import GenericPageExtractor
 from bit_crawler.extractors.models import (
@@ -23,6 +24,7 @@ from bit_crawler.extractors.models import (
     VerificationState,
     build_source_provenance,
 )
+from bit_crawler.extractors.profile import ProfileExtractor
 from bit_crawler.extractors.protocol import BaseExtractor, ExtractorProtocol
 from bit_crawler.extractors.registry import ExtractorRegistry
 
@@ -44,6 +46,8 @@ __all__ = [
     "ExtractorProtocol",
     "ExtractorRegistry",
     "InvalidExtractorError",
+    "ProfileExtractionError",
+    "ProfileExtractor",
     "SourceProvenance",
     "VerificationState",
     "build_source_provenance",

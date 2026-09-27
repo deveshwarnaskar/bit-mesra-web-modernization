@@ -1,0 +1,467 @@
+
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+	Dr. Abhijit Mustafi
+</title><link href="/bootstrap4/css/bootstrap.min.css" rel="stylesheet" /><link href="/font-awesome-4.5.0/css/font-awesome.css" rel="stylesheet" />
+    <style type="text/css">
+        @font-face {
+    font-family: myFirstFont;
+    src: url(../Web-Fonts/Roboto-Regular.ttf);
+}
+        .card 
+        {
+            /*border:none;*/
+        }
+        .card-header{
+            border-radius:3px !important;
+            background-color:brown;
+            
+        }
+        .card-header h5{
+            color:white !important;
+        }
+table
+{
+    width:100% !important;
+    margin:0px !important;
+}
+body {
+    font-family: myFirstFont !important; /* 13px/23px Helvetica, Arial, sans-serif;*/
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    word-wrap: break-word;
+  color:#000 !important;
+}
+  .vertical-line {
+  width: 1px; /* or desired thickness */
+  background-color: black; /* or desired color */
+  height: 100%; /* to make it span the height of the container */
+  margin: 0 10px; /* optional: add spacing around the line */
+}      
+      
+  .stylepanel
+{
+    /*background: #FFF url(../images/input.png) no-repeat top left;*/
+    border: 1px solid #F0F0F0;
+    
+    padding: 6px;
+    width: 95%;
+    margin:10px;
+    
+    
+    background-color:White;
+}
+        .style3
+        {
+            width: 149px;
+        }
+        .style6
+        {
+            width: 510px;
+        }
+        .style10
+        {
+            
+            border-color: inherit;
+            border-width: 0px;
+            height: 38px;
+            
+            border-radius:0px;
+            font-weight:bold;
+            margin-left:5px;
+             color: #FFF;
+            
+            }
+        .style11
+        {
+            height: 35px;
+            width: 30px;
+        }
+        .style12
+        {
+            height: 35px;
+            padding-top:18px;
+            }
+        .style18
+        {
+            font-size: 12pt;
+            
+        }
+        .style22
+        {
+            border-style: none;
+            border-color: inherit;
+            border-width: 0px;
+            height: 38px;
+            background-color: #060505;
+    font-weight: 700;
+    color: #FFF;
+            font-size: 12pt;
+        }
+        .style26
+        {
+            
+        }
+        .style27
+        {
+            
+            font-size: 10pt;
+        }
+        .style28
+        {
+            height: 35px;
+            width: 11px;
+        }
+        .style29
+        {
+            height: 35px;
+            width: 10px;
+        }
+        .style30
+        {
+            height: 35px;
+            width: 27px;
+        }
+        .style32
+        {
+            height: 26px;
+            font-weight:700;
+            
+        }
+        .style35
+        {
+            height: 84px;
+            font-weight: 700;
+            color: #000099;
+        }
+        .style37
+        {
+            height: 84px;
+            font-weight: 700;
+            color: #CCCCCC;
+            font-size: 14pt;
+            
+        }
+        .style38
+        {
+            height: 20px;
+            width: 200px;
+        }
+        .style39
+        {
+            height: 20px;
+        }
+        .style40
+        {
+            height: 26px;
+            font-weight: 700;
+            color: #000099;
+        }
+        .style41
+        {
+            height: 25px;
+            font-weight: 700;
+            color: #000099;
+        }
+        .auto-style1 {
+            height: 35px;
+            width: 9px;
+        }
+        .auto-style2 {
+            height: 35px;
+            width: 5px;
+        }
+        .auto-style3 {
+            height: 20px;
+            width: 279px;
+        }
+        .auto-style4 {
+            width: 603px;
+        }
+        .auto-style5 {
+            height: 37px;
+            font-weight: 700;
+            color: #000099;
+        }
+        .auto-style6 {
+            height: 37px;
+            font-weight: 700;
+            color: #CCCCCC;
+            font-size: 14pt;
+        }
+        ul.custombullet-list li {
+    position: relative;
+    padding-left: 20px;
+    list-style:none;
+}
+        ul.custombullet-list li:before {
+    border: none;
+    color: #ff3115;
+    content: "\f101";
+    font-family: fontawesome;
+    font-size: 16px !important;
+    font-size: 9px;
+    margin-right: 10px;
+    padding: 0;
+    left: 0;
+    position: absolute;
+    top: 1px;
+}
+    </style>
+</head>
+<body  style = "background-color:#F0F0F0">
+    <form method="post" action="./574C6E7930576F55576E38506F4F364646584D536D413D3D" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="55378990" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="TTHo22QngWKcmRnzK8MbBxe1KmHzHTYQQmiYr4sud11+qbEuV2JwUwIhT4eJnQwxS8OqxOpl+L+4NQiSVnwhq+LHiOsUzaL8JK3uF6jm3O56jDDkosZusoijx0jZ4Dre" />
+ 
+  
+        <div Class="stylepanel">
+            <table class="style1">
+                <tr>
+                    <td class="style35" align="center">
+                        <img align="middle"  alt="" src="/SiteLogo/bit-newlogo.png" 
+                            style="height: 60px; width: 60px" /></td>
+                    <td class="style37" align="left" colspan="3">
+                        Birla Institute of Technology, Mesra</td>
+                </tr>
+            </table>
+            <hr />
+             <div class="card m-4" style="display:flex" >
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="m-4">
+                        <img src="../UploadedDocuments/userabhijit/FacultyImage/FacImge5f87be1fd834ad9ae7b1f593fe67fb5Abhijit-Mustafi.jpg" id="imgFaculty" class="card-img-top img-thumbnail rounded-circle mt-3 mx-auto d-block" style="width: 150px; height: 150px" alt="Faculty Image" />
+                        <div class="card-body">
+                            <h4 class="card-title text-center text-info"><i class="fa fa-user text-danger"></i> <span id="lblname">Dr. Abhijit Mustafi</span></h4>
+                            <p class="card-text text-center"><i class="fa fa-calendar-check-o text-primary"></i> <span id="lbljoining">Joined Institute on : 1-Aug-2003</span></p>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                 <div class="col-md-4">
+                     <div class="m-4">
+                         
+                         
+                         <ul class="list-group list-group-light list-group-small">
+                             <li class="list-group-item px-4"><h5><i class="fa fa-graduation-cap"></i> <span id="lbldesignation">Professor and Head</span></h5></li>
+                             <li class="list-group-item px-4"><h5><i class="fa fa-building"></i> <span id="lblDepartment">Computer Science and Engg</span></h5></li>
+                             <li class="list-group-item px-4"><h5><i class="fa fa-desktop"></i> <span id="lblqualification">Ph.D., MCA</span></h5></li>
+                            
+                         </ul>
+                        
+                     </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="m-4 mb-4" >
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">Contact Address</h5>
+                            <p class="card-text"><i class="fa fa-road"></i> <span id="lblAddP">Quarter No. D I/52
+Near Hostel 9, Inner Campus,
+BIT Mesra,
+Ranchi, Jharkhand</span></p>
+                            <p class="card-text"> <i class="fa fa-home"></i> <span id="lblAddRes">Flat No. G3
+Block A
+Anandomani Apartments
+Jatin Ch. Road
+Besides Hotel Landmark
+Lalpur, Ranchi - 834001</span></p>
+                        </div>
+                        <ul class="list-group list-group-light list-group-small">
+                            <li class="list-group-item px-4"><i class="fa fa-phone"></i> Phone Office - <span id="lblPhoneOff" Font-Bold="False">4522</span></li>
+                            <li class="list-group-item px-4"><i class="fa fa-phone-square"></i> Phone Residence - <span id="lblPhoneRes" Font-Bold="False">-</span></li>
+                            <li class="list-group-item px-4"><i class="fa fa-envelope"></i> Email - <span id="lblemailid" Font-Bold="False">abhijit@bitmesra.ac.in</span></li>
+                        </ul>
+                        
+                    </div>
+                </div>
+            </div>
+                 </div>
+          
+            <div id="PanelWE" class="card m-4">
+            <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger"> Work Experience</h5>
+                </div>
+            </div>
+                <div class="card-body">
+                    <span id="lblWE" Font-Bold="False"><br>Teaching : 19 Years<br><br>Research : 17 Years<br><br></span>
+                </div>
+           
+        </div>
+            
+            <div id="PanelBackGround" class="card m-4">
+                 <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger"> Professional Background</h5>
+                </div>
+            </div>
+                <div class="card-body">
+                    <span id="lblbackground" Font-Bold="False" style="margin-left:0px !important;"><p>Worked with CMC, Kolkata, in the capacity of Project Trainee, during which time I had the responsibilty of designing the database schema for a&nbsp;Kolkata Police project, involving traffic violations.</p>
+</span>
+                </div>
+           
+        </div>
+            
+            <div id="PanelReasearch" class="card m-4">
+                 <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger"> Research Areas</h5>
+                </div>
+            </div>
+                <div class="card-body">
+                    <span id="lblresearchAreas" Font-Bold="False"><p>My current research interest is in the fields of information retrieval from web corpus, dynamic data visualization and blind source separation of images.</p>
+
+<p>I also work in the domain of machine learning, where I study the application of machine learning in the context of computer vision.</p>
+</span>
+                </div>
+            
+        </div>
+        
+        <div id="PanelAwardHonour" class="card m-4">
+              <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger"> Award and Honours</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                 <span id="lblawardhonour" Font-Bold="False"><p>&nbsp;Gold Medallist, University of North Bengal, 2001</p>
+</span>
+            </div>
+            
+        </div>
+       
+        <div id="PanelPublications" class="card m-4">
+            <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger"> Publications</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="dv_pub_dp">
+                    
+                             <h5 class="mb-4 "><u>Publication Year 2025</u></h5>
+                            <input name="lst_pyear$ctrl0$hdn_pyear" type="hidden" id="lst_pyear_hdn_pyear_0" value="2025" />
+                            <ul class="custombullet-list">
+                            
+                               <li><b>Prashant Parasar, Poonam Moral, Aman Srivastava, Akhouri Pramod Krishna, Richa Sharma,Virendra Singh Rathore, Abhijit Mustaﬁ, Arun Pratap Mishra, Fahdah Falah Ben Hasher, Mohamed Zhran 6, *</b>;TeaNet: An Enhanced Attention Network for Climate-Resilient River Discharge Forecasting Under CMIP6 SSP585 Projections.Sustainability;17&nbsp;45-52;2.4;<b>2025</b></li>
+
+                                
+                        </ul>
+                        
+                    
+                </div>
+                <span id="lblPanelPublications" Font-Bold="False"><p><strong>2010</strong></p>
+
+<ol>
+	<li>Hameed Al-Qaheri,&nbsp;Abhijit Mustafi,&nbsp;Soumya Banerjee: Digital Watermarking using Ant Colony Optimization in Fractional Fourier Domain.&nbsp;J. Inf. Hiding Multim. Signal Process.&nbsp;1(3):&nbsp;179-189&nbsp;(2010).</li>
+	<li>Sahana, S.K.,Jain,A and Mustafi,A., 2010. A Comparative Study on Multicast Routing using Dijkstra&rsquo;s, Prims and Ant Colony Systems. International Journal of Computer Engineering &amp; Technology (IJCET), Vol-2, Number-2, pp. 301-310. ISSN Print: 0976-6367, ISSN Online: ISSN 0976-6375.</li>
+</ol>
+
+<p><strong>2013</strong></p>
+
+<ol>
+	<li>A. Mustafi, S.K.Ghorai, &ldquo;A novel blind source separation technique using fractional Fourier transform for denoising medical images.&rdquo; Optik, Vol. 124, 2013, pp. 265-271. doi:10.1016/j.ijleo.2011.11.052 <strong>(SCI)</strong></li>
+</ol>
+
+<p><strong>2015</strong></p>
+
+<ol>
+	<li>Ahmad, Y. A., Mustafi A., &quot;Document Ranking Strategy Enhancement using Paragraph Ranking&quot;, IJAER, 2015</li>
+	<li>Ahmad, Y. A., Mustafi A., &quot;Real time Duplicate File Detection System&quot;, IJAER, 2015</li>
+	<li>Basu M., Mustafi A. et al., &quot;An Analytical Neural Network for Arithematic Logic Unit of Microprocessors&quot;, IISRR-IJR, 2015&nbsp;</li>
+</ol>
+
+<p><strong>2019</strong></p>
+
+<ol>
+	<li>Mustafi D., Mustafi A., Sahoo G., &quot;A novel approach to text clustering using genetic algorithm based on the nearest neighbour heuristic&quot;, International Journal of Computers &amp; Applications, Taylor and Francis, 2019.</li>
+	<li>&nbsp;Ritesh Jha, V. Bhattacharya, Abhijit Mustafi, &quot; Classification of Big data using Spark Framework &quot; 5th International &nbsp;&nbsp; Conference on&nbsp;Nano-electronics, Circuits &amp; Communication Systems (MCCS-2019)&nbsp;ARTTC BSNL Ranchi.(11-13 May 2019).( Accepted paper in press).</li>
+	<li>Ritesh Jha, V. Bhattacharya, Abhijit Mustafi, &quot; K-NN classification for Large dataset in Spark&nbsp; Framework &quot; 6th International &nbsp;&nbsp; Conference on&nbsp;Nano-electronics, Circuits &amp; Communication Systems (NCCS-2019)&nbsp;ARTTC BSNL Ranchi.(11-13 Dec. 2019).( Accepted paper in press).</li>
+	<li>Paikaray D., Mustafi A. (2021) Genetic Algorithm-Based Image Watermarking Using Multiple Location. In: Nath V., Mandal J.K. (eds) Proceedings of the Fourth International Conference on Microelectronics, Computing and Communication Systems. Lecture Notes in Electrical Engineering, vol 673. Springer, Singapore. <a href="http://doi-org-443.webvpn.fjmu.edu.cn/10.1007/978-981-15-5546-6_52">http://</a><a href="http://doi-org-443.webvpn.fjmu.edu.cn/10.1007/978-981-15-5546-6_52">doi</a>-org-443.webvpn.fjmu.edu.cn/10.1007/978-981-15-5546-6_52</li>
+</ol>
+
+<p>2021</p>
+
+<ol>
+	<li>Kumari, Rani, and Abhijit Mustafi. &quot;An optimized framework for digital watermarking based on multi-parameterized 2D-FrFT using PSO.&quot;&nbsp;<i>Optik</i>&nbsp;248 (2021): 168077.</li>
+</ol>
+
+<p>2022</p>
+
+<ol>
+	<li>Rathi, R. N., and A. Mustafi. &quot;Designing an efficient unigram keyword detector for documents using Relative Entropy.&quot;&nbsp;<i>Multimedia Tools and Applications</i>&nbsp;81, no. 26 (2022): 37747-37761.</li>
+	<li>Kumari, Rani, and Abhijit Mustafi. &quot;The spatial frequency domain designated watermarking framework uses linear blind source separation for intelligent visual signal processing.&quot;&nbsp;<i>Frontiers in Neurorobotics</i>&nbsp;(2022).</li>
+	<li>Kumari, Chandana, and Abhijit Mustafi. &quot;CTMFSO algorithm-based efficient color image segmentation by fuzzy order entropy.&quot;&nbsp;<i>Multimedia Tools and Applications</i>&nbsp;(2022): 1-14.</li>
+	<li>Rathi, R. N., and A. Mustafi. &quot;The importance of Term Weighting in semantic understanding of text: A review of techniques.&quot;&nbsp;<i>Multimedia Tools and Applications</i>&nbsp;(2022): 1-23.</li>
+	<li>Jha, Ritesh, Vandana Bhattacharjee, Abhijit Mustafi, and Sudip Kumar Sahana. &quot;Improved disease diagnosis system for COVID-19 with data refactoring and handling methods.&quot;&nbsp;<i>Frontiers in Psychology</i>&nbsp;13 (2022).</li>
+	<li>Jha, Ritesh, Vandana Bhattacharjee, and Abhijit Mustafi. &quot;Increasing the Prediction Accuracy for Thyroid Disease: A Step Towards Better Health for Society.&quot;&nbsp;<i>Wireless Personal Communications</i>&nbsp;122, no. 2 (2022): 1921-1938.</li>
+	<li>Jha, Ritesh, Vandana Bhattacharjee, and Abhijit Mustafi. &quot;Transfer Learning with Feature Extraction Modules for Improved Classifier Performance on Medical Image Data.&quot;&nbsp;<i>Scientific Programming</i>&nbsp;2022 (2022).</li>
+</ol>
+
+<p>2023</p>
+
+<ol>
+	<li>Kumari, Chandana, and Abhijit Mustafi. &quot;Efficient Color Image Segmentation of Low Density Range Image Using RCAB-RDMCNN Enhancement Technique and RBSHM Segmentation Algorithm.&quot;&nbsp;<i>Wireless Personal Communications</i>&nbsp;(2023): 1-13.</li>
+	<li>Mustafi, D., and A. Mustafi. &quot;A differential evolution based algorithm to cluster text corpora using lazy re-evaluation of fringe points.&quot;&nbsp;<i>Multimedia Tools and Applications</i>&nbsp;(2023): 1-25.</li>
+</ol>
+</span>
+                
+            </div>
+           
+        </div>
+        
+        <div id="PanelMPB" class="card m-4">
+             <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger">Member of Professional 
+                        Bodies</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <span id="lblMPB" Font-Bold="False"><p>&nbsp;Life member of Institute of Engineers.</p>
+</span>
+            </div>
+            
+        </div>
+        
+        <div id="PanelCSP" class="card m-4">
+            <div class="card-header">
+                <div class="card-title">
+                  <h5 class="text-danger"> Current Sponsored Projects</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <span id="lblCSP" Font-Bold="False"><ol>
+	<li>PURSE 2022, Special Call from DST, Principal Project Implementor. Total Amount sanctioned: Rs. 28.44 CR</li>
+	<li>360-degree Health Monitoring of Miners and Mining Community of&nbsp;CCL, CO-PI, CSR Initiative of CCL, 2022. Total amount sanctioned: Rs. 36 Lacs</li>
+	<li>&quot;Investigation of document clustering using nature based algorithms in an optimized vector space.&quot; (Internal project sponsered under BIT Seed Money scheme). Total value of Rs. 0.8 Lacs.</li>
+</ol>
+</span>
+            </div>
+           
+        </div>
+        
+        
+        
+        
+        
+        
+        
+         
+        
+        </div>
+       
+        <br />
+        
+    
+  
+    </form>
+</body>
+</html>
