@@ -893,3 +893,10 @@ pytest
   - truly textless wrappers still fail closed and are NOT fabricated;
   - CRAWL-024B handles evidence-backed document/PDF wrappers separately;
   - Gate 4 remains open pending corrected coverage audit.
+- CRAWL-024B Document Wrapper Recovery Extractor:
+  - post-CRAWL-024A audit of 2,475 fetched HTML sources identified 74 evidence-backed document wrappers (`/view/files/*` PDF wrappers, `/tender/files/*` PDF and DOC/DOCX wrappers);
+  - dedicated `DocumentWrapperExtractor` converts valid document wrappers into normalized `Document` entities, preserving wrapper provenance and resolved `originalUrl`;
+  - no binary fetching and no invented MIME type, byte size, SHA-256, or body text metadata;
+  - object `type` attribute is deliberately ignored because Gate-3 evidence proves DOCX wrappers falsely claim `type="application/pdf"`;
+  - non-document shells (2 external Google-app iframe shells and 1 textless virtual-tour shell) are NOT documents and remain explicit Gate-5 `EXTERNAL_SERVICE`/`REVIEW` candidates;
+  - Gate 4 remains open pending recovery of remaining dedicated-extractor failures and re-audit.
