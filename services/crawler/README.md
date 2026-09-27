@@ -886,3 +886,10 @@ pytest
   extractor framework (`bit_crawler.extractors`) is pure, deterministic, and offline.
 - Test discovery is configured in `pyproject.toml` (`testpaths`, `pythonpath`)
   and works without IDE-specific setup.
+- CRAWL-024A generic page meaningful-selector recovery:
+  - Gate-4 full-corpus coverage audit exposed empty-first-selector bug;
+  - GenericPage now chooses first MEANINGFUL reviewed selector, not first merely-present node;
+  - body fallback remains LOW/REVIEW_REQUIRED;
+  - truly textless wrappers still fail closed and are NOT fabricated;
+  - CRAWL-024B handles evidence-backed document/PDF wrappers separately;
+  - Gate 4 remains open pending corrected coverage audit.

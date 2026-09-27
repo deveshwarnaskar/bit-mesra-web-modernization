@@ -37,7 +37,16 @@ _MAIN_CONTENT_SELECTORS = (
 )
 _BOILERPLATE_TITLES = frozenset({"bit mesra | a deemed university"})
 _PLACEHOLDER_TEXT = "there is no published content"
-_ACTIVE_TAGS = ("script", "style", "noscript", "template")
+_ACTIVE_TAGS = (
+    "script",
+    "style",
+    "noscript",
+    "template",
+    "head",
+    "title",
+    "meta",
+    "link",
+)
 _URL_ATTRIBUTES = ("href", "src", "action", "formaction", "xlink:href")
 _BREADCRUMB_SPLIT_RE = re.compile(r"\s*(?:>>|»|›)\s*")
 
@@ -61,7 +70,7 @@ def _is_dangerous_url_attribute(value: object) -> bool:
     )
 
 
-def _sanitize_node(source_node: Tag) -> tuple[Tag, str, str]:
+def _try_sanitize_node(source_node: Tag) -> tuple[Tag, str, str] | None:
     """Deep-copy and sanitize one selected source fragment deterministically."""
     node = copy.deepcopy(source_node)
 
@@ -83,28 +92,50 @@ def _sanitize_node(source_node: Tag) -> tuple[Tag, str, str]:
     body_html = str(node)
     plain_text = _normalize_text(node.get_text(" ", strip=True))
     if not plain_text:
-        raise GenericPageExtractionError(
-            "selected content has no visible text after sanitization"
-        )
+        return None
     return node, body_html, plain_text
 
 
-def _select_main_content(soup: BeautifulSoup) -> tuple[Tag, str, bool]:
-    """Choose one deterministic main-body candidate from reviewed source patterns."""
+def _sanitize_node(source_node: Tag) -> tuple[Tag, str, str]:
+    """Deep-copy and sanitize one selected source fragment deterministically."""
+    result = _try_sanitize_node(source_node)
+    if result is None:
+        raise GenericPageExtractionError(
+            "selected content has no visible text after sanitization"
+        )
+    return result
+
+
+def _select_main_content(
+    soup: BeautifulSoup,
+) -> tuple[Tag, str, str, str, bool]:
+    """Choose first meaningful main-body candidate from reviewed source patterns."""
     for selector in _MAIN_CONTENT_SELECTORS:
         node = soup.select_one(selector)
         if isinstance(node, Tag):
-            return node, selector, False
+            sanitized = _try_sanitize_node(node)
+            if sanitized is not None:
+                sanitized_node, body_html, plain_text = sanitized
+                return sanitized_node, body_html, plain_text, selector, False
 
-    if isinstance(soup.body, Tag):
-        return soup.body, "body", True
-    if isinstance(soup.html, Tag):
-        return soup.html, "html", True
-
+    fallback_candidates: list[tuple[Tag | None, str]] = [
+        (soup.body, "body"),
+        (soup.html, "html"),
+    ]
     first = soup.find(True)
     if isinstance(first, Tag):
-        return first, first.name, True
-    raise GenericPageExtractionError("HTML snapshot contains no extractable element")
+        fallback_candidates.append((first, first.name))
+
+    for node, selector_name in fallback_candidates:
+        if isinstance(node, Tag):
+            sanitized = _try_sanitize_node(node)
+            if sanitized is not None:
+                sanitized_node, body_html, plain_text = sanitized
+                return sanitized_node, body_html, plain_text, selector_name, True
+
+    raise GenericPageExtractionError(
+        "selected content has no visible text after sanitization"
+    )
 
 
 def _breadcrumb_title_container(soup: BeautifulSoup) -> Tag | None:
@@ -314,8 +345,9 @@ class GenericPageExtractor(BaseExtractor):
         _verify_source_hash(source)
 
         soup = BeautifulSoup(source.raw_html, "lxml")
-        main_node, selector, used_fallback = _select_main_content(soup)
-        _, body_html, plain_text = _sanitize_node(main_node)
+        main_node, body_html, plain_text, selector, used_fallback = (
+            _select_main_content(soup)
+        )
 
         breadcrumbs = _extract_breadcrumbs(soup, source_url=source.source_url)
         title, used_title_fallback = _derive_title(

@@ -20,11 +20,19 @@ from bit_crawler.extractors.generic_page import GenericPageExtractor
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "extractors" / "generic_page"
 CONTENT_FIXTURE = FIXTURE_DIR / "gate3-content-1-26.html"
 OTHER_DEPT_FIXTURE = FIXTURE_DIR / "gate3-other-department-205-650.html"
+VISIT_OTHER_DEPT_205_FIXTURE = FIXTURE_DIR / "gate3-visit-other-department-1-205.html"
+CONTENT_518_FIXTURE = FIXTURE_DIR / "gate3-content-1-518.html"
 
 CONTENT_URL = "https://bitmesra.ac.in/content/1/26"
 CONTENT_SHA = "7c7d4c380b42cace5c5a2a8c5f3e78f2a2205ad844bf93f5c9371790e188ee03"
 OTHER_DEPT_URL = "https://bitmesra.ac.in/Other-Department-Pages/content/1/205/650"
 OTHER_DEPT_SHA = "4cfa0c7794de2bb377fcc77b3a30e4691e4ebba4cc4ae8867dd2810c63f4b558"
+VISIT_OTHER_DEPT_205_URL = "https://bitmesra.ac.in/Visit-Other-Department/1/205"
+VISIT_OTHER_DEPT_205_SHA = (
+    "b66a69d115f051c64ea8379c3164be76cdb279300ca948d3114751a452c10565"
+)
+CONTENT_518_URL = "https://bitmesra.ac.in/content/1/518"
+CONTENT_518_SHA = "23cbe2c2e9bd4cea69da26ddf545e4e132819c53528b4b1c4958730534d5c0f6"
 EXTRACTED_AT = datetime(2026, 9, 27, 0, 0, 0, tzinfo=UTC)
 
 
@@ -53,6 +61,13 @@ def _extract(source: ExtractionSource):
 def test_real_fixtures_match_gate3_sha256() -> None:
     assert hashlib.sha256(CONTENT_FIXTURE.read_bytes()).hexdigest() == CONTENT_SHA
     assert hashlib.sha256(OTHER_DEPT_FIXTURE.read_bytes()).hexdigest() == OTHER_DEPT_SHA
+    assert (
+        hashlib.sha256(VISIT_OTHER_DEPT_205_FIXTURE.read_bytes()).hexdigest()
+        == VISIT_OTHER_DEPT_205_SHA
+    )
+    assert (
+        hashlib.sha256(CONTENT_518_FIXTURE.read_bytes()).hexdigest() == CONTENT_518_SHA
+    )
 
 
 def test_real_content_page_is_lossless_and_accepted() -> None:
@@ -351,3 +366,91 @@ def test_multiple_review_reasons_have_stable_order(
 ) -> None:
     result = _extract(_source(html))
     assert result.review_reasons == expected_reason_order
+
+
+def test_real_later_selector_recovery_fixture() -> None:
+    raw = VISIT_OTHER_DEPT_205_FIXTURE.read_bytes()
+    source = _source(
+        raw,
+        url=VISIT_OTHER_DEPT_205_URL,
+        route_family="Visit-Other-Department",
+        snapshot_id=VISIT_OTHER_DEPT_205_SHA,
+        sha256=VISIT_OTHER_DEPT_205_SHA,
+    )
+    result = _extract(source)
+    entity = result.to_contract_dict()
+
+    assert entity["title"] == "Academic Programmes"
+    assert "Dean of Undergraduate Studies (Dean UGS)" in entity["plainText"]
+    assert "Dean of Undergraduate Studies (Dean UGS)" in entity["bodyHtml"]
+    assert result.confidence is ExtractionConfidence.MEDIUM
+    assert result.review_state is ExtractionReviewState.ACCEPTED
+    assert "main-content-fallback" not in result.review_reasons
+    assert entity["provenance"][0]["sourceSnapshotId"] == VISIT_OTHER_DEPT_205_SHA
+    assert entity["provenance"][0]["sourceUrl"] == VISIT_OTHER_DEPT_205_URL
+
+
+def test_real_body_fallback_recovery_fixture() -> None:
+    raw = CONTENT_518_FIXTURE.read_bytes()
+    source = _source(
+        raw,
+        url=CONTENT_518_URL,
+        route_family="content",
+        snapshot_id=CONTENT_518_SHA,
+        sha256=CONTENT_518_SHA,
+    )
+    result = _extract(source)
+    entity = result.to_contract_dict()
+
+    assert result.confidence is ExtractionConfidence.LOW
+    assert result.review_state is ExtractionReviewState.REVIEW_REQUIRED
+    assert "main-content-fallback" in result.review_reasons
+    assert "title-fallback-source-url" in result.review_reasons
+    assert entity["title"] == CONTENT_518_URL
+    assert len(entity["plainText"]) > 0
+    assert entity["provenance"][0]["sourceSnapshotId"] == CONTENT_518_SHA
+    assert entity["provenance"][0]["sourceUrl"] == CONTENT_518_URL
+
+
+def test_first_selector_active_tags_only_is_skipped_for_second() -> None:
+    html = b"""<html><head><title>Synthetic Second</title></head><body>
+    <div id="x_lblPublishedContent"><script>alert(1)</script><style>.x{}</style></div>
+    <div class="tab-content card"><p>Second selector content phrase</p></div>
+    </body></html>"""
+    result = _extract(_source(html))
+    entity = result.to_contract_dict()
+
+    assert "Second selector content phrase" in entity["plainText"]
+    assert result.confidence is ExtractionConfidence.MEDIUM
+    assert result.review_state is ExtractionReviewState.ACCEPTED
+    assert "main-content-fallback" not in result.review_reasons
+
+
+def test_first_selector_whitespace_only_is_skipped() -> None:
+    html = b"""<html><head><title>Synthetic Whitespace</title></head><body>
+    <div id="x_lblPublishedContent">   \n\t  </div>
+    <main><p>Main element content phrase</p></main>
+    </body></html>"""
+    result = _extract(_source(html))
+    entity = result.to_contract_dict()
+
+    assert "Main element content phrase" in entity["plainText"]
+    assert result.confidence is ExtractionConfidence.MEDIUM
+    assert result.review_state is ExtractionReviewState.ACCEPTED
+    assert "main-content-fallback" not in result.review_reasons
+
+
+def test_all_explicit_selectors_empty_uses_body_fallback_with_review() -> None:
+    html = b"""<html><head><title>Synthetic Body Fallback</title></head><body>
+    <div id="x_lblPublishedContent"></div>
+    <main></main>
+    <article></article>
+    <p>Body fallback source phrase</p>
+    </body></html>"""
+    result = _extract(_source(html))
+    entity = result.to_contract_dict()
+
+    assert "Body fallback source phrase" in entity["plainText"]
+    assert result.confidence is ExtractionConfidence.LOW
+    assert result.review_state is ExtractionReviewState.REVIEW_REQUIRED
+    assert "main-content-fallback" in result.review_reasons
