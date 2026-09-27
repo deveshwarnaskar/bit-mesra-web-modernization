@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:publication",
+  "title": "BIT Mesra Publication Entity Schema",
+  "description": "Normalized individual publication/citation record schema backed by Gate-3 publication-list evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "bodyHtml",
+        "citationText",
+        "contentSections",
+        "sourceLinks"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "publication"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete sanitized source publication-record fragment. Truncation, rewriting, and summarization are prohibited."
+        },
+        "citationText": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete whitespace-normalized visible citation text from the source record. This remains authoritative when the legacy markup does not isolate a standalone work title."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        },
+        "authorsText": {
+          "type": "string",
+          "description": "Optional source-isolated visible authors text."
+        },
+        "yearLabel": {
+          "type": "string",
+          "description": "Optional exact visible source year/status label; kept as text because legacy values may be non-numeric."
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Optional exact source publication category/accordion label."
+        },
+        "departmentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "campusIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "documentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}
