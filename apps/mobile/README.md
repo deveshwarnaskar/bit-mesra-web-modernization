@@ -1,19 +1,20 @@
 # BIT Mesra Modernization — Mobile Prototype
 
-MOB-003 establishes the mobile app's typed content repository and adapter boundary aligned to the reviewed shared JSON Schemas (v1 entity contracts and v2 normalized snapshot envelope).
+MOB-004 establishes a fixture-driven mobile home experience powered by the `MobileContentRepository` with a prominent, safe external handoff to the official BIT Mesra ERP portal.
 
 ## Status
 
-- **Milestone**: MOB-003 Fixture Content Repository / Contract Adapter (Gate 4)
+- **Milestone**: MOB-004 Fixture-Driven Mobile Home + Prominent Official ERP Handoff (Gate 4)
 - **Framework**: Expo SDK 57 (React Native 0.86, React 19)
 - **Routing**: Expo Router (`expo-router/entry`, file-based Stack routing in `app/`)
 - **Type Safety**: Strict TypeScript (`strict: true`) with 100% readonly typed entity models and zero `any` escapes
 - **Contract Alignment**: V2 11-collection normalized snapshot contract (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `achievements`, `publications`, `documents`, `genericPages`)
+- **Home Data Flow**: 100% repository-driven presentation model (`HomeViewModel` via `createHomeViewModel(repository)`). No hardcoded synthetic institutional entity facts in home JSX.
+- **Official ERP Handoff**: Prominent external CTA linking to `https://erpportal.bitmesra.ac.in/` using `expo-linking`. Zero credentials, fake auth, WebViews, scraping, or SSO claims.
+- **Public Routes**: All 10 public route shells remain accessible alongside featured content spotlight sections and quick navigation shortcuts.
 - **Linting**: ESLint flat config with 0 warnings allowed
-- **Testing**: Deterministic Node test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`, `tests/content-repository.test.mjs`)
+- **Testing**: Deterministic Node test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`, `tests/content-repository.test.mjs`, `tests/home.test.mjs`)
 - **Compatibility**: Expo Go compatible (no custom native code requirements)
-- **Security Boundary**: ERP is NOT a content entity/collection. Official ERP remains external/protected (`https://erpportal.bitmesra.ac.in/`). Later UI will surface prominent external links with no credential collection, fake logins, scraping, SSO claims, or authenticated WebViews.
-- **Content Mode**: Synthetic fixture-only infrastructure (`https://synthetic.bitmesra.test`); no real institutional facts copied into mobile fixtures.
 
 ## Shared Contract Alignment & Repository Architecture
 
@@ -37,13 +38,15 @@ The mobile app accesses public content through the abstract [`MobileContentRepos
 
 ### Future Adapter Replacement (MOB-010)
 
-This ticket introduces [`FixtureContentRepository`](src/content/repository.ts) powered by a synthetic snapshot [`SYNTHETIC_NORMALIZED_SNAPSHOT_V2`](src/content/fixtureSnapshot.ts).
-MOB-004 through MOB-008 screens will consume typed content via this repository. Later, MOB-010 can swap the fixture adapter for a normalized snapshot file loader without modifying any UI consumers.
+The home screen consumes content strictly via `createHomeViewModel(repository)`. Currently powered by `FixtureContentRepository`.
+Later in MOB-010, swapping the repository adapter for real normalized snapshot files will update the home screen automatically without modifying UI components.
 
 ## ERP Security & External Boundary
 
-Official BIT Mesra ERP is strictly an external protected service. ERP data is NOT part of public content schemas or collections.
-The mobile app will later provide an external deep link to `https://erpportal.bitmesra.ac.in/`. The app contains:
+Official BIT Mesra ERP is strictly an external protected service.
+The mobile app provides a dedicated external handoff:
+- Official URL configured in `src/config/externalLinks.ts`: `https://erpportal.bitmesra.ac.in/`
+- Opens via device system browser (`expo-linking`)
 - No credential collection forms or password inputs
 - No fake login screens or auth scraping logic
 - No WebViews or browser wrappers
@@ -51,9 +54,9 @@ The mobile app will later provide an external deep link to `https://erpportal.bi
 
 ## Synthetic Content Limitation
 
-The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). Verified public institutional facts will be supplied in later stages; there is no independent mobile web crawler and no unverified data claims.
+The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). Real normalized snapshot integration arrives at MOB-010.
 
-**Next Milestone (MOB-004)**: Fixture-driven mobile home screen.
+**Next Milestone (MOB-005)**: Academic & Department Catalog.
 
 ## Local Verification
 
@@ -67,8 +70,8 @@ pnpm typecheck
 pnpm test
 pnpm test:content
 pnpm config:check
-rm -rf /tmp/bit-mesra-mobile-mob003-export
-pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob003-export
+rm -rf /tmp/bit-mesra-mobile-mob004-export
+pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob004-export
 ```
 
 ## Running the Application

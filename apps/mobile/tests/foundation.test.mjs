@@ -29,7 +29,7 @@ test("prototype identity is explicit and does not claim official status", () => 
 });
 
 test("foundation keeps protected systems out of the application", () => {
-  assert.match(homeSource, /no private\s+student or\s+staff systems are included/i);
+  assert.match(homeSource, /protected and private systems remain external/i);
   assert.doesNotMatch(homeSource, /password|credential input|login form/i);
 });
 
