@@ -7,8 +7,10 @@ from bit_crawler.extractors.errors import (
     ExtractionContractError,
     ExtractionFrameworkError,
     ExtractorNotFoundError,
+    GenericPageExtractionError,
     InvalidExtractorError,
 )
+from bit_crawler.extractors.generic_page import GenericPageExtractor
 from bit_crawler.extractors.models import (
     EntityType,
     ExtractionConfidence,
@@ -29,6 +31,8 @@ __all__ = [
     "ExtractionConfidence",
     "ExtractionContractError",
     "ExtractionFrameworkError",
+    "GenericPageExtractionError",
+    "GenericPageExtractor",
     "ExtractionResult",
     "ExtractionReviewState",
     "ExtractionSource",
