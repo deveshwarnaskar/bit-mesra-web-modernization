@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from bit_crawler.extractors.department import DepartmentExtractor
 from bit_crawler.extractors.errors import (
+    DepartmentExtractionError,
     DuplicateExtractorError,
     ExtractionContractError,
     ExtractionFrameworkError,
@@ -26,6 +28,8 @@ from bit_crawler.extractors.registry import ExtractorRegistry
 
 __all__ = [
     "BaseExtractor",
+    "DepartmentExtractionError",
+    "DepartmentExtractor",
     "DuplicateExtractorError",
     "EntityType",
     "ExtractionConfidence",

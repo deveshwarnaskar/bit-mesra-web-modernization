@@ -3,11 +3,12 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-019 complete.**
+Status: **CRAWL-001 through CRAWL-020 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
-The package provides linting, testing, packaging
+Department extractor (CRAWL-020) provides deterministic offline extraction for academic
+department landing pages. The package provides linting, testing, packaging
 foundations, a deterministic SQLite migration runner, the durable
 crawl/URL-registry data model, the canonical HTTP(S) URL identity function
 future discovery tickets call before registering a URL, an offline sitemap
@@ -593,6 +594,32 @@ framework and the merged GenericPage contract.
 
 CRAWL-019 does not implement department/profile/notice/program/news extraction and
 does not complete Gate 4. Those remain later route-specific tickets.
+
+
+## Department extractor (CRAWL-020)
+
+`DepartmentExtractor` is a deterministic, offline extractor for top-level academic
+department landing pages matching `/edudepartment/<campus-id>/<dept-id>` using the
+CRAWL-018 extractor framework and the merged Department contract.
+
+- **Authoritative route boundary**: Extracts only top-level academic department landing
+  URLs (`^/edudepartment/[1-9][0-9]*/[1-9][0-9]*/?$`). Non-department families, `edudept`
+  galleries, and `edudepartment` subroutes (`content`, `facultyList`, `course`, `faq`,
+  `showach`) are strictly excluded from Department emission and rejected with `DepartmentExtractionError`.
+- **Fidelity to source copy**: Preserves the complete, sanitized department overview container
+  (`.course-des-tabs .tab-content`, with secondary `.card-body` fallback flagged for review).
+  Global navigation, sidebars, latest news, and footer contacts are not mixed into `bodyHtml`.
+  Truncation, summarization, and LLM rewriting are prohibited.
+- **Source-backed contact extraction**: Contact evidence is extracted from `.footer-contact-desc`
+  (normalized address for `location`, visible email pre text for `contactEmail`, and explicit
+  trimmed phone number for `contactPhone`).
+- **No invented relationships**: Fields like `campusIds`, `programIds`, `personIds`, `noticeIds`,
+  `headPersonId`, `code`, and `summary` are omitted; cross-entity relationship resolution is deferred.
+- **Evidence-backed tests**: Validated against exact frozen Gate-3 HTML snapshots for Architecture & Planning
+  and Computer Science & Engineering, alongside extensive route rejection and sanitization suites.
+
+CRAWL-020 does not implement profile/notice/program/news extraction (CRAWL-021+) and does not
+claim Gate-4 completion.
 
 
 ## Extractor framework (CRAWL-018)
