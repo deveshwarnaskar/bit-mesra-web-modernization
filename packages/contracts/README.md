@@ -59,12 +59,23 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
    - No `maxItems` limits on collections, no `maxLength` truncation limits on source text, and no alternate summary-only entity schemas.
 9. **External Protected Boundary (ERP)**: The official ERP portal (`https://erpportal.bitmesra.ac.in/`) is an external protected service, NOT an internal normalized content entity or collection. Schemas strictly prohibit authentication credentials, password fields, or login imitation. User interfaces link prominently to the external official portal.
 10. **Pipeline Roadmap & Sequencing**: CONTRACT-003 defines the envelope and compatibility contracts. It does NOT implement crawler extraction or snapshot exporter tooling. Extractor implementation begins in `CRAWL-018+`, route-specific extractors follow in `CRAWL-019+`, and snapshot emission occurs in `CRAWL-025`. Real normalized content does not yet exist in this repository.
+11. **Normalized Public-Content Snapshot Envelope V2 & 11-Collection Compatibility (CONTRACT-003A)**:
+    - **Snapshot v1 remains immutable**: `schemas/v1/normalized-snapshot.schema.json` and `fixtures/normalized-snapshot.json` remain unchanged as a 9-collection legacy-compatible snapshot schema.
+    - **Snapshot v2 introduces 11 collections**: `schemas/v2/normalized-snapshot.schema.json` and `fixtures/normalized-snapshot-v2.json` introduce the v2 snapshot envelope supporting all 11 canonical entity collections (adding `achievements` and `publications`).
+    - **Entity contracts remain v1**: Entity schemas are NOT cloned into `schemas/v2`. V2 snapshot items reference stable v1 entity schema URNs (`urn:bit-mesra-modernization:contracts:v1:*`).
+    - **Manifest contractVersion remains 1**: `manifest.json` `contractVersion` remains `1` because all 11 entity schemas belong to the v1 entity contract family.
+    - **SchemaVersion 2 versions the envelope**: `schemaVersion: 2` versions the snapshot envelope schema itself.
+    - **Explicit compatibility separation**: The `compatibility` object explicitly separates entity contract reader version (`contractVersion: 1`, `minimumReaderContractVersion: 1`) from snapshot envelope reader version (`snapshotSchemaVersion: 2`, `minimumReaderSnapshotSchemaVersion: 2`). A v1-only snapshot reader MUST reject v2 rather than guessing.
+    - **Downstream roadmap impact**: `CRAWL-024` extraction and dataset synthesis may now depend on normalized snapshot v2. `CRAWL-025` will later export the normalized dataset (not implemented in this ticket).
+    - **Consumer contract rule**: Web and mobile clients must consume supported snapshot schema versions and reject unsupported newer versions.
+    - **ERP Boundary preserved**: ERP remains external/protected and never appears as an entity collection.
+    - **Lossless invariant preserved**: No content shortening, no `maxLength` limits, no `maxItems` collection bounds.
 
-### Snapshot Compatibility after CONTRACT-002B
+### Snapshot Compatibility & CONTRACT-003A Status
 
-**IMPORTANT compatibility note**: Existing normalized snapshot v1 (`schemas/v1/normalized-snapshot.schema.json`, `fixtures/normalized-snapshot.json`) remains intentionally unchanged and still requires exactly nine collections (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `documents`, `genericPages`). It cannot carry Achievement or Publication records.
-
-`CONTRACT-003A` is the next required contract ticket and will introduce a versioned v2 snapshot envelope with eleven required collections BEFORE CRAWL-024 extraction output or CRAWL-025 snapshot export may depend on these two entity types. This preserves the strict compatibility semantics of snapshot schemaVersion 1 instead of silently changing it. This ticket does not claim CRAWL-024 is implemented, nor that Gate 4 is complete.
+- **Snapshot v1** (`schemas/v1/normalized-snapshot.schema.json`, `fixtures/normalized-snapshot.json`): Remains immutable and requires exactly nine collections (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `documents`, `genericPages`).
+- **Snapshot v2** (`schemas/v2/normalized-snapshot.schema.json`, `fixtures/normalized-snapshot-v2.json`): Adds `achievements` and `publications` to complete 11-collection coverage, referencing stable v1 entity URNs.
+- **CONTRACT-003A IS COMPLETE**: `CRAWL-024` extraction output and `CRAWL-025` snapshot export are now unblocked to use snapshot v2 once merged.
 
 ## Package Structure
 
@@ -81,6 +92,7 @@ packages/contracts/
 │   ├── event.json
 │   ├── generic-page.json
 │   ├── news.json
+│   ├── normalized-snapshot-v2.json
 │   ├── normalized-snapshot.json
 │   ├── notice.json
 │   ├── person.json
@@ -101,6 +113,8 @@ packages/contracts/
 │       ├── person.schema.json
 │       ├── program.schema.json
 │       └── publication.schema.json
+│   └── v2/
+│       └── normalized-snapshot.schema.json
 └── scripts/
     └── validate.mjs
 ```

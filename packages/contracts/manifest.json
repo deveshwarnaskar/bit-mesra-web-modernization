@@ -14,6 +14,7 @@
     "schemas/v1/notice.schema.json",
     "schemas/v1/person.schema.json",
     "schemas/v1/program.schema.json",
-    "schemas/v1/publication.schema.json"
+    "schemas/v1/publication.schema.json",
+    "schemas/v2/normalized-snapshot.schema.json"
   ]
 }
