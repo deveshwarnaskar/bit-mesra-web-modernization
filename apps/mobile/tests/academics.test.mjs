@@ -169,6 +169,18 @@ test("5. sourceCopy conversion behavior", () => {
   assert.ok(converted.includes("Hello & welcome to BIT Mesra."));
   assert.ok(converted.includes("Line 2 <test> \"quote\" 'single'"));
   assert.ok(converted.includes("end."));
+
+  const longSentinel = "ACADEMICS_SOURCE_COPY_END_SENTINEL";
+  const longHtml = "<div>" + "source-word ".repeat(5000) + longSentinel + "</div>";
+  const longConverted = convertSourceHtmlToCopyText(longHtml);
+  assert.ok(
+    longConverted.endsWith(longSentinel),
+    "source copy conversion must preserve late source text without truncation"
+  );
+  assert.ok(
+    longConverted.length > 50000,
+    "source copy conversion must retain the complete long source body"
+  );
 });
 
 // 6. Department model uses repository fields, no hard-coded fixture title strings
