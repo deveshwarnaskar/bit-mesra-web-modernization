@@ -3,7 +3,7 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-022 complete.**
+Status: **CRAWL-001 through CRAWL-023 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
@@ -11,7 +11,8 @@ Department extractor (CRAWL-020) provides deterministic offline extraction for a
 department landing pages. Profile extractor (CRAWL-021) provides deterministic offline
 extraction for reviewed public faculty and staff profiles. Notice batch extractor (CRAWL-022)
 provides deterministic offline batch extraction of current-updates listing pages into normalized
-Notice entities. The package provides linting, testing, packaging foundations, a deterministic
+Notice entities. Program extractor (CRAWL-023) provides deterministic offline extraction for individual
+public course/programme detail pages into normalized Program entities. The package provides linting, testing, packaging foundations, a deterministic
 SQLite migration runner, the durable crawl/URL-registry data model, the canonical HTTP(S) URL
 identity function future discovery tickets call before registering a URL, an offline sitemap
 parser that turns caller-supplied XML into immutable typed records, and an offline importer that
@@ -703,6 +704,56 @@ one listing page is a single Notice.
   `campusIds`, and `programIds` are not populated. Listing path numeric suffix is not a campusId.
 
 CRAWL-022 does not implement program/event/news extraction (CRAWL-023+) and does not claim Gate-4 completion.
+
+
+## Program detail extractor (CRAWL-023)
+
+ProgramExtractor implements deterministic offline extraction of individual BIT Mesra
+course and academic programme detail pages into normalized Program entities matching
+packages/contracts/schemas/v1/program.schema.json.
+
+- **Detail-only route boundary**: Emits Program entities ONLY for individual detail URLs
+  matching case-sensitively ^/course/details/[1-9][0-9]*/(UG|PG)/[1-9][0-9]*/?$. Query
+  strings are strictly rejected. If source.route_family is present, it must equal exactly
+  "course".
+- **Listing and index pages excluded**: Listing/index pages (/course/ug/<campus>,
+  /course/pg/<campus>, /edudepartment/course/<campus>/<department>,
+  /edudepartment/... navigation, /BIT_Course_Structure_Details...,
+  /Display_Course_Details_9093KJh...) are deliberately rejected. Those are discovery/index
+  templates and emitting them would duplicate or weaken the detail-page entity.
+  One detail URL = one Program entity.
+- **Title resolution**: Primary selector h1.about-desc extracts normalized visible title
+  (HIGH confidence, ACCEPTED). Fallback selector .page-title strips prefix "Course Details - "
+  and triggers MEDIUM confidence with REVIEW_REQUIRED reason "program-title-secondary-selector".
+  Boilerplate <title> "Course Details" and URL paths are never used as program title.
+- **Narrative and fragment preservation**:
+  - Main narrative container [id$="dv_course_details"] is required and preserved in full without
+    truncation or summarization.
+  - Optional syllabus block .course-syllabus > .row.mt-50.mb-50 is included when containing
+    meaningful content (links or visible text).
+  - Optional auxiliary cards are identified by exact h3.acdn-title visible text in fixed programme
+    order: Eligibility Criteria, Important Dates, Fee Structure.
+  - Body HTML is the simple newline concatenation of sanitized fragments; contentSections preserves
+    ordered 0..N-1 sections with exact source card headings where applicable.
+- **Linked documents & source links**:
+  - Discovered links are extracted in document order only from the selected programme fragments.
+  - Syllabus PDFs and document links are preserved with kind="document". Links with literal spaces in
+    paths that trigger MALFORMED with reason space_character are evaluated against DOCUMENT_EXTENSIONS
+    to assign kind="document" without mutating or percent-encoding sourceLinks.url.
+  - Admission detail links are preserved with classified kind (internal).
+  - Extraneous page elements (HOD email, Send Enquiry, Quick Navigation, Current Updates, global header/footer)
+    are strictly excluded.
+- **No degreeLevel or relationship inference**: degreeLevel is intentionally omitted because
+  route segment /PG/ conflates PG and Integrated programmes in Gate-3 evidence. Cross-entity fields
+  such as departmentIds, campusIds, programCode, intake, duration, objectivesHtml, outcomesHtml,
+  and summary are never derived or invented.
+- **Exact frozen fixtures**: Verified against frozen Gate-3 HTML snapshots:
+  - UG17 (Mechanical Engineering): https://bitmesra.ac.in/course/details/1/UG/17
+    (989be680efed815408058cc2145baca234101530b747accca382ca8bad04e150)
+  - PG107 (M.A. Liberal Arts): https://bitmesra.ac.in/course/details/1/PG/107
+    (2ae3d7ac7333a6957b9b9ed2da53f9f5588e40857afa9b89f1c4da62a247db69)
+
+CRAWL-023 does not implement event/news/achievement extraction (CRAWL-024+) and does not claim Gate-4 completion.
 
 
 ## Extractor framework (CRAWL-018)
