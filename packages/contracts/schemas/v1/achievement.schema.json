@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:achievement",
+  "title": "BIT Mesra Achievement Entity Schema",
+  "description": "Normalized public achievement entity schema backed by Gate-3 evidence.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/baseEntity"
+    },
+    {
+      "type": "object",
+      "required": [
+        "bodyHtml",
+        "contentSections",
+        "sourceLinks"
+      ],
+      "properties": {
+        "entityType": {
+          "const": "achievement"
+        },
+        "bodyHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete sanitized achievement detail/source-record fragment, including the source title when the legacy detail body is empty. Truncation, rewriting, and summarization are prohibited."
+        },
+        "contentSections": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/contentSection"
+          }
+        },
+        "sourceLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceLink"
+          }
+        },
+        "content": {
+          "$ref": "common.schema.json#/$defs/contentPayload"
+        },
+        "departmentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "campusIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "documentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "sourceDateLabel": {
+          "type": "string",
+          "description": "Optional raw source-derived date label only when reviewed evidence proves that the label belongs to this achievement record."
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

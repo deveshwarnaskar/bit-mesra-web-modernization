@@ -85,69 +85,73 @@ for (const diskRel of diskSchemas) {
 }
 
 // Expected core entity schemas definition (CONTRACT-002)
-const EXPECTED_CORE_SCHEMAS = {
+// Expected canonical entity schemas definition (CONTRACT-002, CONTRACT-002B)
+const EXPECTED_ENTITY_SCHEMAS = {
+  "schemas/v1/achievement.schema.json": {
+    entityType: "achievement",
+    isContentBearing: true,
+    relationships: ["departmentIds", "campusIds", "documentIds"],
+    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+  },
   "schemas/v1/campus.schema.json": {
     entityType: "campus",
-    collectionName: "campuses",
     isContentBearing: true,
     relationships: ["departmentIds", "programIds", "noticeIds"],
     requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
   },
   "schemas/v1/department.schema.json": {
     entityType: "department",
-    collectionName: "departments",
     isContentBearing: true,
     relationships: ["campusIds", "programIds", "personIds", "noticeIds"],
     requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
   },
-  "schemas/v1/program.schema.json": {
-    entityType: "program",
-    collectionName: "programs",
-    isContentBearing: true,
-    relationships: ["departmentIds", "campusIds"],
-    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
-  },
-  "schemas/v1/person.schema.json": {
-    entityType: "person",
-    collectionName: "people",
-    isContentBearing: true,
-    relationships: ["departmentIds", "campusIds"],
-    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
-  },
-  "schemas/v1/notice.schema.json": {
-    entityType: "notice",
-    collectionName: "notices",
-    isContentBearing: true,
-    relationships: ["documentIds", "departmentIds", "campusIds", "programIds"],
-    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
-  },
-  "schemas/v1/event.schema.json": {
-    entityType: "event",
-    collectionName: "events",
-    isContentBearing: true,
-    relationships: ["departmentIds", "campusIds", "documentIds"],
-    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
-  },
-  "schemas/v1/news.schema.json": {
-    entityType: "news",
-    collectionName: "news",
-    isContentBearing: true,
-    relationships: ["departmentIds", "campusIds", "programIds", "documentIds"],
-    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
-  },
   "schemas/v1/document.schema.json": {
     entityType: "document",
-    collectionName: "documents",
     isContentBearing: false, // Binary documents do NOT require body HTML
     relationships: ["relatedEntityIds", "sourcePageUrls"],
     requiredProps: ["originalUrl"]
   },
+  "schemas/v1/event.schema.json": {
+    entityType: "event",
+    isContentBearing: true,
+    relationships: ["departmentIds", "campusIds", "documentIds"],
+    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+  },
   "schemas/v1/generic-page.schema.json": {
     entityType: "generic-page",
-    collectionName: "genericPages",
     isContentBearing: true,
     relationships: ["departmentIds", "campusIds", "documentIds"],
     requiredProps: ["bodyHtml", "plainText", "contentSections", "sourceLinks"]
+  },
+  "schemas/v1/news.schema.json": {
+    entityType: "news",
+    isContentBearing: true,
+    relationships: ["departmentIds", "campusIds", "programIds", "documentIds"],
+    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+  },
+  "schemas/v1/notice.schema.json": {
+    entityType: "notice",
+    isContentBearing: true,
+    relationships: ["documentIds", "departmentIds", "campusIds", "programIds"],
+    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+  },
+  "schemas/v1/person.schema.json": {
+    entityType: "person",
+    isContentBearing: true,
+    relationships: ["departmentIds", "campusIds"],
+    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+  },
+  "schemas/v1/program.schema.json": {
+    entityType: "program",
+    isContentBearing: true,
+    relationships: ["departmentIds", "campusIds"],
+    requiredProps: ["bodyHtml", "contentSections", "sourceLinks"]
+  },
+  "schemas/v1/publication.schema.json": {
+    entityType: "publication",
+    isContentBearing: true,
+    relationships: ["departmentIds", "campusIds", "documentIds"],
+    requiredProps: ["bodyHtml", "citationText", "contentSections", "sourceLinks"]
   }
 };
 
@@ -161,13 +165,13 @@ if (!manifest.schemas.includes(snapshotSchemaRelPath)) {
   fail(`Manifest must include "${snapshotSchemaRelPath}"`);
 }
 
-for (const coreRelPath of Object.keys(EXPECTED_CORE_SCHEMAS)) {
+for (const coreRelPath of Object.keys(EXPECTED_ENTITY_SCHEMAS)) {
   if (!manifest.schemas.includes(coreRelPath)) {
     fail(`Missing expected core schema in manifest: "${coreRelPath}"`);
   }
 }
 
-const expectedTotalSchemas = 1 + Object.keys(EXPECTED_CORE_SCHEMAS).length + 1;
+const expectedTotalSchemas = 1 + Object.keys(EXPECTED_ENTITY_SCHEMAS).length + 1;
 if (manifest.schemas.length !== expectedTotalSchemas) {
   fail(`manifest.json schemas count mismatch: expected ${expectedTotalSchemas}, got ${manifest.schemas.length}`);
 }
@@ -456,7 +460,7 @@ if (
 // 5. Verify core entity schemas (CONTRACT-002)
 const forbiddenWords = ["erpportal", "password", "credential", "login"];
 
-for (const [relPath, expectedConfig] of Object.entries(EXPECTED_CORE_SCHEMAS)) {
+for (const [relPath, expectedConfig] of Object.entries(EXPECTED_ENTITY_SCHEMAS)) {
   const schema = loadedSchemas.get(relPath);
   const rawText = schemaRawTexts.get(relPath) || "";
 
@@ -582,6 +586,31 @@ for (const [relPath, expectedConfig] of Object.entries(EXPECTED_CORE_SCHEMAS)) {
       }
       if (req.includes("breadcrumbs")) {
         fail(`GenericPage schema in "${relPath}" breadcrumbs must remain optional`);
+      }
+    }
+    if (expectedConfig.entityType === "achievement") {
+      if (props.sourceDateLabel?.type !== "string") {
+        fail("Achievement sourceDateLabel must be an optional string in " + relPath);
+      }
+      if (req.includes("sourceDateLabel")) {
+        fail("Achievement sourceDateLabel must not be required in " + relPath);
+      }
+    }
+
+    if (expectedConfig.entityType === "publication") {
+      if (props.citationText?.type !== "string" || (props.citationText?.minLength ?? 0) < 1) {
+        fail("Publication citationText must be a non-empty string in " + relPath);
+      }
+      if (props.citationText.maxLength !== undefined) {
+        fail("Publication citationText must not have maxLength in " + relPath);
+      }
+      for (const field of ["authorsText", "yearLabel", "categoryLabel"]) {
+        if (props[field]?.type !== "string") {
+          fail("Publication " + field + " must be an optional string in " + relPath);
+        }
+        if (req.includes(field)) {
+          fail("Publication " + field + " must not be required in " + relPath);
+        }
       }
     }
   } else {
@@ -751,7 +780,7 @@ if (entitiesProp?.type !== "object" || entitiesProp?.additionalProperties !== fa
   fail(`Snapshot schema entities must be object with additionalProperties: false`);
 }
 
-const EXPECTED_COLLECTIONS = {
+const V1_SNAPSHOT_COLLECTIONS = {
   campuses: "campus.schema.json",
   departments: "department.schema.json",
   programs: "program.schema.json",
@@ -762,8 +791,9 @@ const EXPECTED_COLLECTIONS = {
   documents: "document.schema.json",
   genericPages: "generic-page.schema.json"
 };
+const EXPECTED_COLLECTIONS = V1_SNAPSHOT_COLLECTIONS;
 
-const expectedCollectionNames = Object.keys(EXPECTED_COLLECTIONS).sort();
+const expectedCollectionNames = Object.keys(V1_SNAPSHOT_COLLECTIONS).sort();
 const actualCollectionRequired = [...(entitiesProp.required || [])].sort();
 if (
   actualCollectionRequired.length !== expectedCollectionNames.length ||
@@ -785,7 +815,7 @@ if (
   );
 }
 
-for (const [collName, expectedRef] of Object.entries(EXPECTED_COLLECTIONS)) {
+for (const [collName, expectedRef] of Object.entries(V1_SNAPSHOT_COLLECTIONS)) {
   const collDef = entityProps[collName];
   if (collDef.type !== "array") {
     fail(`Collection "${collName}" in snapshot schema must have type: "array"`);
@@ -802,7 +832,7 @@ for (const [collName, expectedRef] of Object.entries(EXPECTED_COLLECTIONS)) {
 // 6. Check that NO body/content field has maxLength constraint and no collection has maxItems
 function checkNoMaxLengthOrMaxItems(node, pathStr = "") {
   if (typeof node !== "object" || node === null) return;
-  const bodyFieldNames = ["bodyHtml", "plainText", "contentSections", "objectivesHtml", "outcomesHtml"];
+  const bodyFieldNames = ["bodyHtml", "plainText", "citationText", "contentSections", "objectivesHtml", "outcomesHtml"];
   for (const [key, val] of Object.entries(node)) {
     const currentPath = pathStr ? `${pathStr}.${key}` : key;
     if (bodyFieldNames.includes(key) && typeof val === "object" && val !== null) {
@@ -810,7 +840,7 @@ function checkNoMaxLengthOrMaxItems(node, pathStr = "") {
         fail(`Forbidden maxLength constraint found on full-copy field "${currentPath}"`);
       }
     }
-    if (Object.keys(EXPECTED_COLLECTIONS).includes(key) && typeof val === "object" && val !== null) {
+    if (Object.keys(V1_SNAPSHOT_COLLECTIONS).includes(key) && typeof val === "object" && val !== null) {
       if ("maxItems" in val) {
         fail(`Forbidden maxItems constraint found on collection "${currentPath}"`);
       }
@@ -899,7 +929,7 @@ for (const [relPath, schema] of loadedSchemas.entries()) {
 // 8. Synthetic fixtures validation
 function validateEntityFixture(entity, expectedEntityType, sourceLabel) {
   // Find corresponding core schema config
-  const matchingConfig = Object.values(EXPECTED_CORE_SCHEMAS).find(
+  const matchingConfig = Object.values(EXPECTED_ENTITY_SCHEMAS).find(
     (c) => c.entityType === entity.entityType
   );
   if (!matchingConfig) {
@@ -953,6 +983,21 @@ function validateEntityFixture(entity, expectedEntityType, sourceLabel) {
     if (!Array.isArray(entity.sourceLinks)) {
       fail(`${sourceLabel} must have sourceLinks array`);
     }
+    if (entity.entityType === "publication") {
+      if (typeof entity.citationText !== "string" || entity.citationText.length === 0) {
+        fail(sourceLabel + " publication must have non-empty citationText");
+      }
+      for (const field of ["authorsText", "yearLabel", "categoryLabel"]) {
+        if (entity[field] !== undefined && typeof entity[field] !== "string") {
+          fail(sourceLabel + " publication " + field + " must be string when present");
+        }
+      }
+    }
+    if (entity.entityType === "achievement") {
+      if (entity.sourceDateLabel !== undefined && typeof entity.sourceDateLabel !== "string") {
+        fail(sourceLabel + " achievement sourceDateLabel must be string when present");
+      }
+    }
     if (entity.entityType === "generic-page") {
       if (typeof entity.plainText !== "string" || entity.plainText.length === 0) {
         fail(`${sourceLabel} generic-page must have non-empty plainText`);
@@ -994,6 +1039,25 @@ function validateEntityFixture(entity, expectedEntityType, sourceLabel) {
       fail(`${sourceLabel} must have sourcePageUrls array`);
     }
   }
+
+  // Verify relation arrays are string arrays with uniqueItems when present
+  for (const relName of matchingConfig.relationships) {
+    if (entity[relName] !== undefined) {
+      if (!Array.isArray(entity[relName])) {
+        fail(`${sourceLabel} relationship "${relName}" must be an array when present`);
+      }
+      const seen = new Set();
+      for (const item of entity[relName]) {
+        if (typeof item !== "string") {
+          fail(`${sourceLabel} relationship "${relName}" items must be strings`);
+        }
+        if (seen.has(item)) {
+          fail(`${sourceLabel} relationship "${relName}" has duplicate item "${item}"`);
+        }
+        seen.add(item);
+      }
+    }
+  }
 }
 
 const fixturesDir = path.join(packageRoot, "fixtures");
@@ -1002,6 +1066,22 @@ if (!fs.existsSync(fixturesDir)) {
 }
 
 const fixtureFiles = fs.readdirSync(fixturesDir).filter((f) => f.endsWith(".json"));
+
+// Validate every canonical standalone entity fixture, including entity types not carried by snapshot v1.
+for (const config of Object.values(EXPECTED_ENTITY_SCHEMAS)) {
+  const fixtureName = config.entityType + ".json";
+  if (!fixtureFiles.includes(fixtureName)) {
+    fail("Missing standalone fixture " + fixtureName + " for entityType " + config.entityType);
+  }
+  const fixturePath = path.join(fixturesDir, fixtureName);
+  let fixtureData;
+  try {
+    fixtureData = JSON.parse(fs.readFileSync(fixturePath, "utf-8"));
+  } catch (err) {
+    fail("Failed to parse standalone fixture " + fixtureName + ": " + err.message);
+  }
+  validateEntityFixture(fixtureData, config.entityType, "Standalone fixture " + fixtureName);
+}
 
 // Validate normalized-snapshot.json
 const snapshotFixtureFile = "normalized-snapshot.json";
@@ -1118,7 +1198,7 @@ for (const [collName, expEntityType] of Object.entries(collectionToEntityType)) 
     }
   } else {
     // If empty in fixture, separately verify mapping against standalone entity fixture
-    const matchingConfig = Object.values(EXPECTED_CORE_SCHEMAS).find((c) => c.entityType === expEntityType);
+    const matchingConfig = Object.values(EXPECTED_ENTITY_SCHEMAS).find((c) => c.entityType === expEntityType);
     if (!matchingConfig) {
       fail(`Collection "${collName}" mapped to unknown entityType "${expEntityType}"`);
     }
@@ -1145,7 +1225,7 @@ for (const [collName, expEntityType] of Object.entries(collectionToEntityType)) 
   if (!Array.isArray(coll)) {
     fail(`Empty snapshot entities.${collName} must be an array`);
   }
-  const matchingConfig = Object.values(EXPECTED_CORE_SCHEMAS).find((c) => c.entityType === expEntityType);
+  const matchingConfig = Object.values(EXPECTED_ENTITY_SCHEMAS).find((c) => c.entityType === expEntityType);
   if (!matchingConfig) {
     fail(`Collection "${collName}" mapped to unknown entityType "${expEntityType}"`);
   }

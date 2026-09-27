@@ -25,7 +25,12 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
    - `generic-page` (`schemas/v1/generic-page.schema.json`): Safe lossless container for institutional pages not mapped to specialized entity models, preserving source copy, route families, and links.
 4. **GenericPage extraction fidelity correction (CONTRACT-002A)**: Before CRAWL-019, `generic-page` was additively aligned with the reviewed generic extractor requirements. `bodyHtml` remains the authoritative structured full copy, while required `plainText` preserves the complete normalized visible source text for text/parity use without editorial rewriting, summarization, or truncation. Optional `breadcrumbs` preserve source-order navigation evidence using visible labels plus optional resolved `url` and exact parsed `rawHref`. This contract correction does not implement CRAWL-019; it only makes the shared contract capable of representing its reviewed output.
 
-5. **Normalized Public-Content Snapshot Envelope (CONTRACT-003)**: Canonical container schema (`schemas/v1/normalized-snapshot.schema.json`) that packages normalized public content into a single publication unit consumed unchanged by web and mobile:
+5. **Achievement and Publication Entity Completeness (CONTRACT-002B)**: Gate-3 evidence (114 achievement routes, 208 publication routes) and the master normalized specification establish Achievement and Publication as first-class public content classes rather than aliases or subsets of News or GenericPage:
+   - `achievement` (`schemas/v1/achievement.schema.json`): Preserves student, faculty, alumni, and institutional achievements, awards, nominations, and recognitions. Legacy detail pages may contain substantial published content copy or may legitimately be title-only with an empty legacy body; the schema preserves the complete sanitized detail fragment without inventing body copy. `sourceDateLabel` is an optional raw/source-derived label preserved only when evidence indicates it belongs to the achievement record rather than page-level sidebar chrome.
+   - `publication` (`schemas/v1/publication.schema.json`): Represents an individual publication/citation record from category-grouped legacy lists (e.g. accordion sections). `bodyHtml` preserves the complete sanitized record fragment (typically the source `<li>`), and `citationText` preserves the complete whitespace-normalized visible citation text as the authoritative lossless fallback when the legacy source does not mark up an isolated work title. When source markup explicitly isolates fields, optional `authorsText` (e.g. first `<b>`), `yearLabel` (e.g. trailing `<b>` or status string like "Forthcoming"), and `categoryLabel` (source accordion heading) are preserved. Semicolon-splitting or guessing substrings is prohibited.
+   - **Base Title Rule**: `baseEntity.title` remains required for every entity. For `publication`, an extractor should use a safely source-derived standalone work title if later evidence supports one; otherwise it may use the complete `citationText` as the display title rather than guessing a substring. Never editorially rewrite the citation.
+
+6. **Normalized Public-Content Snapshot Envelope (CONTRACT-003)**: Canonical container schema (`schemas/v1/normalized-snapshot.schema.json`) that packages normalized public content into a single publication unit consumed unchanged by web and mobile:
    - `snapshotKind`: Fixed discriminator (`bit-mesra-public-content-snapshot`).
    - `snapshotVersion`: Publication/instance sequence number of the snapshot series (positive integer, minimum 1). Increases independently as new content snapshots are generated without changing the schema version.
    - `schemaVersion`: Contract family schema version required to interpret entity payloads. Corresponds to `manifest.contractVersion` (fixed to `1` for v1).
@@ -34,7 +39,7 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
    - `sourceEvidence`: Dataset-level evidence linkage (`runId`, optional `evidenceManifestSha256`, optional `evidenceLabel`) connecting the snapshot instance to raw discovery evidence without hardcoding run paths into the schema or replacing individual entity provenance.
    - `compatibility`: Reader compatibility declaration (`contractVersion: 1`, `minimumReaderContractVersion: 1`). Readers must not silently accept snapshots requiring a newer contract version than they support.
    - `entities`: Completeness boundary container requiring all nine collection properties.
-6. **The Nine Required Entity Collections & Completeness Boundary**:
+7. **The Nine Required Entity Collections & Completeness Boundary**:
    The `entities` container requires all nine collections:
    - `campuses`: Array of Campus entities ($ref `campus.schema.json`)
    - `departments`: Array of Department entities ($ref `department.schema.json`)
@@ -47,13 +52,19 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
    - `genericPages`: Array of GenericPage entities ($ref `generic-page.schema.json`)
 
    **Rule**: Every collection is ALWAYS present even if empty (`[]`). A present empty array deterministically means "this snapshot contains zero entities of this type." Omitting a collection is forbidden because it is ambiguous and could silently drop an entire content class. No "other" bucket is permitted; generic content belongs in `genericPages`.
-7. **Lossless Content Invariant & Mandatory Entity Provenance**:
+8. **Lossless Content Invariant & Mandatory Entity Provenance**:
    - The envelope does NOT replace entity provenance. Every entity references its CONTRACT-002 schema, inheriting mandatory 7-field `sourceProvenance` from `baseEntity`.
    - `sourceEvidence` provides dataset-level run identity only.
    - Full source copy is authoritative. Complete normalized `bodyHtml` is mandatory for content-bearing entities. Summaries (`summary`) remain optional convenience metadata and are never the sole or authoritative representation.
    - No `maxItems` limits on collections, no `maxLength` truncation limits on source text, and no alternate summary-only entity schemas.
-8. **External Protected Boundary (ERP)**: The official ERP portal (`https://erpportal.bitmesra.ac.in/`) is an external protected service, NOT an internal normalized content entity or collection. Schemas strictly prohibit authentication credentials, password fields, or login imitation. User interfaces link prominently to the external official portal.
-9. **Pipeline Roadmap & Sequencing**: CONTRACT-003 defines the envelope and compatibility contracts. It does NOT implement crawler extraction or snapshot exporter tooling. Extractor implementation begins in `CRAWL-018+`, route-specific extractors follow in `CRAWL-019+`, and snapshot emission occurs in `CRAWL-025`. Real normalized content does not yet exist in this repository.
+9. **External Protected Boundary (ERP)**: The official ERP portal (`https://erpportal.bitmesra.ac.in/`) is an external protected service, NOT an internal normalized content entity or collection. Schemas strictly prohibit authentication credentials, password fields, or login imitation. User interfaces link prominently to the external official portal.
+10. **Pipeline Roadmap & Sequencing**: CONTRACT-003 defines the envelope and compatibility contracts. It does NOT implement crawler extraction or snapshot exporter tooling. Extractor implementation begins in `CRAWL-018+`, route-specific extractors follow in `CRAWL-019+`, and snapshot emission occurs in `CRAWL-025`. Real normalized content does not yet exist in this repository.
+
+### Snapshot Compatibility after CONTRACT-002B
+
+**IMPORTANT compatibility note**: Existing normalized snapshot v1 (`schemas/v1/normalized-snapshot.schema.json`, `fixtures/normalized-snapshot.json`) remains intentionally unchanged and still requires exactly nine collections (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `documents`, `genericPages`). It cannot carry Achievement or Publication records.
+
+`CONTRACT-003A` is the next required contract ticket and will introduce a versioned v2 snapshot envelope with eleven required collections BEFORE CRAWL-024 extraction output or CRAWL-025 snapshot export may depend on these two entity types. This preserves the strict compatibility semantics of snapshot schemaVersion 1 instead of silently changing it. This ticket does not claim CRAWL-024 is implemented, nor that Gate 4 is complete.
 
 ## Package Structure
 
@@ -63,6 +74,7 @@ packages/contracts/
 ├── manifest.json
 ├── README.md
 ├── fixtures/
+│   ├── achievement.json
 │   ├── campus.json
 │   ├── department.json
 │   ├── document.json
@@ -72,9 +84,11 @@ packages/contracts/
 │   ├── normalized-snapshot.json
 │   ├── notice.json
 │   ├── person.json
-│   └── program.json
+│   ├── program.json
+│   └── publication.json
 ├── schemas/
 │   └── v1/
+│       ├── achievement.schema.json
 │       ├── campus.schema.json
 │       ├── common.schema.json
 │       ├── department.schema.json
@@ -85,7 +99,8 @@ packages/contracts/
 │       ├── normalized-snapshot.schema.json
 │       ├── notice.schema.json
 │       ├── person.schema.json
-│       └── program.schema.json
+│       ├── program.schema.json
+│       └── publication.schema.json
 └── scripts/
     └── validate.mjs
 ```

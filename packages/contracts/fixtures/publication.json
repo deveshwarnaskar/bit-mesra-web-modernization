@@ -1,0 +1,38 @@
+{
+  "id": "publication-synthetic-001",
+  "slug": "synthetic-publication-citation",
+  "entityType": "publication",
+  "title": "Synthetic Author; Synthetic Publication Citation; Synthetic Journal; Synthetic Year",
+  "provenance": [
+    {
+      "sourceUrl": "https://synthetic.bitmesra.test/publications/sample",
+      "sourceSnapshotId": "snap-synthetic-publication-001",
+      "sourceSha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+      "extractedAt": "2026-09-27T08:00:00Z",
+      "extractorId": "synthetic-publication-extractor",
+      "extractorVersion": "1.0.0",
+      "verification": "automatic"
+    }
+  ],
+  "status": "current",
+  "tags": [
+    "publication",
+    "synthetic"
+  ],
+  "audienceIds": [
+    "general"
+  ],
+  "bodyHtml": "<li><b>Synthetic Author</b>; Synthetic Publication Citation; Synthetic Journal; Synthetic Year</li>",
+  "citationText": "Synthetic Author; Synthetic Publication Citation; Synthetic Journal; Synthetic Year",
+  "contentSections": [
+    {
+      "heading": "Synthetic Publication Category",
+      "bodyHtml": "<li><b>Synthetic Author</b>; Synthetic Publication Citation; Synthetic Journal; Synthetic Year</li>",
+      "order": 0
+    }
+  ],
+  "sourceLinks": [],
+  "authorsText": "Synthetic Author",
+  "yearLabel": "Synthetic Year",
+  "categoryLabel": "Synthetic Publication Category"
+}

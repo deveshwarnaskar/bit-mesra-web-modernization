@@ -1,0 +1,42 @@
+{
+  "id": "achievement-synthetic-001",
+  "slug": "synthetic-achievement-record",
+  "entityType": "achievement",
+  "title": "Synthetic Achievement Record",
+  "provenance": [
+    {
+      "sourceUrl": "https://synthetic.bitmesra.test/achievement/sample",
+      "sourceSnapshotId": "snap-synthetic-achievement-001",
+      "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "extractedAt": "2026-09-27T08:00:00Z",
+      "extractorId": "synthetic-achievement-extractor",
+      "extractorVersion": "1.0.0",
+      "verification": "automatic"
+    }
+  ],
+  "status": "current",
+  "tags": [
+    "achievement",
+    "synthetic"
+  ],
+  "audienceIds": [
+    "general"
+  ],
+  "bodyHtml": "<article><h2>Synthetic Achievement Record</h2><p>Complete synthetic source copy preserved without truncation.</p></article>",
+  "contentSections": [
+    {
+      "heading": "Synthetic Achievement Record",
+      "bodyHtml": "<p>Complete synthetic source copy preserved without truncation.</p>",
+      "order": 0
+    }
+  ],
+  "sourceLinks": [
+    {
+      "url": "https://synthetic.bitmesra.test/achievement/reference",
+      "kind": "internal",
+      "label": "Synthetic reference",
+      "text": "Synthetic reference"
+    }
+  ],
+  "sourceDateLabel": "Synthetic source date label"
+}
