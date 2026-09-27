@@ -36,7 +36,7 @@ export default function HomeScreen() {
           </Text>
           <Text style={styles.body}>
             Mobile application navigation prototype. Public institutional content is
-            supplied through reviewed shared contracts; no private student or staff systems are included; protected and private systems remain external.
+            supplied through reviewed shared contracts; No private student or staff systems are included in this prototype; protected and private systems remain external.
           </Text>
           <View
             style={styles.statusBadge}
