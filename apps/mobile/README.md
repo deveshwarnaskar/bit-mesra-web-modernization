@@ -1,59 +1,74 @@
 # BIT Mesra Modernization — Mobile Prototype
 
-MOB-002 establishes the Expo Router file-based navigation shell, accessible screen architecture, and public route map for the public-information modernization mobile application.
+MOB-003 establishes the mobile app's typed content repository and adapter boundary aligned to the reviewed shared JSON Schemas (v1 entity contracts and v2 normalized snapshot envelope).
 
 ## Status
 
-- **Milestone**: MOB-002 Public Navigation Shell (Gate 3)
+- **Milestone**: MOB-003 Fixture Content Repository / Contract Adapter (Gate 4)
 - **Framework**: Expo SDK 57 (React Native 0.86, React 19)
 - **Routing**: Expo Router (`expo-router/entry`, file-based Stack routing in `app/`)
-- **Type Safety**: Strict TypeScript (`strict: true`)
+- **Type Safety**: Strict TypeScript (`strict: true`) with 100% readonly typed entity models and zero `any` escapes
+- **Contract Alignment**: V2 11-collection normalized snapshot contract (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `achievements`, `publications`, `documents`, `genericPages`)
 - **Linting**: ESLint flat config with 0 warnings allowed
-- **Testing**: Deterministic Node test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`)
+- **Testing**: Deterministic Node test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`, `tests/content-repository.test.mjs`)
 - **Compatibility**: Expo Go compatible (no custom native code requirements)
-- **Security Boundary**: No private student or staff systems (ERP, grades, credentials) included
-- **Content Mode**: Synthetic fixture / architectural route shells only; no real institutional facts claimed
+- **Security Boundary**: ERP is NOT a content entity/collection. Official ERP remains external/protected (`https://erpportal.bitmesra.ac.in/`). Later UI will surface prominent external links with no credential collection, fake logins, scraping, SSO claims, or authenticated WebViews.
+- **Content Mode**: Synthetic fixture-only infrastructure (`https://synthetic.bitmesra.test`); no real institutional facts copied into mobile fixtures.
 
-## Route Map
+## Shared Contract Alignment & Repository Architecture
 
-The mobile prototype implements the following 12 public information route shells:
+The mobile app accesses public content through the abstract [`MobileContentRepository`](src/content/repository.ts) interface. Mobile and web share the exact same canonical JSON schema specifications (`packages/contracts/schemas/v2/normalized-snapshot.schema.json` and `v1/*.schema.json`).
 
-| Path | Screen Title | Category / Focus |
-| :--- | :--- | :--- |
-| `/` | BIT Mesra Modernization | Home / Overview & Navigation Directory |
-| `/about` | About | Institutional governance, heritage, and history |
-| `/admissions` | Admissions | Prospective student pathways and enrollment |
-| `/academics` | Academics | Academic departments, faculties, and curricula |
-| `/research` | Research | Research domains, publications, and centers |
-| `/campus-life` | Campus Life | Campus housing, student facilities, and culture |
-| `/placements` | Placements | Corporate recruitment and career services |
-| `/news-events` | News & Events | Academic calendar, symposiums, and notices |
-| `/campuses` | Campuses | Main campus and extension center directory |
-| `/notices` | Notices | Official administrative notices and disclosures |
-| `/search` | Search | Institutional directory and program lookup |
-| `/directory` | Directory | Faculty contact and department office registry |
-| `+not-found` | Page Not Found | Error fallback with link returning home |
+### 11-Collection Completeness Boundary
 
-All route screens are built on the reusable [`PublicRouteShell`](src/components/PublicRouteShell.tsx) component, enforcing accessibility standards (`accessibilityRole="header"`, `accessibilityRole="link"`), minimum 44pt touch targets, and WCAG AA color contrast.
+| Collection Name | Discriminator | Canonical Interface | Required Fields |
+| :--- | :--- | :--- | :--- |
+| `campuses` | `campus` | `CampusEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `departments` | `department` | `DepartmentEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `programs` | `program` | `ProgramEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `people` | `person` | `PersonEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `notices` | `notice` | `NoticeEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `events` | `event` | `EventEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `news` | `news` | `NewsEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `achievements` | `achievement` | `AchievementEntity` | `bodyHtml`, `contentSections`, `sourceLinks` |
+| `publications` | `publication` | `PublicationEntity` | `bodyHtml`, `citationText`, `contentSections`, `sourceLinks` |
+| `documents` | `document` | `DocumentEntity` | `originalUrl` |
+| `genericPages` | `generic-page` | `GenericPageEntity` | `bodyHtml`, `plainText`, `contentSections`, `sourceLinks` |
+
+### Future Adapter Replacement (MOB-010)
+
+This ticket introduces [`FixtureContentRepository`](src/content/repository.ts) powered by a synthetic snapshot [`SYNTHETIC_NORMALIZED_SNAPSHOT_V2`](src/content/fixtureSnapshot.ts).
+MOB-004 through MOB-008 screens will consume typed content via this repository. Later, MOB-010 can swap the fixture adapter for a normalized snapshot file loader without modifying any UI consumers.
+
+## ERP Security & External Boundary
+
+Official BIT Mesra ERP is strictly an external protected service. ERP data is NOT part of public content schemas or collections.
+The mobile app will later provide an external deep link to `https://erpportal.bitmesra.ac.in/`. The app contains:
+- No credential collection forms or password inputs
+- No fake login screens or auth scraping logic
+- No WebViews or browser wrappers
+- No background HTTP/fetch client calls
 
 ## Synthetic Content Limitation
 
-The mobile prototype is explicitly **unofficial**. All route descriptions and labels are synthetic architectural placeholders. Verified public institutional facts will be supplied through shared contracts; there is no independent mobile web scraper and no unverified data claims.
+The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). Verified public institutional facts will be supplied in later stages; there is no independent mobile web crawler and no unverified data claims.
 
-**Next Milestone (MOB-003)**: Will integrate the shared `FixtureContentRepository` adapter into the mobile application to supply structured fixture data to public route screens.
+**Next Milestone (MOB-004)**: Fixture-driven mobile home screen.
 
 ## Local Verification
 
 Run the full bounded verification sequence:
 
 ```bash
+cd apps/mobile
 pnpm install --frozen-lockfile
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:content
 pnpm config:check
-rm -rf /tmp/bit-mesra-mobile-mob002-export
-pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob002-export
+rm -rf /tmp/bit-mesra-mobile-mob003-export
+pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob003-export
 ```
 
 ## Running the Application
@@ -69,5 +84,3 @@ Or with a clean cache:
 ```bash
 pnpm start:clear
 ```
-
-Scan the terminal QR code using **Expo Go** (Android / iOS) on the same local network to interact with the prototype navigation shell.

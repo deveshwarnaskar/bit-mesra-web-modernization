@@ -28,8 +28,9 @@
     "web": "expo start --web",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/foundation.test.mjs tests/navigation.test.mjs",
+    "test": "node --test tests/foundation.test.mjs tests/navigation.test.mjs tests/content-repository.test.mjs",
     "test:nav": "node --test tests/navigation.test.mjs",
+    "test:content": "node --test tests/content-repository.test.mjs",
     "config:check": "expo config --type public"
   },
   "private": true
