@@ -193,6 +193,70 @@ def build_parser() -> argparse.ArgumentParser:
         help="Directory containing Gate 3 discovery reports to validate.",
     )
 
+    # 5. export-normalized subcommand (CRAWL-025)
+    export_parser = subparsers.add_parser(
+        "export-normalized",
+        help="Export deterministic v2 normalized snapshot and review sidecars.",
+    )
+    export_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to the SQLite database file.",
+    )
+    export_parser.add_argument(
+        "--storage-root",
+        type=Path,
+        required=True,
+        help="Directory root containing immutable content-addressed snapshots.",
+    )
+    export_parser.add_argument(
+        "--run-id",
+        type=str,
+        required=True,
+        help="Safe alphanumeric run identifier (e.g. gate3-2026-09-26).",
+    )
+    export_parser.add_argument(
+        "--output-dir",
+        type=Path,
+        required=True,
+        help="Target output directory for normalized snapshot and sidecar files.",
+    )
+    export_parser.add_argument(
+        "--generated-at",
+        type=str,
+        required=True,
+        help=(
+            "Explicit timezone-aware ISO-8601 generation timestamp "
+            "(e.g. 2026-09-28T18:00:00Z)."
+        ),
+    )
+
+    export_parser.add_argument(
+        "--evidence-manifest-sha256",
+        type=str,
+        required=True,
+        help="Exactly 64-hex SHA-256 digest of source evidence manifest.",
+    )
+    export_parser.add_argument(
+        "--snapshot-version",
+        type=int,
+        default=1,
+        help="Sequential snapshot publication version integer >= 1 (default: 1).",
+    )
+    export_parser.add_argument(
+        "--evidence-label",
+        type=str,
+        default=None,
+        help="Optional human-readable label for the evidence run.",
+    )
+    export_parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        default=False,
+        help="Allow overwriting existing output files in output-dir.",
+    )
+
     return parser
 
 
@@ -397,6 +461,116 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 4
         else:
             return 3
+
+    elif args.subcommand == "export-normalized":
+        import re
+
+        from bit_crawler.normalized_export import (
+            NormalizedExportConfig,
+            NormalizedExporter,
+            NormalizedExportError,
+            parse_and_canonicalize_generated_at,
+        )
+        from bit_crawler.snapshots.store import RUN_ID_PATTERN
+
+        # 1. DB must exist and be file
+        if not args.db.exists():
+            sys.stderr.write(f"Error: --db path does not exist: {args.db}\n")
+            return 2
+        if not args.db.is_file():
+            sys.stderr.write(f"Error: --db path is not a file: {args.db}\n")
+            return 2
+
+        # 2. Storage root must exist and be directory
+        if not args.storage_root.exists():
+            sys.stderr.write(
+                f"Error: --storage-root does not exist: {args.storage_root}\n"
+            )
+            return 2
+        if not args.storage_root.is_dir():
+            sys.stderr.write(
+                f"Error: --storage-root is not a directory: {args.storage_root}\n"
+            )
+            return 2
+
+        # 3. run-id must satisfy snapshot-store safety
+        if not RUN_ID_PATTERN.match(args.run_id):
+            sys.stderr.write(f"Error: Invalid --run-id format: {args.run_id!r}\n")
+            return 2
+
+        run_dir = args.storage_root / args.run_id
+        if not run_dir.exists() or not run_dir.is_dir():
+            sys.stderr.write(
+                f"Error: Storage root does not contain requested run: {run_dir}\n"
+            )
+            return 2
+
+        # 4. generated-at must be explicit timezone-aware ISO-8601
+        try:
+            parse_and_canonicalize_generated_at(args.generated_at)
+        except Exception as exc:
+            sys.stderr.write(f"Error: Invalid --generated-at: {exc}\n")
+            return 2
+
+        # 5. evidence-manifest-sha256 exactly 64 hex
+        if not re.fullmatch(r"^[0-9a-fA-F]{64}$", args.evidence_manifest_sha256):
+            sys.stderr.write(
+                f"Error: --evidence-manifest-sha256 must be exactly 64 hex characters: "
+                f"{args.evidence_manifest_sha256!r}\n"
+            )
+            return 2
+
+        # 6. snapshot-version positive integer
+        if args.snapshot_version < 1:
+            sys.stderr.write(
+                f"Error: --snapshot-version must be a positive integer >= 1; "
+                f"got {args.snapshot_version}\n"
+            )
+            return 2
+
+        # 7. output-dir existing target files check
+        target_files = [
+            args.output_dir / "normalized-snapshot-v2.json",
+            args.output_dir / "normalization-review.json",
+            args.output_dir / "normalization-summary.json",
+        ]
+        if not args.overwrite:
+            existing = [f for f in target_files if f.exists()]
+            if existing:
+                names = ", ".join(f.name for f in existing)
+                sys.stderr.write(
+                    f"Error: Output file(s) already exist in {args.output_dir}: "
+                    f"{names}. Pass --overwrite to overwrite existing files.\n"
+                )
+                return 2
+
+        config = NormalizedExportConfig(
+            db_path=str(args.db),
+            storage_root=str(args.storage_root),
+            run_id=args.run_id,
+            output_dir=str(args.output_dir),
+            generated_at=args.generated_at,
+            evidence_manifest_sha256=args.evidence_manifest_sha256,
+            snapshot_version=args.snapshot_version,
+            evidence_label=args.evidence_label,
+            overwrite=args.overwrite,
+        )
+
+        try:
+            exporter = NormalizedExporter(config)
+            exported = exporter.export()
+            sys.stdout.write(
+                f"Normalized snapshot v2 exported successfully to {args.output_dir}\n"
+                f"Emitted {len(exported)} files.\n"
+            )
+            sys.stdout.flush()
+            return 0
+        except NormalizedExportError as exc:
+            sys.stderr.write(f"Export error: {exc}\n")
+            return 1
+        except Exception as exc:
+            sys.stderr.write(f"Unexpected export error: {exc}\n")
+            return 1
 
     return 0
 

@@ -3,7 +3,7 @@
 Crawler and discovery pipeline for the BIT Mesra public web modernization
 prototype (unofficial).
 
-Status: **CRAWL-001 through CRAWL-024 complete.**
+Status: **CRAWL-001 through CRAWL-025 complete.**
 Live network access remains strictly disabled by default; controlled HTTP transport
 exists from CRAWL-009 and controlled live smoke crawl exists from CRAWL-016 (requiring
 explicit `--live` flag). Extractor framework (CRAWL-018) is fully offline and deterministic.
@@ -12,7 +12,9 @@ department landing pages. Profile extractor (CRAWL-021) provides deterministic o
 extraction for reviewed public faculty and staff profiles. Notice batch extractor (CRAWL-022)
 provides deterministic offline batch extraction of current-updates listing pages into normalized
 Notice entities. Program extractor (CRAWL-023) provides deterministic offline extraction for individual
-public course/programme detail pages into normalized Program entities. The package provides linting, testing, packaging foundations, a deterministic
+public course/programme detail pages into normalized Program entities. Normalized snapshot exporter
+(CRAWL-025) provides deterministic offline export of frozen Gate-3 HTML snapshots into v2 public-content dataset.
+The package provides linting, testing, packaging foundations, a deterministic
 SQLite migration runner, the durable crawl/URL-registry data model, the canonical HTTP(S) URL
 identity function future discovery tickets call before registering a URL, an offline sitemap
 parser that turns caller-supplied XML into immutable typed records, and an offline importer that
@@ -900,3 +902,45 @@ pytest
   - object `type` attribute is deliberately ignored because Gate-3 evidence proves DOCX wrappers falsely claim `type="application/pdf"`;
   - non-document shells (2 external Google-app iframe shells and 1 textless virtual-tour shell) are NOT documents and remain explicit Gate-5 `EXTERNAL_SERVICE`/`REVIEW` candidates;
   - Gate 4 remains open pending recovery of remaining dedicated-extractor failures and re-audit.
+- CRAWL-025 Normalized Snapshot Exporter:
+  - Deterministic, fully offline export pipeline bridging frozen Gate-3 HTML snapshots and the v2 normalized public-content dataset.
+  - Conforms strictly to authoritative `packages/contracts/schemas/v2/normalized-snapshot.schema.json` and `packages/contracts/manifest.json`.
+  - Main snapshot envelope (`normalized-snapshot-v2.json`):
+    - `snapshotKind`: `"bit-mesra-public-content-snapshot"`
+    - `schemaVersion`: `2`
+    - `generator`: `{"id": "bit-crawler-normalized-exporter", "version": "1.0.0"}`
+    - `compatibility`: `{"contractVersion": 1, "minimumReaderContractVersion": 1, "snapshotSchemaVersion": 2, "minimumReaderSnapshotSchemaVersion": 2}`
+    - `sources`: `{"runId": ..., "evidenceManifestSha256": ..., "generatedAt": ..., "evidenceLabel": ...}`
+    - `entities`: All 11 v2 collections are populated (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `achievements`, `publications`, `documents`, `genericPages`).
+  - Empty `campuses` collection: Gate-3 crawl evidence contains no dedicated campus route or extractor; `campuses` is emitted as `[]` to satisfy schema constraints without inventing data.
+  - Route-specific dispatch & fallback policy:
+    - Dedicated routes dispatch to their respective extractors (`document-wrapper`, `department`, `profile`, `program`, `news`, `achievement`, `notice`, `event`, `publication`).
+    - Unmatched HTML pages fall back to `GenericPageExtractor`.
+    - If a dedicated route extractor fails or raises an error, it fails closed: it is recorded as an `extraction_error` in `normalization-review.json` and deliberately does NOT fall back to `GenericPage`.
+  - Review retention:
+    - Entities marked `REVIEW_REQUIRED` (e.g. generic pages with boilerplate titles or ambiguous content) are preserved in the main snapshot entities collection AND simultaneously tracked in `normalization-review.json` for manual or downstream review.
+  - Companion sidecars:
+    - `normalization-review.json`: detailed item-level ledger of all review-required entities, extraction errors, and empty batch extractions, with full source URL, run ID, and reason metadata.
+    - `normalization-summary.json`: aggregate statistics detailing source counts, successful/failed counts, per-collection entity counts, review status counts, and publication timestamps.
+  - Offline, read-only, deterministic execution:
+    - SQLite database is opened in strict read-only URI mode (`file:... ?mode=ro`); no writes, WAL checkpoints, or mutations occur.
+    - Snapshots are fetched directly from immutable, content-addressed `SnapshotStore`. Missing or corrupt bodies fail closed with invariant errors.
+    - Deterministic sorting: sources ordered by `(normalized_url, id)`, entities within each collection sorted deterministically by primary identity, JSON serialized canonically (sorted keys, 2-space indent, trailing newline).
+    - Transactional publication: outputs are written to temporary files in the target directory and published atomically; any failure triggers rollback restoring prior targets if `--overwrite` was specified, or leaves zero partial files.
+    - Emits purely public-content entities with zero private or authenticated data.
+  - CLI usage:
+    ```bash
+    bit-crawler export-normalized \
+      --db <path/to/crawler.db> \
+      --storage-root <path/to/snapshots> \
+      --run-id <run-id> \
+      --output-dir <path/to/dist> \
+      --generated-at <RFC3339-timestamp> \
+      --evidence-manifest-sha256 <64-char-hex> \
+      [--snapshot-version <version>] \
+      [--evidence-label <label>] \
+      [--overwrite]
+    ```
+    Live crawling flags (`--live`) are rejected.
+  - Note: CRAWL-026 (parity report and comparison) is the subsequent ticket and is not implemented as part of CRAWL-025.
+
