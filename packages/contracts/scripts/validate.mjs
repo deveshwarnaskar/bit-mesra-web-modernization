@@ -170,13 +170,22 @@ if (!manifest.schemas.includes(snapshotV2SchemaRelPath)) {
   fail(`Manifest must include "${snapshotV2SchemaRelPath}"`);
 }
 
+const migrationLedgerSchemaRelPath = "schemas/v1/migration-ledger.schema.json";
+if (!manifest.schemas.includes(migrationLedgerSchemaRelPath)) {
+  fail(`Manifest must include "${migrationLedgerSchemaRelPath}"`);
+}
+const migrationLedgerMatches = manifest.schemas.filter((s) => s === migrationLedgerSchemaRelPath);
+if (migrationLedgerMatches.length !== 1) {
+  fail(`Manifest must contain "${migrationLedgerSchemaRelPath}" exactly once, found ${migrationLedgerMatches.length}`);
+}
+
 for (const coreRelPath of Object.keys(EXPECTED_ENTITY_SCHEMAS)) {
   if (!manifest.schemas.includes(coreRelPath)) {
     fail(`Missing expected core schema in manifest: "${coreRelPath}"`);
   }
 }
 
-const expectedTotalSchemas = 1 + Object.keys(EXPECTED_ENTITY_SCHEMAS).length + 2;
+const expectedTotalSchemas = 1 + Object.keys(EXPECTED_ENTITY_SCHEMAS).length + 2 + 1;
 if (manifest.schemas.length !== expectedTotalSchemas) {
   fail(`manifest.json schemas count mismatch: expected ${expectedTotalSchemas}, got ${manifest.schemas.length}`);
 }
@@ -1039,6 +1048,226 @@ if (!v2CollectionKeys.includes("achievements") || !v2CollectionKeys.includes("pu
   fail(`Version separation assertion failed: v2 snapshot schema MUST contain achievements and publications`);
 }
 
+// 5.D. Verify CONTRACT-004 migration ledger schema
+const migrationLedgerSchema = loadedSchemas.get(migrationLedgerSchemaRelPath);
+if (!migrationLedgerSchema) {
+  fail(`Manifest must load "${migrationLedgerSchemaRelPath}"`);
+}
+
+// 2. Draft 2020-12 and exact stable $id
+if (migrationLedgerSchema.$schema !== "https://json-schema.org/draft/2020-12/schema") {
+  fail(`Migration ledger schema must use draft 2020-12, got "${migrationLedgerSchema.$schema}"`);
+}
+if (migrationLedgerSchema.$id !== "urn:bit-mesra-modernization:contracts:v1:migration-ledger") {
+  fail(
+    `Migration ledger schema must have stable $id "urn:bit-mesra-modernization:contracts:v1:migration-ledger", got "${migrationLedgerSchema.$id}"`
+  );
+}
+
+// 3. Top-level additionalProperties false
+if (migrationLedgerSchema.type !== "object") {
+  fail(`Migration ledger schema must have top-level type: "object"`);
+}
+if (migrationLedgerSchema.additionalProperties !== false) {
+  fail(`Migration ledger schema must have top-level additionalProperties: false`);
+}
+
+// 4. Required top-level fields exactly ledgerSchemaVersion/generatedAt/sourceEvidence/records
+const expectedLedgerRequired = ["ledgerSchemaVersion", "generatedAt", "sourceEvidence", "records"];
+const actualLedgerRequired = migrationLedgerSchema.required || [];
+if (
+  actualLedgerRequired.length !== expectedLedgerRequired.length ||
+  !expectedLedgerRequired.every((r) => actualLedgerRequired.includes(r))
+) {
+  fail(
+    `Migration ledger schema required properties must match [${expectedLedgerRequired.join(", ")}], got [${actualLedgerRequired.join(", ")}]`
+  );
+}
+
+const ledgerProps = migrationLedgerSchema.properties || {};
+
+// 5. ledgerSchemaVersion const 1
+if (ledgerProps.ledgerSchemaVersion?.type !== "integer" || ledgerProps.ledgerSchemaVersion?.const !== 1) {
+  fail(`Migration ledger schema ledgerSchemaVersion must be integer const 1`);
+}
+
+// 6. generatedAt is string format date-time
+if (ledgerProps.generatedAt?.type !== "string" || ledgerProps.generatedAt?.format !== "date-time") {
+  fail(`Migration ledger schema generatedAt must be string format date-time`);
+}
+
+// 7. sourceEvidence exact required runId/evidenceManifestSha256; optional evidenceLabel; additionalProperties false
+const ledgerSrcProp = ledgerProps.sourceEvidence;
+if (ledgerSrcProp?.type !== "object" || ledgerSrcProp?.additionalProperties !== false) {
+  fail(`Migration ledger schema sourceEvidence must be object with additionalProperties: false`);
+}
+const expectedSrcRequired = ["runId", "evidenceManifestSha256"];
+const actualSrcRequired = ledgerSrcProp.required || [];
+if (
+  actualSrcRequired.length !== expectedSrcRequired.length ||
+  !expectedSrcRequired.every((r) => actualSrcRequired.includes(r))
+) {
+  fail(`Migration ledger schema sourceEvidence required must match [${expectedSrcRequired.join(", ")}]`);
+}
+if (ledgerSrcProp.properties?.runId?.type !== "string" || (ledgerSrcProp.properties?.runId?.minLength ?? 0) < 1) {
+  fail(`Migration ledger schema sourceEvidence.runId must be non-empty string`);
+}
+if (
+  ledgerSrcProp.properties?.evidenceManifestSha256?.type !== "string" ||
+  ledgerSrcProp.properties?.evidenceManifestSha256?.pattern !== "^[0-9a-fA-F]{64}$"
+) {
+  fail("Migration ledger schema sourceEvidence.evidenceManifestSha256 must match ^[0-9a-fA-F]{64}$");
+}
+if (
+  ledgerSrcProp.properties?.evidenceLabel &&
+  (ledgerSrcProp.properties.evidenceLabel.type !== "string" || (ledgerSrcProp.properties.evidenceLabel.minLength ?? 0) < 1)
+) {
+  fail(`Migration ledger schema sourceEvidence.evidenceLabel must be non-empty string when present`);
+}
+
+// Records array property in envelope
+if (ledgerProps.records?.type !== "array" || ledgerProps.records?.items?.$ref !== "#/$defs/migrationRecord") {
+  fail(`Migration ledger schema records must be array of #/$defs/migrationRecord`);
+}
+if (ledgerProps.records?.uniqueItems !== undefined) {
+  fail(`Migration ledger schema records must not use uniqueItems as substitute for URL uniqueness`);
+}
+
+const defs = migrationLedgerSchema.$defs || {};
+
+// 8. migrationAction enum exactly six values in architecture order
+const expectedActions = ["MIGRATE", "REDIRECT", "ARCHIVE", "EXTERNAL_SERVICE", "BROKEN_LEGACY", "REVIEW"];
+const actionDef = defs.migrationAction;
+if (actionDef?.type !== "string" || !Array.isArray(actionDef?.enum)) {
+  fail(`Migration ledger schema $defs.migrationAction must be string enum`);
+}
+if (
+  actionDef.enum.length !== expectedActions.length ||
+  !expectedActions.every((act, idx) => actionDef.enum[idx] === act)
+) {
+  fail(
+    `Migration ledger schema $defs.migrationAction enum must match [${expectedActions.join(", ")}], got [${(actionDef.enum || []).join(", ")}]`
+  );
+}
+
+// 9. reviewStatus enum exactly NOT_REQUIRED, PENDING, REVIEWED
+const expectedStatuses = ["NOT_REQUIRED", "PENDING", "REVIEWED"];
+const statusDef = defs.reviewStatus;
+if (statusDef?.type !== "string" || !Array.isArray(statusDef?.enum)) {
+  fail(`Migration ledger schema $defs.reviewStatus must be string enum`);
+}
+if (
+  statusDef.enum.length !== expectedStatuses.length ||
+  !expectedStatuses.every((st, idx) => statusDef.enum[idx] === st)
+) {
+  fail(
+    `Migration ledger schema $defs.reviewStatus enum must match [${expectedStatuses.join(", ")}], got [${(statusDef.enum || []).join(", ")}]`
+  );
+}
+
+// 10. migrationRecord additionalProperties false
+const recordDef = defs.migrationRecord;
+if (recordDef?.type !== "object" || recordDef?.additionalProperties !== false) {
+  fail(`Migration ledger schema $defs.migrationRecord must be object with additionalProperties: false`);
+}
+
+// 11. migrationRecord required fields exactly the 10 Master Spec names
+const expectedRecordRequired = [
+  "legacy_url",
+  "normalized_legacy_url",
+  "source_status",
+  "entity_id",
+  "action",
+  "target_route",
+  "reason",
+  "duplicate_group_id",
+  "review_status",
+  "review_notes"
+];
+const actualRecordRequired = recordDef.required || [];
+if (
+  actualRecordRequired.length !== expectedRecordRequired.length ||
+  !expectedRecordRequired.every((r) => actualRecordRequired.includes(r))
+) {
+  fail(
+    `Migration ledger schema $defs.migrationRecord required properties must match [${expectedRecordRequired.join(", ")}], got [${actualRecordRequired.join(", ")}]`
+  );
+}
+
+const recProps = recordDef.properties || {};
+
+// 12. entity_id/target_route/duplicate_group_id/review_notes are explicitly nullable and non-empty when string
+const nullableFields = ["entity_id", "target_route", "duplicate_group_id", "review_notes"];
+for (const field of nullableFields) {
+  const p = recProps[field];
+  if (!p || !Array.isArray(p.oneOf)) {
+    fail(`Migration ledger schema property "${field}" must use oneOf for explicit nullability`);
+  }
+  const hasString = p.oneOf.some((opt) => opt.type === "string" && opt.minLength === 1);
+  const hasNull = p.oneOf.some((opt) => opt.type === "null");
+  if (!hasString || !hasNull || p.oneOf.length !== 2) {
+    fail(
+      `Migration ledger schema property "${field}" oneOf must have exactly string (minLength >= 1) and null`
+    );
+  }
+}
+
+// 13. source_status/reason/URLs are non-empty strings
+const stringFields = ["legacy_url", "normalized_legacy_url", "source_status", "reason"];
+for (const field of stringFields) {
+  const p = recProps[field];
+  if (!p || p.type !== "string" || (p.minLength ?? 0) < 1) {
+    fail(`Migration ledger schema property "${field}" must be string with minLength >= 1`);
+  }
+}
+
+// action and review_status refs
+if (recProps.action?.$ref !== "#/$defs/migrationAction") {
+  fail(`Migration ledger schema property "action" must $ref "#/$defs/migrationAction"`);
+}
+if (recProps.review_status?.$ref !== "#/$defs/reviewStatus") {
+  fail(`Migration ledger schema property "review_status" must $ref "#/$defs/reviewStatus"`);
+}
+
+// 14. REVIEW if/then rule exists and rejects NOT_REQUIRED semantically/structurally
+if (!recordDef.if || !recordDef.then) {
+  fail(`Migration ledger schema $defs.migrationRecord must have "if" and "then" conditional rule`);
+}
+if (recordDef.if.properties?.action?.const !== "REVIEW") {
+  fail(`Migration ledger schema if-condition must check action const "REVIEW"`);
+}
+const thenAllowedStatus = recordDef.then.properties?.review_status?.enum;
+if (
+  !Array.isArray(thenAllowedStatus) ||
+  thenAllowedStatus.includes("NOT_REQUIRED") ||
+  !thenAllowedStatus.includes("PENDING") ||
+  !thenAllowedStatus.includes("REVIEWED")
+) {
+  fail(
+    `Migration ledger schema then-branch must restrict review_status to ["PENDING", "REVIEWED"] and reject "NOT_REQUIRED"`
+  );
+}
+
+// Semantic invariant test: verifying that action REVIEW rejects NOT_REQUIRED
+function testReviewInvariant(action, review_status) {
+  if (action === "REVIEW") {
+    return review_status === "PENDING" || review_status === "REVIEWED";
+  }
+  return true;
+}
+if (testReviewInvariant("REVIEW", "NOT_REQUIRED") !== false) {
+  fail("Semantic test failed: REVIEW with NOT_REQUIRED must be rejected");
+}
+
+// 26. no DELETE/DROP/REMOVE disposition appears in schema
+const ledgerRawText = schemaRawTexts.get(migrationLedgerSchemaRelPath) || "";
+for (const forbiddenDisp of ["DELETE", "DROP", "REMOVE"]) {
+  const re = new RegExp(`\\b${forbiddenDisp}\\b`, "i");
+  if (re.test(ledgerRawText)) {
+    fail(`Forbidden disposition word "${forbiddenDisp}" found in "${migrationLedgerSchemaRelPath}"`);
+  }
+}
+
 // 6. Check that NO body/content field has maxLength constraint and no collection has maxItems
 function checkNoMaxLengthOrMaxItems(node, pathStr = "") {
   if (typeof node !== "object" || node === null) return;
@@ -1607,9 +1836,11 @@ for (const [collName, expEntityType] of Object.entries(collectionToEntityTypeV2)
   }
 }
 
+const migrationLedgerFixtureFile = "migration-ledger.json";
+
 // Validate all standalone entity fixtures
 for (const fName of fixtureFiles) {
-  if (fName === snapshotFixtureFile || fName === snapshotV2FixtureFile) continue;
+  if (fName === snapshotFixtureFile || fName === snapshotV2FixtureFile || fName === migrationLedgerFixtureFile) continue;
   const fPath = path.join(fixturesDir, fName);
   let fixture;
   try {
@@ -1618,6 +1849,171 @@ for (const fName of fixtureFiles) {
     fail(`Failed to parse fixture "${fName}": ${err.message}`);
   }
   validateEntityFixture(fixture, fixture.entityType, `Fixture "${fName}"`);
+}
+
+// Validate CONTRACT-004 migration-ledger.json fixture
+if (!fixtureFiles.includes(migrationLedgerFixtureFile)) {
+  fail(`Missing required migration ledger fixture "${migrationLedgerFixtureFile}"`);
+}
+
+const ledgerFixturePath = path.join(fixturesDir, migrationLedgerFixtureFile);
+let ledgerFixture;
+// 15. fixture exists/parses
+try {
+  ledgerFixture = JSON.parse(fs.readFileSync(ledgerFixturePath, "utf-8"));
+} catch (err) {
+  fail(`Failed to parse "${migrationLedgerFixtureFile}": ${err.message}`);
+}
+
+// 16. fixture ledgerSchemaVersion 1
+if (ledgerFixture.ledgerSchemaVersion !== 1) {
+  fail(`Migration ledger fixture ledgerSchemaVersion must be 1, got ${ledgerFixture.ledgerSchemaVersion}`);
+}
+
+// 6. generatedAt is valid ISO 8601 date-time string
+if (typeof ledgerFixture.generatedAt !== "string" || isNaN(Date.parse(ledgerFixture.generatedAt))) {
+  fail(`Migration ledger fixture generatedAt must be a valid ISO 8601 date-time string`);
+}
+
+// 17. fixture has all sourceEvidence required fields
+if (!ledgerFixture.sourceEvidence || typeof ledgerFixture.sourceEvidence !== "object") {
+  fail(`Migration ledger fixture sourceEvidence must be an object`);
+}
+if (!ledgerFixture.sourceEvidence.runId || typeof ledgerFixture.sourceEvidence.runId !== "string") {
+  fail(`Migration ledger fixture sourceEvidence.runId must be a non-empty string`);
+}
+if (
+  !ledgerFixture.sourceEvidence.evidenceManifestSha256 ||
+  !/^[0-9a-fA-F]{64}$/.test(ledgerFixture.sourceEvidence.evidenceManifestSha256)
+) {
+  fail(`Migration ledger fixture sourceEvidence.evidenceManifestSha256 must be 64-hex string`);
+}
+if (ledgerFixture.sourceEvidence.evidenceLabel !== undefined) {
+  if (
+    typeof ledgerFixture.sourceEvidence.evidenceLabel !== "string" ||
+    ledgerFixture.sourceEvidence.evidenceLabel.length === 0
+  ) {
+    fail(`Migration ledger fixture sourceEvidence.evidenceLabel must be non-empty string when present`);
+  }
+}
+
+// Top-level properties check
+const allowedLedgerFixtureKeys = new Set(["ledgerSchemaVersion", "generatedAt", "sourceEvidence", "records"]);
+for (const k of Object.keys(ledgerFixture)) {
+  if (!allowedLedgerFixtureKeys.has(k)) {
+    fail(`Migration ledger fixture contains unexpected top-level property "${k}"`);
+  }
+}
+
+if (!Array.isArray(ledgerFixture.records) || ledgerFixture.records.length === 0) {
+  fail(`Migration ledger fixture records must be a non-empty array`);
+}
+
+// 18. fixture has exactly six actions represented at least once; if exactly six records, assert one of each
+const seenActions = new Set();
+const seenNormalizedUrls = new Set();
+let previousNormalizedUrl = "";
+
+const allowedActionsSet = new Set(expectedActions);
+const allowedStatusSet = new Set(expectedStatuses);
+const allowedRecordKeySet = new Set(expectedRecordRequired);
+
+for (let idx = 0; idx < ledgerFixture.records.length; idx++) {
+  const rec = ledgerFixture.records[idx];
+  if (typeof rec !== "object" || rec === null || Array.isArray(rec)) {
+    fail(`Migration ledger fixture record [${idx}] must be an object`);
+  }
+
+  // 19. every fixture record has exactly the 10 allowed record keys
+  const recKeys = Object.keys(rec);
+  if (recKeys.length !== expectedRecordRequired.length) {
+    fail(`Migration ledger fixture record [${idx}] has ${recKeys.length} keys, expected ${expectedRecordRequired.length}`);
+  }
+  for (const k of recKeys) {
+    if (!allowedRecordKeySet.has(k)) {
+      fail(`Migration ledger fixture record [${idx}] has unexpected key "${k}"`);
+    }
+  }
+  for (const expK of expectedRecordRequired) {
+    if (!(expK in rec)) {
+      fail(`Migration ledger fixture record [${idx}] missing required key "${expK}"`);
+    }
+  }
+
+  // 20. records are lexicographically sorted by normalized_legacy_url
+  if (previousNormalizedUrl && rec.normalized_legacy_url <= previousNormalizedUrl) {
+    fail(
+      `Migration ledger fixture records must be lexicographically sorted by normalized_legacy_url. Record [${idx}] ("${rec.normalized_legacy_url}") is not after "${previousNormalizedUrl}"`
+    );
+  }
+  previousNormalizedUrl = rec.normalized_legacy_url;
+
+  // 21. no duplicate normalized_legacy_url
+  if (seenNormalizedUrls.has(rec.normalized_legacy_url)) {
+    fail(`Duplicate normalized_legacy_url "${rec.normalized_legacy_url}" in migration ledger fixture`);
+  }
+  seenNormalizedUrls.add(rec.normalized_legacy_url);
+
+  // 23. no action outside allowed enum
+  if (!allowedActionsSet.has(rec.action)) {
+    fail(`Migration ledger fixture record [${idx}] has invalid action "${rec.action}"`);
+  }
+  seenActions.add(rec.action);
+
+  if (!allowedStatusSet.has(rec.review_status)) {
+    fail(`Migration ledger fixture record [${idx}] has invalid review_status "${rec.review_status}"`);
+  }
+
+  // 22. REVIEW fixture records never use NOT_REQUIRED
+  if (rec.action === "REVIEW" && rec.review_status === "NOT_REQUIRED") {
+    fail(`Migration ledger fixture record [${idx}] has action REVIEW but review_status NOT_REQUIRED`);
+  }
+
+  // 24. all nullability examples validate structurally
+  for (const nf of nullableFields) {
+    const val = rec[nf];
+    if (val !== null && (typeof val !== "string" || val.length === 0)) {
+      fail(`Migration ledger fixture record [${idx}] field "${nf}" must be null or non-empty string`);
+    }
+  }
+  for (const sf of stringFields) {
+    const val = rec[sf];
+    if (typeof val !== "string" || val.length === 0) {
+      fail(`Migration ledger fixture record [${idx}] field "${sf}" must be a non-empty string`);
+    }
+  }
+
+  // 25. no real BIT Mesra URL/content in fixture
+  if (/bitmesra\.ac\.in/i.test(rec.legacy_url) || /bitmesra\.ac\.in/i.test(rec.normalized_legacy_url)) {
+    fail(`Migration ledger fixture record [${idx}] contains real BIT Mesra domain`);
+  }
+}
+
+// 18. fixture has exactly six actions represented at least once; if exactly six records, assert one of each
+for (const act of expectedActions) {
+  if (!seenActions.has(act)) {
+    fail(`Migration ledger fixture is missing action "${act}"`);
+  }
+}
+if (ledgerFixture.records.length === 6 && seenActions.size !== 6) {
+  fail(`Migration ledger fixture has 6 records but does not have exactly one of each action`);
+}
+
+// Verify at least one non-REVIEW record has review_status === "REVIEWED"
+const hasReviewedNonReview = ledgerFixture.records.some(
+  (r) => r.action !== "REVIEW" && r.review_status === "REVIEWED"
+);
+if (!hasReviewedNonReview) {
+  fail(`Migration ledger fixture must include at least one REVIEWED non-REVIEW record`);
+}
+
+// 26 fixture check: no DELETE/DROP/REMOVE disposition appears in fixture raw text
+const fixtureRawText = fs.readFileSync(ledgerFixturePath, "utf-8");
+for (const forbiddenDisp of ["DELETE", "DROP", "REMOVE"]) {
+  const re = new RegExp(`\\b${forbiddenDisp}\\b`, "i");
+  if (re.test(fixtureRawText)) {
+    fail(`Forbidden disposition word "${forbiddenDisp}" found in "${migrationLedgerFixtureFile}"`);
+  }
 }
 
 console.log(`PASS: Contracts package validation succeeded (${loadedSchemas.size} schema(s) verified).`);

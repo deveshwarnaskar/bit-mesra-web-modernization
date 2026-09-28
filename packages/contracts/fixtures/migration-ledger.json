@@ -1,0 +1,83 @@
+{
+  "ledgerSchemaVersion": 1,
+  "generatedAt": "2026-09-28T00:00:00.000Z",
+  "sourceEvidence": {
+    "runId": "synthetic-gate5-run",
+    "evidenceManifestSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "evidenceLabel": "Synthetic migration ledger fixture"
+  },
+  "records": [
+    {
+      "legacy_url": "https://synthetic.bitmesra.test/legacy/archive-sample",
+      "normalized_legacy_url": "https://synthetic.bitmesra.test/legacy/archive-sample",
+      "source_status": "HTTP_200_DISCOVERED",
+      "entity_id": null,
+      "action": "ARCHIVE",
+      "target_route": "/archive/sample",
+      "reason": "Historical synthetic content retained for archive access.",
+      "duplicate_group_id": null,
+      "review_status": "NOT_REQUIRED",
+      "review_notes": null
+    },
+    {
+      "legacy_url": "https://synthetic.bitmesra.test/legacy/broken-link",
+      "normalized_legacy_url": "https://synthetic.bitmesra.test/legacy/broken-link",
+      "source_status": "HTTP_404_NOT_FOUND",
+      "entity_id": null,
+      "action": "BROKEN_LEGACY",
+      "target_route": null,
+      "reason": "Historical dead link detected during synthetic discovery; preserved without inferred deletion.",
+      "duplicate_group_id": null,
+      "review_status": "NOT_REQUIRED",
+      "review_notes": null
+    },
+    {
+      "legacy_url": "https://synthetic.bitmesra.test/legacy/external-service",
+      "normalized_legacy_url": "https://synthetic.bitmesra.test/legacy/external-service",
+      "source_status": "HTTP_200_DISCOVERED",
+      "entity_id": null,
+      "action": "EXTERNAL_SERVICE",
+      "target_route": "https://external.invalid/synthetic-service",
+      "reason": "Third-party synthetic portal handled via external handoff.",
+      "duplicate_group_id": null,
+      "review_status": "NOT_REQUIRED",
+      "review_notes": null
+    },
+    {
+      "legacy_url": "https://synthetic.bitmesra.test/legacy/page-one",
+      "normalized_legacy_url": "https://synthetic.bitmesra.test/legacy/page-one",
+      "source_status": "HTTP_200_DISCOVERED",
+      "entity_id": "synthetic-generic-page-001",
+      "action": "MIGRATE",
+      "target_route": "/synthetic/page-one",
+      "reason": "Core synthetic content mapped to normalized generic page entity.",
+      "duplicate_group_id": null,
+      "review_status": "REVIEWED",
+      "review_notes": "Content extraction verified against synthetic schema."
+    },
+    {
+      "legacy_url": "https://synthetic.bitmesra.test/legacy/redirect-sample",
+      "normalized_legacy_url": "https://synthetic.bitmesra.test/legacy/redirect-sample",
+      "source_status": "HTTP_301_MOVED",
+      "entity_id": null,
+      "action": "REDIRECT",
+      "target_route": "/synthetic/new-sample",
+      "reason": "Synthetic legacy alias redirected to modernized route.",
+      "duplicate_group_id": null,
+      "review_status": "NOT_REQUIRED",
+      "review_notes": null
+    },
+    {
+      "legacy_url": "https://synthetic.bitmesra.test/legacy/unresolved-item",
+      "normalized_legacy_url": "https://synthetic.bitmesra.test/legacy/unresolved-item",
+      "source_status": "HTTP_200_DISCOVERED",
+      "entity_id": null,
+      "action": "REVIEW",
+      "target_route": null,
+      "reason": "Disambiguation required for synthetic multi-department notice.",
+      "duplicate_group_id": null,
+      "review_status": "PENDING",
+      "review_notes": "Awaiting editorial confirmation of target department mapping."
+    }
+  ]
+}
