@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bit-mesra-modernization:contracts:v1:migration-ledger",
+  "title": "BIT Mesra Legacy Migration Ledger Schema",
+  "description": "Canonical machine-readable Gate-5 migration ledger contract defining disposition, mapping, and review state for every discovered in-scope legacy public URL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ledgerSchemaVersion",
+    "generatedAt",
+    "sourceEvidence",
+    "records"
+  ],
+  "properties": {
+    "ledgerSchemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Contract version for the migration ledger schema family. Fixed to 1 for v1."
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Explicit ledger generation timestamp recording when this ledger was emitted; not a migration decision timestamp."
+    },
+    "sourceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "evidenceManifestSha256"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the discovery or crawler evidence run from which this ledger's URL population was sourced."
+        },
+        "evidenceManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "SHA-256 digest (64 hex characters) of the source evidence manifest linking the ledger to the frozen source inventory. This points to the frozen source inventory; it does not replace entity provenance."
+        },
+        "evidenceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional human-readable label or description of the source discovery run or evidence batch."
+        }
+      },
+      "description": "Dataset-level evidence linkage connecting this migration ledger to the frozen source inventory. It does not replace entity provenance."
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/migrationRecord"
+      },
+      "description": "List of migration records. In a completed ledger, there must be exactly one canonical record per normalized in-scope legacy URL. Uniqueness must be enforced by validator and runtime tooling, not schema uniqueItems."
+    }
+  },
+  "$defs": {
+    "migrationAction": {
+      "type": "string",
+      "enum": [
+        "MIGRATE",
+        "REDIRECT",
+        "ARCHIVE",
+        "EXTERNAL_SERVICE",
+        "BROKEN_LEGACY",
+        "REVIEW"
+      ],
+      "description": "Authoritative disposition actions for legacy URLs: MIGRATE = legacy source is represented by normalized content and intended new route mapping. REDIRECT = legacy URL should resolve to an explicitly reviewed target rather than render its own migrated page. ARCHIVE = content retained but explicitly treated as archival rather than current. EXTERNAL_SERVICE = legacy URL/service is represented as an external handoff, not copied authenticated/private functionality. BROKEN_LEGACY = legacy source is broken/dead evidence preserved for migration handling; never inferred deletion. REVIEW = disposition unresolved or requires human/editorial/technical decision. This is the canonical review-queue action."
+    },
+    "reviewStatus": {
+      "type": "string",
+      "enum": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "REVIEWED"
+      ],
+      "description": "Review state workflow status: NOT_REQUIRED = no additional human review status is currently attached to this record. PENDING = explicit review is still outstanding. REVIEWED = a human/reviewer has reviewed the record; it does NOT itself imply approval/removal or that action must change."
+    },
+    "migrationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legacy_url",
+        "normalized_legacy_url",
+        "source_status",
+        "entity_id",
+        "action",
+        "target_route",
+        "reason",
+        "duplicate_group_id",
+        "review_status",
+        "review_notes"
+      ],
+      "properties": {
+        "legacy_url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original discovered legacy URL spelling/evidence."
+        },
+        "normalized_legacy_url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical normalized legacy URL used as the ledger uniqueness key. Do not rewrite paths/case beyond whatever upstream normalization already determined."
+        },
+        "source_status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact source/discovery status label carried from crawler evidence. Open-ended string rather than an invented enum."
+        },
+        "entity_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Target normalized entity ID if applicable. Nullable because BROKEN_LEGACY, EXTERNAL_SERVICE, REDIRECT, or unresolved REVIEW records may not have a normalized entity. Null must be explicit rather than fabricated."
+        },
+        "action": {
+          "$ref": "#/$defs/migrationAction"
+        },
+        "target_route": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Intended target route or destination. May hold an internal new route OR an explicit external destination where appropriate. Null when no target has been reviewed/assigned. Do not force a fake route."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source-backed or reviewer-authored explanation for the disposition/review state. No AI editorial speculation requirement."
+        },
+        "duplicate_group_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cluster or group ID for duplicate or near-duplicate legacy pages. Null unless reviewed duplicate grouping exists. Do not fabricate duplicate groups."
+        },
+        "review_status": {
+          "$ref": "#/$defs/reviewStatus"
+        },
+        "review_notes": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reviewer notes or context. Null when no notes exist. Do not require filler text."
+        }
+      },
+      "if": {
+        "properties": {
+          "action": {
+            "const": "REVIEW"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "properties": {
+          "review_status": {
+            "enum": [
+              "PENDING",
+              "REVIEWED"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

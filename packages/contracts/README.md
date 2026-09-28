@@ -71,6 +71,23 @@ This package provides the canonical shared JSON Schema contracts for the BIT Mes
     - **ERP Boundary preserved**: ERP remains external/protected and never appears as an entity collection.
     - **Lossless invariant preserved**: No content shortening, no `maxLength` limits, no `maxItems` collection bounds.
 
+12. **Gate-5 Machine-Readable Migration Ledger Contract (CONTRACT-004)**: Canonical schema (`schemas/v1/migration-ledger.schema.json`) defining the machine-readable ledger ensuring every discovered in-scope legacy public URL eventually receives an explicit disposition before parity signoff:
+    - **Exact Six Dispositions**: Every record must take exactly one of the six authoritative actions:
+      - `MIGRATE`: Legacy source is represented by normalized content and intended new route mapping.
+      - `REDIRECT`: Legacy URL should resolve to an explicitly reviewed target rather than render its own migrated page.
+      - `ARCHIVE`: Content retained but explicitly treated as archival rather than current.
+      - `EXTERNAL_SERVICE`: Legacy URL/service is represented as an external handoff, not copied authenticated/private functionality.
+      - `BROKEN_LEGACY`: Legacy source is broken/dead evidence preserved for migration handling; never inferred deletion.
+      - `REVIEW`: Disposition unresolved or requires human/editorial/technical decision.
+    - **Canonical Review Queue Representation**: The `REVIEW` action IS the canonical review queue representation. There is no separate undocumented review-queue contract; `CRAWL-026` can treat all records with `action=REVIEW` as unresolved review items.
+    - **No Silent Deletion**: Deletion is never inferred. Every discovered in-scope legacy page must eventually have one explicit disposition; no item disappears simply because it looks obsolete.
+    - **Explicit Nullability Over Fabricated Data**: Fields without an assigned mapping (`entity_id`, `target_route`, `duplicate_group_id`, `review_notes`) are explicitly nullable. Null is used instead of fabricated entities, placeholder routes, fake duplicate groups, or filler notes.
+    - **Source Evidence Linkage**: `sourceEvidence` (`runId`, `evidenceManifestSha256`, optional `evidenceLabel`) anchors the ledger URL population to frozen discovery evidence without replacing individual entity provenance.
+    - **Normalized URL Uniqueness Invariant**: Exactly one canonical record per normalized in-scope legacy URL is a runtime and parity invariant. JSON Schema cannot enforce property-key uniqueness across array objects by itself; validator and parity tooling strictly enforce uniqueness.
+    - **Neutral Review Status**: `review_status` uses neutral enum values (`NOT_REQUIRED`, `PENDING`, `REVIEWED`) without overstating workflow semantics (e.g. no APPROVED/REJECTED). When `action == REVIEW`, `review_status` must be `PENDING` or `REVIEWED` (never `NOT_REQUIRED`).
+    - **Format Only, Not Real Decisions**: CONTRACT-004 defines structure only; it does not make real BIT migration decisions or include real BIT URLs.
+    - **Downstream Roadmap Sequencing**: `CRAWL-026` is the next parity consumer and remains separate until this PR merges. Web, mobile, and dashboard applications may later consume reviewed ledger data, but this ticket implements no UI.
+
 ### Snapshot Compatibility & CONTRACT-003A Status
 
 - **Snapshot v1** (`schemas/v1/normalized-snapshot.schema.json`, `fixtures/normalized-snapshot.json`): Remains immutable and requires exactly nine collections (`campuses`, `departments`, `programs`, `people`, `notices`, `events`, `news`, `documents`, `genericPages`).
@@ -91,6 +108,7 @@ packages/contracts/
 │   ├── document.json
 │   ├── event.json
 │   ├── generic-page.json
+│   ├── migration-ledger.json
 │   ├── news.json
 │   ├── normalized-snapshot-v2.json
 │   ├── normalized-snapshot.json
@@ -107,6 +125,7 @@ packages/contracts/
 │       ├── document.schema.json
 │       ├── event.schema.json
 │       ├── generic-page.schema.json
+│       ├── migration-ledger.schema.json
 │       ├── news.schema.json
 │       ├── normalized-snapshot.schema.json
 │       ├── notice.schema.json
