@@ -60,7 +60,37 @@ The mobile app provides a dedicated external handoff:
 
 The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). No claim is made that real normalized snapshot content is integrated.
 
-**Next Milestone**: MOB-007
+**Next Milestone**: MOB-008
+
+
+
+## Public Updates and Documents (MOB-007)
+
+MOB-007 replaces the notices and news-events route shells with fixture-driven
+public-information views backed only by MobileContentRepository and the shared
+contract-aligned snapshot.
+
+- The notices route presents repository notices with complete source-copy details,
+  source-backed metadata, preserved relationships, related public documents,
+  source links, and provenance counts.
+- The news-events route provides accessible News, Events, and Documents tabs
+  without adding new public route paths.
+- Notice, news, and event detail views render the complete body-derived source
+  copy without truncation or editorial rewriting.
+- Public document details preserve original URL, filename, MIME type, byte size,
+  published date, digest, archive status, related entity IDs, source page URLs,
+  optional source copy, source links, tags, audiences, and provenance counts.
+- Public files and source URLs use an explicit user-initiated external browser or
+  system handoff through expo-linking; no WebView, remote content fetch,
+  credential collection, or authenticated integration is introduced.
+- Relationship helpers preserve source order and keep unresolved IDs visible
+  instead of silently dropping them.
+- The existing official ERP handoff and 12-path public route registry remain
+  unchanged.
+- Content is still synthetic fixture data. The real normalized-snapshot adapter
+  and parity checks remain deferred to MOB-010.
+
+MOB-007 does not implement MOB-008 and does not complete Gate 4.
 
 ## Local Verification
 
@@ -72,10 +102,11 @@ pnpm install --frozen-lockfile
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:updates
 pnpm test:content
 pnpm config:check
-rm -rf /tmp/bit-mesra-mobile-mob006-export
-pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob006-export
+rm -rf /tmp/bit-mesra-mobile-mob007-export
+pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob007-export
 ```
 
 ## Running the Application
