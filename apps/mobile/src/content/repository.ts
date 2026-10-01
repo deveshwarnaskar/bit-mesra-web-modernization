@@ -72,12 +72,23 @@ export interface SnapshotMetadata {
   readonly compatibility: SnapshotCompatibility;
 }
 
+export interface ContentSearchDocument {
+  readonly id: string;
+  readonly entityType: PublicContentEntity["entityType"];
+  readonly title: string;
+  readonly summary?: string;
+  readonly sourcePath?: string;
+  readonly sourceUrl?: string;
+  readonly searchText: string;
+}
+
 export interface MobileContentRepository {
   getSnapshotMetadata(): SnapshotMetadata;
   list<K extends ContentCollectionName>(collection: K): readonly CollectionEntityMap[K][];
   getById<K extends ContentCollectionName>(collection: K, id: string): CollectionEntityMap[K] | undefined;
   getBySlug<K extends ContentCollectionName>(collection: K, slug: string): CollectionEntityMap[K] | undefined;
   getAllEntities(): readonly PublicContentEntity[];
+  getSearchDocuments(): readonly ContentSearchDocument[];
 }
 
 export class ContentRepositoryContractError extends Error {
@@ -241,6 +252,7 @@ export class FixtureContentRepository implements MobileContentRepository {
     readonly [K in ContentCollectionName]: readonly CollectionEntityMap[K][];
   };
   private readonly allEntitiesList: readonly PublicContentEntity[];
+  private readonly searchDocuments: readonly ContentSearchDocument[];
   private readonly idMap: Map<string, { collection: ContentCollectionName; entity: PublicContentEntity }>;
   private readonly slugMap: Map<string, { collection: ContentCollectionName; entity: PublicContentEntity }>;
 
@@ -290,6 +302,18 @@ export class FixtureContentRepository implements MobileContentRepository {
 
     this.collections = deepFreeze(collectionsAcc);
     this.allEntitiesList = deepFreeze(allList);
+    this.searchDocuments = deepFreeze(
+      allList.map((entity) => ({
+        id: entity.id,
+        entityType: entity.entityType,
+        title: entity.title,
+        summary: entity.summary,
+        sourcePath:
+          entity.entityType === "generic-page" ? entity.sourcePath : undefined,
+        sourceUrl: entity.provenance[0]?.sourceUrl,
+        searchText: JSON.stringify(entity),
+      }))
+    );
   }
 
   getSnapshotMetadata(): SnapshotMetadata {
@@ -318,6 +342,10 @@ export class FixtureContentRepository implements MobileContentRepository {
 
   getAllEntities(): readonly PublicContentEntity[] {
     return this.allEntitiesList;
+  }
+
+  getSearchDocuments(): readonly ContentSearchDocument[] {
+    return this.searchDocuments;
   }
 }
 

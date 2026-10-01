@@ -1,7 +1,7 @@
 import { Link } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
   CampusCard,
   CampusDetail,
@@ -15,7 +15,7 @@ import { theme } from "../src/theme";
 export default function CampusesScreen() {
   const [selectedCampusId, setSelectedCampusId] = useState<string | null>(null);
 
-  const repository = useMemo(() => createDefaultFixtureRepository(), []);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(
     () => createPublicInformationViewModel(repository),
     [repository]

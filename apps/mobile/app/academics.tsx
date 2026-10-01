@@ -17,13 +17,13 @@ import {
   type AcademicDepartmentCardModel,
   type AcademicProgramCardModel,
 } from "../src/academics";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { theme } from "../src/theme";
 
 type ActiveTab = "departments" | "programs";
 
 export default function AcademicsScreen() {
-  const repository = createDefaultFixtureRepository();
+  const repository = createDefaultContentRepository();
   const viewModel = createAcademicCatalogViewModel(repository);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("departments");

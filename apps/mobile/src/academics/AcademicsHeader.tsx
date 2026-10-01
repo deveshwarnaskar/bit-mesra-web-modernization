@@ -10,7 +10,7 @@ export interface AcademicsHeaderProps {
 export function AcademicsHeader({
   title = "Academics",
   eyebrow = "Public Academic Catalog",
-  description = "Browse fixture-backed academic departments, degree programmes, and curricula outlines.",
+  description = "Browse source-backed academic departments, degree programmes, and public curricula information.",
 }: AcademicsHeaderProps) {
   return (
     <View style={styles.container}>
@@ -20,12 +20,12 @@ export function AcademicsHeader({
         accessibilityLabel="Prototype disclosure banner"
       >
         <Text style={styles.disclosureTitle}>
-          FIXTURE-DRIVEN PUBLIC ACADEMICS PROTOTYPE
+          SOURCE-BACKED PUBLIC ACADEMICS PROTOTYPE
         </Text>
         <Text style={styles.disclosureText}>
-          This screen presents synthetic fixture data for public academic structure
-          and degree offerings. Real normalized public repository content will replace
-          synthetic fixtures in future milestones.
+          This screen reads the reviewed normalized public snapshot. It contains
+          public academic information only and does not connect to protected
+          student or staff systems.
         </Text>
       </View>
 

@@ -290,15 +290,15 @@ test("11. Catalog card preview MAY use numberOfLines", () => {
   );
 });
 
-// 12. app/academics.tsx uses createDefaultFixtureRepository and createAcademicCatalogViewModel
-test("12. app/academics.tsx uses createDefaultFixtureRepository and createAcademicCatalogViewModel", () => {
+// 12. production academics route uses reviewed real snapshot repository
+test("12. app/academics.tsx uses createDefaultContentRepository and createAcademicCatalogViewModel", () => {
   const academicsScreenSource = fs.readFileSync(
     path.join(mobileRoot, "app/academics.tsx"),
     "utf8"
   );
   assert.ok(
-    academicsScreenSource.includes("createDefaultFixtureRepository()"),
-    "app/academics.tsx must call createDefaultFixtureRepository()"
+    academicsScreenSource.includes("createDefaultContentRepository()"),
+    "app/academics.tsx must call createDefaultContentRepository()"
   );
   assert.ok(
     academicsScreenSource.includes("createAcademicCatalogViewModel("),

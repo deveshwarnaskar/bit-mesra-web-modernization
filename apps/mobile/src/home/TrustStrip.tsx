@@ -18,14 +18,14 @@ export function TrustStrip({
     <View
       style={styles.container}
       accessible
-      accessibilityLabel={`Fixture snapshot state: Schema version ${schemaVersion}, Snapshot version ${snapshotVersion}, Generated ${formattedDate}. Synthetic test data; normalized data pipeline arrives at MOB-010.`}
+      accessibilityLabel={`Public snapshot state: Schema version ${schemaVersion}, Snapshot version ${snapshotVersion}, Generated ${formattedDate}. Source-backed public content only.`}
     >
-      <Text style={styles.heading}>FIXTURE SNAPSHOT PROVENANCE</Text>
+      <Text style={styles.heading}>PUBLIC SNAPSHOT PROVENANCE</Text>
       <Text style={styles.text}>
-        Fixture snapshot • schema v{schemaVersion} • v{snapshotVersion} ({formattedDate})
+        Normalized snapshot • schema v{schemaVersion} • v{snapshotVersion} ({formattedDate})
       </Text>
       <Text style={styles.subtext}>
-        Synthetic test data for Gate 4 mobile components. Normalized institutional snapshot pipeline connects at MOB-010.
+        Source-backed public BIT Mesra content. No private ERP, student-account, or staff-account data is bundled in the app.
       </Text>
     </View>
   );

@@ -434,7 +434,7 @@ test("14. all five route files are repository/model-driven and do not import fix
   for (const relPath of routeFiles) {
     const full = path.join(mobileRoot, relPath);
     const content = fs.readFileSync(full, "utf8");
-    assert.ok(content.includes("createDefaultFixtureRepository"), `${relPath} must use createDefaultFixtureRepository`);
+    assert.ok(content.includes("createDefaultContentRepository"), `${relPath} must use createDefaultContentRepository`);
     assert.ok(content.includes("createPublicInformationViewModel"), `${relPath} must use createPublicInformationViewModel`);
     assert.ok(!content.includes("SYNTHETIC_NORMALIZED_SNAPSHOT_V2"), `${relPath} must not import snapshot directly`);
     assert.ok(!content.includes("fixtureSnapshot"), `${relPath} must not import fixtureSnapshot directly`);

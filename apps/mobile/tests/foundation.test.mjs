@@ -24,7 +24,7 @@ test("foundation uses Expo and strict verification scripts", () => {
 test("prototype identity is explicit and does not claim official status", () => {
   assert.equal(appJson.expo.name, "BIT Mesra Modernization Prototype");
   assert.equal(appJson.expo.extra.prototype, true);
-  assert.equal(appJson.expo.extra.contentMode, "synthetic-fixtures");
+  assert.equal(appJson.expo.extra.contentMode, "real-normalized-snapshot-v2");
   assert.match(homeSource, /UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE/);
 });
 

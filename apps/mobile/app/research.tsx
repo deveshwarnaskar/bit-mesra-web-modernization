@@ -1,7 +1,7 @@
 import { Link } from "expo-router";
 import { useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
   GenericPublicPage,
   PublicInfoEmptyState,
@@ -13,7 +13,7 @@ import {
 import { theme } from "../src/theme";
 
 export default function ResearchScreen() {
-  const repository = useMemo(() => createDefaultFixtureRepository(), []);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(
     () => createPublicInformationViewModel(repository),
     [repository]

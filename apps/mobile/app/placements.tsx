@@ -1,29 +1,22 @@
 import { Link } from "expo-router";
 import { useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
-  GenericPublicPage,
+  GenericPublicPageStack,
   PublicInfoEmptyState,
   PublicInfoHeader,
   createPublicInformationViewModel,
-  resolvePageDocuments,
 } from "../src/publicInfo";
 import { theme } from "../src/theme";
 
 export default function PlacementsScreen() {
-  const repository = useMemo(() => createDefaultFixtureRepository(), []);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(
     () => createPublicInformationViewModel(repository),
     [repository]
   );
-
-  const resolvedDocs = useMemo(() => {
-    if (!viewModel.placementsPage?.documentIds) {
-      return [];
-    }
-    return resolvePageDocuments(repository, viewModel.placementsPage.documentIds);
-  }, [repository, viewModel.placementsPage?.documentIds]);
+  const pages = viewModel.placementsPages;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
@@ -32,18 +25,14 @@ export default function PlacementsScreen() {
           ← Return to Home
         </Link>
       </View>
-
       <PublicInfoHeader
         title="Training & Placements"
         eyebrow="Careers"
-        description="Corporate recruitment records, industry partnerships, and career support."
+        description="Source-backed placement information, statistics, student placement resources, and campus placement pages."
+        badgeText={`${pages.length} source pages`}
       />
-
-      {viewModel.placementsPage ? (
-        <GenericPublicPage
-          page={viewModel.placementsPage}
-          documents={resolvedDocs}
-        />
+      {pages.length > 0 ? (
+        <GenericPublicPageStack pages={pages} repository={repository} />
       ) : (
         <PublicInfoEmptyState message="Placements information is currently unavailable in the repository." />
       )}
@@ -52,16 +41,9 @@ export default function PlacementsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  container: {
-    padding: theme.spacing.lg,
-  },
-  homeLinkContainer: {
-    marginBottom: theme.spacing.md,
-  },
+  screen: { flex: 1, backgroundColor: theme.colors.background },
+  container: { padding: theme.spacing.lg, gap: theme.spacing.lg },
+  homeLinkContainer: { marginBottom: theme.spacing.md },
   homeLink: {
     ...theme.typography.caption,
     color: theme.colors.accent,

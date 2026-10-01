@@ -74,15 +74,15 @@ test("1. homeModel source imports MobileContentRepository, not fixtureSnapshot d
   );
 });
 
-// 2. home screen calls createDefaultFixtureRepository
-test("2. home screen calls createDefaultFixtureRepository with no hardcoded fixture strings in JSX", () => {
+// 2. production home screen uses reviewed real snapshot repository
+test("2. home screen calls createDefaultContentRepository with no hardcoded fixture strings in JSX", () => {
   const homeSource = fs.readFileSync(
     path.join(mobileRoot, "app/index.tsx"),
     "utf8"
   );
   assert.ok(
-    homeSource.includes("createDefaultFixtureRepository()"),
-    "app/index.tsx must call createDefaultFixtureRepository()"
+    homeSource.includes("createDefaultContentRepository()"),
+    "app/index.tsx must call createDefaultContentRepository()"
   );
 });
 

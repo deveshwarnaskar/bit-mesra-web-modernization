@@ -328,8 +328,8 @@ test("13. directory.tsx uses repository/model, not direct fixtureSnapshot", () =
   const screenContent = fs.readFileSync(screenPath, "utf8");
 
   assert.ok(
-    screenContent.includes("createDefaultFixtureRepository"),
-    "directory.tsx must use createDefaultFixtureRepository"
+    screenContent.includes("createDefaultContentRepository"),
+    "directory.tsx must use createDefaultContentRepository"
   );
   assert.ok(
     screenContent.includes("createDirectoryViewModel"),
@@ -425,14 +425,16 @@ test("18. No remote image fetch/render for profileImageUrl", () => {
   );
 });
 
-// 19. Synthetic limitation remains explicit
-test("19. Synthetic limitation remains explicit in DirectoryHeader.tsx", () => {
+// 19. Real-snapshot disclosure remains explicit
+test("19. source-backed limitation remains explicit in DirectoryHeader.tsx", () => {
   const headerContent = fs.readFileSync(
     path.join(mobileRoot, "src/directory/DirectoryHeader.tsx"),
     "utf8"
   );
-  assert.ok(headerContent.includes("FIXTURE-DRIVEN PUBLIC DIRECTORY PROTOTYPE"));
-  assert.ok(headerContent.includes("MOB-010"));
+  assert.ok(headerContent.includes("SOURCE-BACKED PUBLIC DIRECTORY PROTOTYPE"));
+  assert.ok(headerContent.includes("reviewed"));
+  assert.ok(headerContent.includes("normalized snapshot"));
+  assert.ok(!headerContent.includes("FIXTURE-DRIVEN"));
 });
 
 // 20. No real BIT facts hardcoded

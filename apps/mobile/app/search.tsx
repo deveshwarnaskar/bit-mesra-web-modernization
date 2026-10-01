@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
   BoundedSearchCache,
   SearchResultCard,
@@ -59,7 +59,7 @@ export default function SearchScreen() {
   const [query, setQuery] = useState(initialQuery);
   const [scopeId, setScopeId] = useState("all");
   const [connectivity, setConnectivity] = useState(readConnectivityHint);
-  const repository = useMemo(() => createDefaultFixtureRepository(), []);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
   const cacheRef = useRef(new BoundedSearchCache(24));
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export default function SearchScreen() {
     [query, repository, scope.entityTypes]
   );
 
-  const entityCount = repository.getAllEntities().length;
+  const entityCount = repository.getSearchDocuments().length;
   const runtimeState = deriveContentRuntimeState({
     connectivity,
     hasCachedContent: entityCount > 0,

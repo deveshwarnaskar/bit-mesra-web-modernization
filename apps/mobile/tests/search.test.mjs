@@ -171,7 +171,7 @@ test("9. offline state uses cached public content when available", () => {
 
 test("10. search screen is repository-driven and has no network client", () => {
   const source = fs.readFileSync(path.join(mobileRoot, "app/search.tsx"), "utf8");
-  assert.ok(source.includes("createDefaultFixtureRepository"));
+  assert.ok(source.includes("createDefaultContentRepository"));
   assert.ok(source.includes("TextInput"));
   assert.ok(source.includes("useLocalSearchParams"));
   assert.ok(!source.includes("fetch("));

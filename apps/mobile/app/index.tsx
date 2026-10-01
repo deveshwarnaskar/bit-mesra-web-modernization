@@ -2,7 +2,7 @@ import { type Href, Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { ErpCard } from "../src/home/ErpCard";
 import { HomeSection } from "../src/home/HomeSection";
 import { createHomeViewModel } from "../src/home/homeModel";
@@ -15,7 +15,7 @@ import { theme } from "../src/theme";
 const PROTOTYPE_LABEL = "UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE";
 
 export default function HomeScreen() {
-  const repository = createDefaultFixtureRepository();
+  const repository = createDefaultContentRepository();
   const viewModel = createHomeViewModel(repository);
 
   return (
@@ -36,14 +36,14 @@ export default function HomeScreen() {
           </Text>
           <Text style={styles.body}>
             Mobile application navigation prototype. Public institutional content is
-            supplied through reviewed shared contracts; No private student or staff systems are included in this prototype; protected and private systems remain external.
+            backed by the reviewed normalized BIT Mesra public snapshot. No private student or staff systems are included in this prototype; protected and private systems remain external handoffs.
           </Text>
           <View
             style={styles.statusBadge}
             accessible
-            accessibilityLabel="Prototype status: fixture-driven home ready"
+            accessibilityLabel="Prototype status: real public snapshot connected"
           >
-            <Text style={styles.statusText}>Fixture-driven home ready</Text>
+            <Text style={styles.statusText}>Real public snapshot connected</Text>
           </View>
         </View>
 
@@ -59,7 +59,7 @@ export default function HomeScreen() {
           <QuickLinks />
         </HomeSection>
 
-        {/* Fixture-Driven Featured Content Sections */}
+        {/* Source-backed Featured Content Sections */}
         {(viewModel.featuredDepartment || viewModel.featuredProgram) && (
           <HomeSection
             eyebrow="ACADEMICS"

@@ -1,5 +1,8 @@
 import type { PublicContentEntity } from "../content/contracts";
-import type { MobileContentRepository } from "../content/repository";
+import type {
+  ContentSearchDocument,
+  MobileContentRepository,
+} from "../content/repository";
 import type { ApprovedPublicRoutePath } from "../navigation/publicRoutes";
 
 export type SearchEntityType = PublicContentEntity["entityType"];
@@ -19,7 +22,9 @@ export interface SearchOptions {
   readonly limit?: number;
 }
 
-const ROUTE_BY_ENTITY_TYPE: Readonly<Record<SearchEntityType, ApprovedPublicRoutePath>> = {
+const ROUTE_BY_ENTITY_TYPE: Readonly<
+  Record<SearchEntityType, ApprovedPublicRoutePath>
+> = {
   campus: "/campuses",
   department: "/academics",
   program: "/academics",
@@ -48,90 +53,68 @@ const APPROVED_ENTITY_PAGE_PATHS: readonly ApprovedPublicRoutePath[] = [
   "/directory",
 ];
 
-function stripHtml(value: string | undefined): string {
-  return (value ?? "").replace(/<[^>]*>/g, " ");
-}
+const LEGACY_CAMPUS_ROOTS = new Set([
+  "/1",
+  "/4",
+  "/5",
+  "/7",
+  "/8",
+  "/10",
+  "/12",
+]);
 
 function normalize(value: string): string {
   return value.normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function entitySpecificText(entity: PublicContentEntity): string {
-  switch (entity.entityType) {
-    case "campus":
-      return [
-        entity.code,
-        entity.locationLabel,
-        entity.address,
-        entity.city,
-        entity.state,
-        entity.pincode,
-      ].filter(Boolean).join(" ");
-    case "department":
-      return [entity.code, entity.location].filter(Boolean).join(" ");
-    case "program":
-      return [
-        entity.programCode,
-        entity.degreeLevel,
-        entity.duration,
-        entity.intake?.toString(),
-      ].filter(Boolean).join(" ");
-    case "person":
-      return [
-        entity.designation,
-        entity.role,
-        entity.qualifications,
-        entity.workExperience,
-        entity.officeAddress,
-        ...(entity.researchAreas ?? []),
-      ].filter(Boolean).join(" ");
-    case "notice":
-      return [entity.noticeNumber, entity.sourceDateLabel, entity.publishedAt]
-        .filter(Boolean).join(" ");
-    case "event":
-      return [entity.startsAt, entity.endsAt, entity.locationLabel, entity.location]
-        .filter(Boolean).join(" ");
-    case "news":
-      return [entity.publishedAt, entity.sourceDateLabel].filter(Boolean).join(" ");
-    case "achievement":
-      return [entity.sourceDateLabel].filter(Boolean).join(" ");
-    case "publication":
-      return [
-        entity.citationText,
-        entity.authorsText,
-        entity.yearLabel,
-        entity.categoryLabel,
-      ].filter(Boolean).join(" ");
-    case "document":
-      return [
-        entity.filename,
-        entity.mimeType,
-        entity.publishedDate,
-        entity.originalUrl,
-      ].filter(Boolean).join(" ");
-    case "generic-page":
-      return [
-        entity.plainText,
-        entity.routeFamily,
-        entity.sourcePath,
-        entity.categoryLabel,
-      ].filter(Boolean).join(" ");
+function routeForSearchDocument(
+  document: ContentSearchDocument
+): ApprovedPublicRoutePath {
+  if (document.entityType !== "generic-page") {
+    return ROUTE_BY_ENTITY_TYPE[document.entityType];
   }
+
+  const sourcePath = document.sourcePath;
+  if (!sourcePath) return "/search";
+
+  const exact = sourcePath as ApprovedPublicRoutePath;
+  if (APPROVED_ENTITY_PAGE_PATHS.includes(exact)) return exact;
+
+  if (
+    sourcePath === "/content/1/233" ||
+    sourcePath.startsWith("/campus-life/")
+  ) {
+    return "/campus-life";
+  }
+
+  if (
+    sourcePath === "/content/4/116" ||
+    sourcePath.startsWith("/placement")
+  ) {
+    return "/placements";
+  }
+
+  if (sourcePath.startsWith("/admission")) {
+    return "/admissions";
+  }
+
+  if (LEGACY_CAMPUS_ROOTS.has(sourcePath)) {
+    return "/campuses";
+  }
+
+  return "/search";
 }
 
-function scoreEntity(entity: PublicContentEntity, query: string): number {
+function scoreDocument(
+  document: ContentSearchDocument,
+  query: string
+): number {
   const normalizedQuery = normalize(query);
   if (!normalizedQuery) return 0;
 
-  const title = normalize(entity.title);
-  const summary = normalize(entity.summary ?? "");
-  const extra = normalize([
-    entity.slug,
-    entity.tags.join(" "),
-    entity.audienceIds.join(" "),
-    stripHtml(entity.bodyHtml),
-    entitySpecificText(entity),
-  ].join(" "));
+  const title = normalize(document.title);
+  const summary = normalize(document.summary ?? "");
+  const extra = normalize(document.searchText);
   const haystack = title + " " + summary + " " + extra;
   const tokens = normalizedQuery.split(" ").filter(Boolean);
 
@@ -153,12 +136,19 @@ function scoreEntity(entity: PublicContentEntity, query: string): number {
   return score;
 }
 
-export function routeForEntity(entity: PublicContentEntity): ApprovedPublicRoutePath {
-  if (entity.entityType === "generic-page" && entity.sourcePath) {
-    const known = entity.sourcePath as ApprovedPublicRoutePath;
-    if (APPROVED_ENTITY_PAGE_PATHS.includes(known)) return known;
-  }
-  return ROUTE_BY_ENTITY_TYPE[entity.entityType];
+export function routeForEntity(
+  entity: PublicContentEntity
+): ApprovedPublicRoutePath {
+  return routeForSearchDocument({
+    id: entity.id,
+    entityType: entity.entityType,
+    title: entity.title,
+    summary: entity.summary,
+    sourcePath:
+      entity.entityType === "generic-page" ? entity.sourcePath : undefined,
+    sourceUrl: entity.provenance[0]?.sourceUrl,
+    searchText: "",
+  });
 }
 
 export function searchRepository(
@@ -174,23 +164,31 @@ export function searchRepository(
     : null;
   const limit = Math.max(1, Math.min(options.limit ?? 40, 100));
 
-  return repository.getAllEntities()
-    .filter((entity) => !allowedTypes || allowedTypes.has(entity.entityType))
-    .map((entity) => ({ entity, score: scoreEntity(entity, normalizedQuery) }))
+  return repository
+    .getSearchDocuments()
+    .filter(
+      (document) =>
+        !allowedTypes || allowedTypes.has(document.entityType)
+    )
+    .map((document) => ({
+      document,
+      score: scoreDocument(document, normalizedQuery),
+    }))
     .filter((item) => item.score > 0)
-    .sort((a, b) =>
-      b.score - a.score ||
-      a.entity.title.localeCompare(b.entity.title) ||
-      a.entity.id.localeCompare(b.entity.id)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.document.title.localeCompare(b.document.title) ||
+        a.document.id.localeCompare(b.document.id)
     )
     .slice(0, limit)
-    .map(({ entity, score }) => ({
-      id: entity.id,
-      entityType: entity.entityType,
-      title: entity.title,
-      summary: entity.summary,
-      route: routeForEntity(entity),
-      sourceUrl: entity.provenance[0]?.sourceUrl,
+    .map(({ document, score }) => ({
+      id: document.id,
+      entityType: document.entityType,
+      title: document.title,
+      summary: document.summary,
+      route: routeForSearchDocument(document),
+      sourceUrl: document.sourceUrl,
       score,
     }));
 }
@@ -234,7 +232,8 @@ export function cachedSearch(
   options: SearchOptions = {}
 ): readonly SearchResult[] {
   const typesKey = [...(options.entityTypes ?? [])].sort().join(",");
-  const key = normalize(query) + "|" + typesKey + "|" + String(options.limit ?? 40);
+  const key =
+    normalize(query) + "|" + typesKey + "|" + String(options.limit ?? 40);
   const cached = cache.get(key);
   if (cached) return cached;
   const results = searchRepository(repository, query, options);

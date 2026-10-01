@@ -1,7 +1,7 @@
 import { Link } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
   NoticeDetail,
   UpdateCard,
@@ -16,7 +16,7 @@ export default function NoticesScreen() {
   const [selectedNoticeId, setSelectedNoticeId] = useState<string | null>(null);
 
   const viewModel = useMemo(() => {
-    const repository = createDefaultFixtureRepository();
+    const repository = createDefaultContentRepository();
     return createPublicUpdatesViewModel(repository);
   }, []);
 
