@@ -112,12 +112,46 @@ export const FIXTURE_PROGRAMS: readonly Program[] = [
     entityType: "program",
     title: "Fixture Program Alpha",
     summary: "Synthetic fixture program alpha summary",
-    bodyHtml: "<p>Synthetic fixture program alpha curriculum overview.</p>",
+    bodyHtml:
+      "<section><h2>Programme overview</h2><p>Synthetic fixture program alpha curriculum overview.</p><h2>Eligibility</h2><p>Synthetic eligibility requirements for programme alpha.</p></section>",
+    contentSections: [
+      {
+        heading: "Programme overview",
+        anchor: "programme-overview",
+        bodyHtml:
+          "<p>Synthetic fixture program alpha curriculum overview.</p>",
+        order: 0,
+      },
+      {
+        heading: "Eligibility",
+        anchor: "eligibility",
+        bodyHtml:
+          "<p>Synthetic eligibility requirements for programme alpha.</p>",
+        order: 1,
+      },
+    ],
+    sourceLinks: [
+      {
+        url: "https://fixture.invalid/programs/alpha/handbook",
+        kind: "document",
+        label: "Synthetic programme alpha handbook",
+        relatedEntityId: "prog-alpha",
+      },
+    ],
     provenance: createFixtureProvenance("prog-alpha", "21"),
     status: "current",
     tags: ["fixture", "program"],
     audienceIds: ["prospective-students", "students"],
     departmentIds: ["dept-alpha"],
+    campusIds: ["campus-alpha"],
+    degreeLevel: "ug",
+    duration: "4 synthetic years",
+    programCode: "FIX-UG-A",
+    intake: 60,
+    objectivesHtml:
+      "<p>Synthetic objectives for programme alpha.</p>",
+    outcomesHtml:
+      "<p>Synthetic outcomes for programme alpha.</p>",
   },
   {
     id: "prog-beta",
@@ -125,12 +159,35 @@ export const FIXTURE_PROGRAMS: readonly Program[] = [
     entityType: "program",
     title: "Fixture Program Beta",
     summary: "Synthetic fixture program beta summary",
-    bodyHtml: "<p>Synthetic fixture program beta curriculum overview.</p>",
+    bodyHtml:
+      "<section><h2>Programme overview</h2><p>Synthetic fixture program beta curriculum overview.</p><h2>Eligibility</h2><p>Synthetic eligibility requirements for programme beta.</p></section>",
+    contentSections: [
+      {
+        heading: "Programme overview",
+        anchor: "programme-overview",
+        bodyHtml:
+          "<p>Synthetic fixture program beta curriculum overview.</p>",
+        order: 0,
+      },
+      {
+        heading: "Eligibility",
+        anchor: "eligibility",
+        bodyHtml:
+          "<p>Synthetic eligibility requirements for programme beta.</p>",
+        order: 1,
+      },
+    ],
+    sourceLinks: [],
     provenance: createFixtureProvenance("prog-beta", "22"),
     status: "current",
     tags: ["fixture", "program"],
     audienceIds: ["prospective-students", "students"],
     departmentIds: ["dept-beta"],
+    campusIds: ["campus-beta"],
+    degreeLevel: "pg",
+    duration: "2 synthetic years",
+    programCode: "FIX-PG-B",
+    intake: 30,
   },
 ];
 
@@ -296,7 +353,7 @@ export const FIXTURE_DOCUMENTS: readonly Document[] = [
     mimeType: "application/pdf",
     byteSize: 102400,
     publishedDate: "2026-09-01",
-    relatedEntityIds: ["dept-alpha", "notice-alpha"],
+    relatedEntityIds: ["dept-alpha", "notice-alpha", "prog-alpha"],
     sourcePageUrls: ["https://fixture.invalid/source/dept-alpha"],
     archiveStatus: "current",
   },
@@ -315,7 +372,7 @@ export const FIXTURE_DOCUMENTS: readonly Document[] = [
     mimeType: "text/plain",
     byteSize: 2048,
     publishedDate: "2026-08-01",
-    relatedEntityIds: ["dept-beta", "notice-beta"],
+    relatedEntityIds: ["dept-beta", "notice-beta", "prog-beta"],
     sourcePageUrls: ["https://fixture.invalid/source/dept-beta"],
     archiveStatus: "archive",
   },

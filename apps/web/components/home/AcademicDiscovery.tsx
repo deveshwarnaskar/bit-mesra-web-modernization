@@ -76,7 +76,7 @@ export function AcademicDiscovery({
             {programs.map((prog) => (
               <li key={prog.id}>
                 <Link
-                  href="/academics"
+                  href={`/academics/programs/${prog.slug}`}
                   className="group block rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-subtle transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-muted)] focus:outline focus:outline-2 focus:outline-[var(--color-focus)] focus:outline-offset-2"
                 >
                   <div className="flex items-center justify-between">

@@ -2,6 +2,7 @@ export type { ContentRepository } from "./repository";
 export type {
   BaseEntity,
   Campus,
+  ContentSection,
   ContentStatus,
   Department,
   Document,
@@ -13,8 +14,11 @@ export type {
   PeopleFilters,
   Person,
   Program,
+  ProgramDegreeLevel,
   SearchResult,
   SiteSettings,
+  SourceLink,
+  SourceLinkKind,
   SourceProvenance,
   VerificationState,
 } from "./types";
@@ -23,3 +27,7 @@ export {
   getDepartmentPageContent,
   type DepartmentPageContent,
 } from "./department";
+export {
+  getProgramPageContent,
+  type ProgramPageContent,
+} from "./program";

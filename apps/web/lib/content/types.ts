@@ -67,11 +67,65 @@ export interface Department extends BaseEntity {
 }
 
 /**
+ * Ordered source-backed content section shared by normalized programme content.
+ */
+export interface ContentSection {
+  readonly heading?: string;
+  readonly anchor?: string;
+  readonly sourceLabel?: string;
+  readonly bodyHtml: string;
+  readonly order?: number;
+}
+
+/**
+ * Public source link preserved from normalized content.
+ */
+export type SourceLinkKind =
+  | "internal"
+  | "external"
+  | "document"
+  | "asset"
+  | "other";
+
+export interface SourceLink {
+  readonly url: string;
+  readonly kind: SourceLinkKind;
+  readonly label?: string;
+  readonly text?: string;
+  readonly title?: string;
+  readonly mimeType?: string;
+  readonly relatedEntityId?: string;
+}
+
+export type ProgramDegreeLevel =
+  | "ug"
+  | "pg"
+  | "phd"
+  | "diploma"
+  | "integrated"
+  | "certificate"
+  | "other";
+
+/**
  * Academic degree or non-degree programme entity.
+ *
+ * Optional facts mirror the shared v1 normalized-program contract so the web
+ * template can move from fixtures to WEB-020's snapshot adapter without a
+ * second presentation-type migration.
  */
 export interface Program extends BaseEntity {
   readonly entityType: "program";
+  readonly bodyHtml: string;
+  readonly contentSections: readonly ContentSection[];
+  readonly sourceLinks: readonly SourceLink[];
   readonly departmentIds: readonly string[];
+  readonly campusIds?: readonly string[];
+  readonly degreeLevel?: ProgramDegreeLevel;
+  readonly duration?: string;
+  readonly programCode?: string;
+  readonly intake?: number;
+  readonly objectivesHtml?: string;
+  readonly outcomesHtml?: string;
 }
 
 /**
