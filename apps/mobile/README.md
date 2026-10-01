@@ -1,10 +1,10 @@
 # BIT Mesra Modernization — Mobile Prototype
 
-MOB-010 connects the mobile prototype to the reviewed normalized BIT Mesra public-content snapshot while preserving the public-only security boundary.
+MOB-011 hardens the real-data mobile prototype for release: the reviewed public snapshot remains complete while its embedded Android footprint is compressed and loaded lazily, with the public-only/ERP security boundary unchanged.
 
 ## Status
 
-- **Milestone**: MOB-010 Real Normalized Snapshot Adapter & Content Parity (Gate 6)
+- **Milestone**: MOB-011 Mobile Quality & Performance Hardening (Gate 6)
 - **Framework**: Expo SDK 57 (React Native 0.86, React 19)
 - **Routing**: Expo Router (`expo-router/entry`, file-based Stack routing in `app/`)
 - **Type Safety**: Strict TypeScript (`strict: true`) with 100% readonly typed entity models and zero `any` escapes
@@ -17,7 +17,7 @@ MOB-010 connects the mobile prototype to the reviewed normalized BIT Mesra publi
 - **Official ERP Handoff**: Unchanged (`https://erpportal.bitmesra.ac.in/`) via `expo-linking`. Zero credentials, fake auth, WebViews, scraping, or SSO claims.
 - **Public Routes**: Approved public route registry remains unchanged (`PUBLIC_ROUTES` retains 12 approved paths). `/directory` handles card selection and detail rendering cleanly in-screen without adding extra route files.
 - **Linting**: ESLint flat config with 0 warnings allowed
-- **Testing**: 163 deterministic mobile regression tests, including 13 focused real-snapshot checks
+- **Testing**: 164 deterministic mobile regression tests, including 14 focused real-snapshot/compression checks
 - **Real Snapshot**: 3,883 normalized public entities across all 11 contract collections, pinned to source snapshot SHA-256 `77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b`
 - **Compatibility**: Expo Go compatible (no custom native code requirements)
 
@@ -45,7 +45,18 @@ The mobile app accesses public content through the abstract [`MobileContentRepos
 
 Production routes now use `RealSnapshotContentRepository`, while the synthetic fixture adapter remains available only for bounded unit tests. The real snapshot is split by collection and validated against pinned metadata, source evidence, collection counts, globally unique IDs, entity discriminators, and provenance SHA-256 values.
 
-A lossless mobile projection removes duplicated `contentSections.bodyHtml` copies when they exactly concatenate to the entity `bodyHtml`. Section bodies are reconstructed lazily at runtime, and a compact search index lets Search operate across all 3,883 entities without loading every full HTML body. The verified Android export currently produces a 167 MB Hermes bundle; reducing that embedded-data footprint is an explicit MOB-011 performance task, not hidden as release-ready.
+A lossless mobile projection removes duplicated `contentSections.bodyHtml` copies when they exactly concatenate to the entity `bodyHtml`. Section bodies are reconstructed lazily at runtime, and a compact search index lets Search operate across all 3,883 entities without loading every full HTML body.
+
+### Release-footprint hardening (MOB-011)
+
+The generated public snapshot is now stored as deterministic gzip-compressed, base64-encoded TypeScript chunks. `RealSnapshotContentRepository` inflates only the requested collection (or search index) on first access using the small pure-JavaScript `fflate` runtime. This keeps the synchronous repository API and preserves every validated public entity while avoiding compilation of ~98 MB of raw JSON strings into Hermes bytecode.
+
+- Logical projected collection data: 94,743,392 bytes
+- Gzip-compressed collection data: 22,645,480 bytes
+- Base64-encoded collection modules: 30,193,996 bytes
+- Search index: 8,282,990 logical bytes → 1,897,239 gzip bytes → 2,529,652 encoded bytes
+- Verified Android Hermes bundle: **35,846,755 bytes (~34.2 MiB; Expo reports 36 MB)**, down from the MOB-010 baseline of ~167 MB
+- Entity count, source snapshot SHA-256, provenance checks, session-identifier sanitization, and public-route behavior remain unchanged
 
 ## ERP Security & External Boundary
 
@@ -78,7 +89,8 @@ The public surfaces introduced through MOB-008 now render the reviewed real norm
 - **Approved Routes**: The canonical public route list remains exactly 12 routes; no `/contact` route added.
 - **MOB-009 Complete**: Repository-wide search, bounded search-result cache, approved-route deep-link parsing, query deep-link support, and offline-aware content states are implemented without adding private/authenticated functionality.
 - **MOB-010 Complete**: Real normalized-snapshot adapter, lossless mobile projection, compact search index, legacy-to-modern public-page mapping, and production route migration are implemented.
-- **Future Work**: MOB-011 (accessibility/performance/security hardening, including reducing the current large embedded Android bundle) and MOB-012 (Android release candidate) remain.
+- **MOB-011 Performance Complete**: Deterministic compressed snapshot modules and lazy runtime inflation reduce the verified Android Hermes bundle from ~167 MB to 35,846,755 bytes while preserving all 3,883 public entities.
+- **Future Work**: Finish the remaining MOB-011 UI/accessibility release polish, then MOB-012 (Android release candidate).
 
 ## Search, Safe Deep Links, and Offline Behavior (MOB-009)
 
@@ -105,8 +117,8 @@ pnpm test:updates
 pnpm test:content
 pnpm config:check
 pnpm test:real-snapshot
-rm -rf /tmp/bit-mesra-mobile-mob010-export
-pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob010-export
+rm -rf /tmp/bit-mesra-mobile-mob011-export
+pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob011-export
 ```
 
 ## Running the Application
