@@ -4,7 +4,7 @@ MOB-006 establishes a first-class mobile public people and directory experience 
 
 ## Status
 
-- **Milestone**: MOB-008 Public Information Surfaces (Gate 4)
+- **Milestone**: MOB-009 Search / Deep Links / Offline States (Gate 6)
 - **Framework**: Expo SDK 57 (React Native 0.86, React 19)
 - **Routing**: Expo Router (`expo-router/entry`, file-based Stack routing in `app/`)
 - **Type Safety**: Strict TypeScript (`strict: true`) with 100% readonly typed entity models and zero `any` escapes
@@ -74,8 +74,19 @@ MOB-008 completes the remaining Gate-4 fixture-driven mobile public surfaces bac
 - **Synthetic Only**: All newly added GenericPages and entities use synthetic URLs (`https://synthetic.bitmesra.test`) and synthetic claims. Real BIT content integration and parity remain deferred.
 - **ERP & Link Safety**: The official ERP portal configuration remains an external protected handoff (`https://erpportal.bitmesra.ac.in/`) via device system browser (`expo-linking`). No WebViews, credentials, passwords, or authenticated ERP scraping exist in the mobile app. Public links delegate to `openPublicUrl`.
 - **Approved Routes**: The canonical public route list remains exactly 12 routes; no `/contact` route added.
-- **Future Work**: MOB-009 (offline sync / cache hardening) and MOB-010 (real snapshot adapter and content parity) remain future milestones.
+- **MOB-009 Complete**: Repository-wide search, bounded search-result cache, approved-route deep-link parsing, query deep-link support, and offline-aware content states are implemented without adding private/authenticated functionality.
+- **Future Work**: MOB-010 (real normalized-snapshot adapter and content parity), MOB-011 (quality hardening), and MOB-012 (Android release candidate) remain.
 
+## Search, Safe Deep Links, and Offline Behavior (MOB-009)
+
+- Search indexes all 11 shared-contract entity collections through `MobileContentRepository`.
+- Search ranking is deterministic, token-aware, and category-filterable.
+- Search results route only to the existing 12 approved public screens.
+- The custom `bitmesra-modernization://` scheme is accepted only for approved public routes; arbitrary web URLs and private/protected routes are rejected by the safe parser.
+- `/search?q=...` query links initialize the search field for direct public-content discovery.
+- A bounded in-memory LRU cache keeps recent derived search results available without storing account data.
+- Runtime state distinguishes ready, loading, error, offline-with-cache, and offline-without-cache behavior.
+- No general HTTP client, WebView, password flow, or authenticated ERP integration was introduced.
 
 ## Local Verification
 
