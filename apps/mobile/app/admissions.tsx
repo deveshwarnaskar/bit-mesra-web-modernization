@@ -1,29 +1,22 @@
 import { Link } from "expo-router";
 import { useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
-  GenericPublicPage,
+  GenericPublicPageStack,
   PublicInfoEmptyState,
   PublicInfoHeader,
   createPublicInformationViewModel,
-  resolvePageDocuments,
 } from "../src/publicInfo";
 import { theme } from "../src/theme";
 
 export default function AdmissionsScreen() {
-  const repository = useMemo(() => createDefaultFixtureRepository(), []);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(
     () => createPublicInformationViewModel(repository),
     [repository]
   );
-
-  const resolvedDocs = useMemo(() => {
-    if (!viewModel.admissionsPage?.documentIds) {
-      return [];
-    }
-    return resolvePageDocuments(repository, viewModel.admissionsPage.documentIds);
-  }, [repository, viewModel.admissionsPage?.documentIds]);
+  const pages = viewModel.admissionsPages;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
@@ -32,18 +25,14 @@ export default function AdmissionsScreen() {
           ← Return to Home
         </Link>
       </View>
-
       <PublicInfoHeader
         title="Admissions"
         eyebrow="Enrollment"
-        description="Degree programs, eligibility criteria, and enrollment procedures."
+        description="Source-backed admission notifications, procedures, policies, FAQs, reporting information, and public contact resources."
+        badgeText={`${pages.length} source pages`}
       />
-
-      {viewModel.admissionsPage ? (
-        <GenericPublicPage
-          page={viewModel.admissionsPage}
-          documents={resolvedDocs}
-        />
+      {pages.length > 0 ? (
+        <GenericPublicPageStack pages={pages} repository={repository} />
       ) : (
         <PublicInfoEmptyState message="Admissions information is currently unavailable in the repository." />
       )}
@@ -52,16 +41,9 @@ export default function AdmissionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  container: {
-    padding: theme.spacing.lg,
-  },
-  homeLinkContainer: {
-    marginBottom: theme.spacing.md,
-  },
+  screen: { flex: 1, backgroundColor: theme.colors.background },
+  container: { padding: theme.spacing.lg, gap: theme.spacing.lg },
+  homeLinkContainer: { marginBottom: theme.spacing.md },
   homeLink: {
     ...theme.typography.caption,
     color: theme.colors.accent,

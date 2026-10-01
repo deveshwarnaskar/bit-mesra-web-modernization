@@ -1,10 +1,10 @@
 # BIT Mesra Modernization — Mobile Prototype
 
-MOB-006 establishes a first-class mobile public people and directory experience for the shared `PersonEntity` contract, using only `MobileContentRepository` data.
+MOB-010 connects the mobile prototype to the reviewed normalized BIT Mesra public-content snapshot while preserving the public-only security boundary.
 
 ## Status
 
-- **Milestone**: MOB-009 Search / Deep Links / Offline States (Gate 6)
+- **Milestone**: MOB-010 Real Normalized Snapshot Adapter & Content Parity (Gate 6)
 - **Framework**: Expo SDK 57 (React Native 0.86, React 19)
 - **Routing**: Expo Router (`expo-router/entry`, file-based Stack routing in `app/`)
 - **Type Safety**: Strict TypeScript (`strict: true`) with 100% readonly typed entity models and zero `any` escapes
@@ -17,7 +17,8 @@ MOB-006 establishes a first-class mobile public people and directory experience 
 - **Official ERP Handoff**: Unchanged (`https://erpportal.bitmesra.ac.in/`) via `expo-linking`. Zero credentials, fake auth, WebViews, scraping, or SSO claims.
 - **Public Routes**: Approved public route registry remains unchanged (`PUBLIC_ROUTES` retains 12 approved paths). `/directory` handles card selection and detail rendering cleanly in-screen without adding extra route files.
 - **Linting**: ESLint flat config with 0 warnings allowed
-- **Testing**: Bounded deterministic test suite (`tests/foundation.test.mjs`, `tests/navigation.test.mjs`, `tests/content-repository.test.mjs`, `tests/home.test.mjs`, `tests/academics.test.mjs`, `tests/directory.test.mjs`)
+- **Testing**: 163 deterministic mobile regression tests, including 13 focused real-snapshot checks
+- **Real Snapshot**: 3,883 normalized public entities across all 11 contract collections, pinned to source snapshot SHA-256 `77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b`
 - **Compatibility**: Expo Go compatible (no custom native code requirements)
 
 ## Shared Contract Alignment & Repository Architecture
@@ -40,10 +41,11 @@ The mobile app accesses public content through the abstract [`MobileContentRepos
 | `documents` | `document` | `DocumentEntity` | `originalUrl` |
 | `genericPages` | `generic-page` | `GenericPageEntity` | `bodyHtml`, `plainText`, `contentSections`, `sourceLinks` |
 
-### Future Adapter Replacement (MOB-010)
+### Real Snapshot Adapter (MOB-010)
 
-The directory views consume content strictly via `createDirectoryViewModel(repository)`. Currently powered by `FixtureContentRepository`.
-Later in MOB-010, swapping the repository adapter for real normalized snapshot files will update the directory views automatically without modifying UI components.
+Production routes now use `RealSnapshotContentRepository`, while the synthetic fixture adapter remains available only for bounded unit tests. The real snapshot is split by collection and validated against pinned metadata, source evidence, collection counts, globally unique IDs, entity discriminators, and provenance SHA-256 values.
+
+A lossless mobile projection removes duplicated `contentSections.bodyHtml` copies when they exactly concatenate to the entity `bodyHtml`. Section bodies are reconstructed lazily at runtime, and a compact search index lets Search operate across all 3,883 entities without loading every full HTML body. The verified Android export currently produces a 167 MB Hermes bundle; reducing that embedded-data footprint is an explicit MOB-011 performance task, not hidden as release-ready.
 
 ## ERP Security & External Boundary
 
@@ -56,13 +58,13 @@ The mobile app provides a dedicated external handoff:
 - No WebViews or browser wrappers
 - No background HTTP/fetch client calls
 
-## Synthetic Content Limitation
+## Prototype & Content Boundary
 
-The mobile prototype is explicitly **unofficial**. All fixture entity names, dates, and URLs are synthetic architectural placeholders (`https://synthetic.bitmesra.test`). No claim is made that real normalized snapshot content is integrated.
+The mobile application remains explicitly **unofficial**, but its production public-information routes now use the reviewed normalized BIT Mesra public snapshot. Synthetic fixtures remain in the repository only for isolated contract/unit tests. No private ERP, student-account, staff-account, credential, or authenticated data is bundled into the application.
 
 ## Public Information Surfaces (MOB-008)
 
-MOB-008 completes the remaining Gate-4 fixture-driven mobile public surfaces backed only by `MobileContentRepository` and the shared contract-aligned snapshot:
+The public surfaces introduced through MOB-008 now render the reviewed real normalized snapshot through `MobileContentRepository`:
 - **Research**: Presents `researchPage` generic content, scholarly achievements, publications (with complete `citationText`, authors, year, and category), and active researchers with research areas.
 - **Campuses & Contacts**: Presents repository campuses with complete source-copy details, full address/location components, affiliations (department, program, and notice counts), and official public contact channels (address, email, phone, website) surfaced via `PublicContactPanel`. This serves as the public contact information surface without adding a `/contact` route.
 - **Admissions**: Displays the `admissionsPage` generic content, admission procedures, eligibility criteria, and resolved public documents/source links.
@@ -71,11 +73,12 @@ MOB-008 completes the remaining Gate-4 fixture-driven mobile public surfaces bac
 
 ### Content Fidelity and Safety Guarantees
 - **Full Source Copy Preservation**: Complete `sourceCopyText` is preserved with no truncation, no clipping, and no `numberOfLines` limits.
-- **Synthetic Only**: All newly added GenericPages and entities use synthetic URLs (`https://synthetic.bitmesra.test`) and synthetic claims. Real BIT content integration and parity remain deferred.
+- **Source-backed production content**: About, academics, directory, notices, news/events, research, admissions, placements, campus life, campuses, and search are now driven by the reviewed real normalized snapshot. Synthetic fixtures remain test-only.
 - **ERP & Link Safety**: The official ERP portal configuration remains an external protected handoff (`https://erpportal.bitmesra.ac.in/`) via device system browser (`expo-linking`). No WebViews, credentials, passwords, or authenticated ERP scraping exist in the mobile app. Public links delegate to `openPublicUrl`.
 - **Approved Routes**: The canonical public route list remains exactly 12 routes; no `/contact` route added.
 - **MOB-009 Complete**: Repository-wide search, bounded search-result cache, approved-route deep-link parsing, query deep-link support, and offline-aware content states are implemented without adding private/authenticated functionality.
-- **Future Work**: MOB-010 (real normalized-snapshot adapter and content parity), MOB-011 (quality hardening), and MOB-012 (Android release candidate) remain.
+- **MOB-010 Complete**: Real normalized-snapshot adapter, lossless mobile projection, compact search index, legacy-to-modern public-page mapping, and production route migration are implemented.
+- **Future Work**: MOB-011 (accessibility/performance/security hardening, including reducing the current large embedded Android bundle) and MOB-012 (Android release candidate) remain.
 
 ## Search, Safe Deep Links, and Offline Behavior (MOB-009)
 
@@ -101,8 +104,9 @@ pnpm test
 pnpm test:updates
 pnpm test:content
 pnpm config:check
-rm -rf /tmp/bit-mesra-mobile-mob007-export
-pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob007-export
+pnpm test:real-snapshot
+rm -rf /tmp/bit-mesra-mobile-mob010-export
+pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob010-export
 ```
 
 ## Running the Application

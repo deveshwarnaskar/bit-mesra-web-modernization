@@ -1,0 +1,75 @@
+{
+  "projectionFormat": "bit-mesra-mobile-snapshot-projection",
+  "projectionVersion": 1,
+  "sourceSnapshotSha256": "77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b",
+  "sourceSnapshotBytes": 177102244,
+  "projectedCollectionBytes": 94743392,
+  "searchIndexBytes": 8282990,
+  "entityCount": 3883,
+  "encodedEntityCount": 3781,
+  "sanitizedSessionIdentifierCount": 17,
+  "collectionCounts": {
+    "campuses": 0,
+    "departments": 43,
+    "programs": 28,
+    "people": 473,
+    "notices": 682,
+    "events": 201,
+    "news": 25,
+    "achievements": 30,
+    "publications": 661,
+    "documents": 74,
+    "genericPages": 1666
+  },
+  "collectionFiles": {
+    "campuses": [
+      "campuses.000.json"
+    ],
+    "departments": [
+      "departments.000.json"
+    ],
+    "programs": [
+      "programs.000.json"
+    ],
+    "people": [
+      "people.000.json",
+      "people.001.json",
+      "people.002.json"
+    ],
+    "notices": [
+      "notices.000.json"
+    ],
+    "events": [
+      "events.000.json"
+    ],
+    "news": [
+      "news.000.json"
+    ],
+    "achievements": [
+      "achievements.000.json"
+    ],
+    "publications": [
+      "publications.000.json"
+    ],
+    "documents": [
+      "documents.000.json"
+    ],
+    "genericPages": [
+      "genericPages.000.json",
+      "genericPages.001.json",
+      "genericPages.002.json",
+      "genericPages.003.json",
+      "genericPages.004.json",
+      "genericPages.005.json",
+      "genericPages.006.json",
+      "genericPages.007.json",
+      "genericPages.008.json"
+    ]
+  },
+  "maxCollectionChunkBytes": 8388608,
+  "sourceEvidence": {
+    "evidenceLabel": "Gate 4 derived evidence: frozen Gate 3 plus 3 explicit public snapshot repairs",
+    "evidenceManifestSha256": "3fb43a52a856a6dcd9adff5816e4f0a23321cc080d0245d0267774eaa36f7902",
+    "runId": "gate4-derived-2026-10-01"
+  }
+}

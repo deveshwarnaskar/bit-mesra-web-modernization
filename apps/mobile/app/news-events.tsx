@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { theme } from "../src/theme";
 import {
   DocumentCard,
@@ -20,7 +20,7 @@ import {
 type UpdateTab = "news" | "events" | "documents";
 
 export default function NewsEventsScreen() {
-  const repository = useMemo(() => createDefaultFixtureRepository(), []);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(
     () => createPublicUpdatesViewModel(repository),
     [repository]

@@ -32,7 +32,7 @@
     },
     "extra": {
       "prototype": true,
-      "contentMode": "synthetic-fixtures"
+      "contentMode": "real-normalized-snapshot-v2"
     },
     "plugins": [
       "expo-router"

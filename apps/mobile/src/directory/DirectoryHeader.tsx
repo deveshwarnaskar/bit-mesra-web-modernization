@@ -20,12 +20,12 @@ export function DirectoryHeader({
         accessibilityLabel="Directory prototype disclosure banner"
       >
         <Text style={styles.disclosureTitle}>
-          FIXTURE-DRIVEN PUBLIC DIRECTORY PROTOTYPE
+          SOURCE-BACKED PUBLIC DIRECTORY PROTOTYPE
         </Text>
         <Text style={styles.disclosureText}>
-          This screen presents synthetic fixture data for public institutional directory and faculty profiles.
-          Real normalized snapshot integration will replace synthetic fixtures in MOB-010.
-          Public-only information; no private staff or student account access.
+          This screen reads public faculty and directory records from the reviewed
+          normalized snapshot. Public-only information; no private staff or student
+          account access.
         </Text>
       </View>
 

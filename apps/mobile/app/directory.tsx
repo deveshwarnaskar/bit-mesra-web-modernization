@@ -14,11 +14,11 @@ import {
   resolvePersonDepartments,
   type DirectoryPersonCardModel,
 } from "../src/directory";
-import { createDefaultFixtureRepository } from "../src/content";
+import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { theme } from "../src/theme";
 
 export default function DirectoryScreen() {
-  const repository = createDefaultFixtureRepository();
+  const repository = createDefaultContentRepository();
   const viewModel = createDirectoryViewModel(repository);
 
   const [selectedPerson, setSelectedPerson] =

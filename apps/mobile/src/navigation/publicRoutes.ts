@@ -28,7 +28,7 @@ export type ApprovedPublicRoutePath = (typeof APPROVED_PUBLIC_ROUTE_PATHS)[numbe
 
 /**
  * Public navigation route shells rendered on the home screen.
- * All descriptions are architectural and synthetic, containing no real BIT institutional claims.
+ * Descriptions are navigation copy only; institutional facts come from the normalized public snapshot.
  */
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   {

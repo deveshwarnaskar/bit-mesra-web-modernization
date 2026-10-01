@@ -6,3 +6,4 @@ export * from "./GenericPublicPage";
 export * from "./CampusCard";
 export * from "./CampusDetail";
 export * from "./ResearchHighlights";
+export * from "./GenericPublicPageStack";
