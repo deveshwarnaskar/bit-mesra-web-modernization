@@ -22,6 +22,8 @@ export const theme = {
     statusReadyText: "#166534",
     statusNoticeBg: "#e0f2fe",
     statusNoticeText: "#0369a1",
+    statusErrorBg: "#fee2e2",
+    statusErrorText: "#b91c1c",
   },
   spacing: {
     xs: 4,

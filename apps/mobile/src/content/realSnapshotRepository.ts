@@ -1,7 +1,11 @@
 import metadataJson from "./realSnapshotData/metadata.json";
 import manifestJson from "./realSnapshotData/manifest.json";
-import { REAL_SNAPSHOT_COLLECTION_LOADERS } from "./realSnapshotData/generatedCollectionLoaders";
+import {
+  REAL_SNAPSHOT_COLLECTION_COMPRESSED_LOADERS,
+  loadRealSnapshotSearchCompressed,
+} from "./realSnapshotData/generatedCompressedLoaders";
 import type { PublicContentEntity, SnapshotSourceEvidence } from "./contracts";
+import { parseCompressedJsonArray } from "./compressedPayload";
 import {
   COLLECTION_ENTITY_TYPE_MAP,
   CONTENT_COLLECTION_NAMES,
@@ -13,13 +17,7 @@ import {
   type SnapshotMetadata,
 } from "./repository";
 
-declare const require: (modulePath: string) => unknown;
-
 const SHA256_HEX_REGEX = /^[0-9a-f]{64}$/i;
-
-function loadProjectedSearchIndex(): unknown {
-  return require("./realSnapshotData/searchIndex.json");
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -134,11 +132,17 @@ function validateMetadata(value: unknown): SnapshotMetadata {
 
 export interface MobileSnapshotProjectionManifest {
   readonly projectionFormat: "bit-mesra-mobile-snapshot-projection";
-  readonly projectionVersion: 1;
+  readonly projectionVersion: 2;
+  readonly compressionFormat: "gzip-base64-v1";
   readonly sourceSnapshotSha256: string;
   readonly sourceSnapshotBytes: number;
   readonly projectedCollectionBytes: number;
+  readonly compressedCollectionBytes: number;
+  readonly encodedCollectionBytes: number;
   readonly searchIndexBytes: number;
+  readonly compressedSearchIndexBytes: number;
+  readonly encodedSearchIndexBytes: number;
+  readonly searchIndexFile: string;
   readonly entityCount: number;
   readonly encodedEntityCount: number;
   readonly sanitizedSessionIdentifierCount: number;
@@ -158,12 +162,19 @@ function validateManifest(value: unknown): MobileSnapshotProjectionManifest {
   }
   if (
     value.projectionFormat !== "bit-mesra-mobile-snapshot-projection" ||
-    value.projectionVersion !== 1 ||
+    value.projectionVersion !== 2 ||
+    value.compressionFormat !== "gzip-base64-v1" ||
     typeof value.sourceSnapshotSha256 !== "string" ||
     !SHA256_HEX_REGEX.test(value.sourceSnapshotSha256) ||
     typeof value.sourceSnapshotBytes !== "number" ||
     typeof value.projectedCollectionBytes !== "number" ||
+    typeof value.compressedCollectionBytes !== "number" ||
+    typeof value.encodedCollectionBytes !== "number" ||
     typeof value.searchIndexBytes !== "number" ||
+    typeof value.compressedSearchIndexBytes !== "number" ||
+    typeof value.encodedSearchIndexBytes !== "number" ||
+    typeof value.searchIndexFile !== "string" ||
+    value.searchIndexFile !== "searchIndex.compressed.ts" ||
     typeof value.entityCount !== "number" ||
     typeof value.encodedEntityCount !== "number" ||
     typeof value.sanitizedSessionIdentifierCount !== "number" ||
@@ -206,7 +217,7 @@ function validateManifest(value: unknown): MobileSnapshotProjectionManifest {
       !files.every(
         (filename): filename is string =>
           typeof filename === "string" &&
-          new RegExp(`^${collection}\\.\\d{3}\\.json$`).test(filename)
+          new RegExp(`^${collection}\\.\\d{3}\\.compressed\.ts$`).test(filename)
       )
     ) {
       throw new ContentRepositoryContractError(
@@ -233,11 +244,17 @@ function validateManifest(value: unknown): MobileSnapshotProjectionManifest {
 
   return deepFreeze({
     projectionFormat: "bit-mesra-mobile-snapshot-projection",
-    projectionVersion: 1,
+    projectionVersion: 2,
+    compressionFormat: "gzip-base64-v1",
     sourceSnapshotSha256: value.sourceSnapshotSha256,
     sourceSnapshotBytes: value.sourceSnapshotBytes,
     projectedCollectionBytes: value.projectedCollectionBytes,
+    compressedCollectionBytes: value.compressedCollectionBytes,
+    encodedCollectionBytes: value.encodedCollectionBytes,
     searchIndexBytes: value.searchIndexBytes,
+    compressedSearchIndexBytes: value.compressedSearchIndexBytes,
+    encodedSearchIndexBytes: value.encodedSearchIndexBytes,
+    searchIndexFile: value.searchIndexFile,
     entityCount: value.entityCount,
     encodedEntityCount: value.encodedEntityCount,
     sanitizedSessionIdentifierCount: value.sanitizedSessionIdentifierCount,
@@ -497,12 +514,13 @@ export class RealSnapshotContentRepository
     const cached = this.collectionCache.get(collection);
     if (cached) return cached;
 
-    const raw = REAL_SNAPSHOT_COLLECTION_LOADERS[collection]();
-    if (!Array.isArray(raw)) {
-      throw new ContentRepositoryContractError(
-        `Projected collection ${collection} must be an array`
+    const raw = REAL_SNAPSHOT_COLLECTION_COMPRESSED_LOADERS[collection]()
+      .flatMap((payload, index) =>
+        parseCompressedJsonArray(
+          payload,
+          collection + " compressed chunk " + String(index)
+        )
       );
-    }
     if (raw.length !== this.manifest.collectionCounts[collection]) {
       throw new ContentRepositoryContractError(
         `Projected collection ${collection} count does not match manifest`
@@ -578,7 +596,12 @@ export class RealSnapshotContentRepository
 
   getSearchDocuments(): readonly ContentSearchDocument[] {
     if (!this.searchDocumentsCache) {
-      const documents = validateSearchDocuments(loadProjectedSearchIndex());
+      const documents = validateSearchDocuments(
+        parseCompressedJsonArray(
+          loadRealSnapshotSearchCompressed(),
+          "real snapshot search index"
+        )
+      );
       if (documents.length !== this.manifest.entityCount) {
         throw new ContentRepositoryContractError(
           "Projected search index count does not match manifest"

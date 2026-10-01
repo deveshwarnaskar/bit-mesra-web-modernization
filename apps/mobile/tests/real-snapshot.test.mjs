@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import ts from "typescript";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -19,9 +20,29 @@ const manifest = JSON.parse(
 const metadata = JSON.parse(
   fs.readFileSync(path.join(dataDir, "metadata.json"), "utf8")
 );
-const searchIndex = JSON.parse(
-  fs.readFileSync(path.join(dataDir, "searchIndex.json"), "utf8")
-);
+function readCompressedModulePayload(filename) {
+  const source = fs.readFileSync(path.join(dataDir, filename), "utf8");
+  const marker = "export default ";
+  const markerIndex = source.indexOf(marker);
+  assert.ok(markerIndex >= 0, filename);
+  const expression = source
+    .slice(markerIndex + marker.length)
+    .trim()
+    .replace(/;$/, "");
+  const payload = JSON.parse(expression);
+  assert.equal(typeof payload, "string", filename);
+  return payload;
+}
+
+function readCompressedArray(filename) {
+  const payload = readCompressedModulePayload(filename);
+  const jsonText = gunzipSync(Buffer.from(payload, "base64")).toString("utf8");
+  const parsed = JSON.parse(jsonText);
+  assert.ok(Array.isArray(parsed), filename);
+  return parsed;
+}
+
+const searchIndex = readCompressedArray(manifest.searchIndexFile);
 
 const EXPECTED_SOURCE_SHA =
   "77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b";
@@ -45,7 +66,8 @@ test("1. reviewed real-snapshot projection manifest is pinned", () => {
     manifest.projectionFormat,
     "bit-mesra-mobile-snapshot-projection"
   );
-  assert.equal(manifest.projectionVersion, 1);
+  assert.equal(manifest.projectionVersion, 2);
+  assert.equal(manifest.compressionFormat, "gzip-base64-v1");
   assert.equal(manifest.sourceSnapshotSha256, EXPECTED_SOURCE_SHA);
   assert.equal(manifest.sourceSnapshotBytes, 177102244);
   assert.equal(manifest.entityCount, EXPECTED_ENTITY_COUNT);
@@ -54,10 +76,14 @@ test("1. reviewed real-snapshot projection manifest is pinned", () => {
   assert.deepEqual(manifest.collectionCounts, EXPECTED_COUNTS);
   assert.ok(manifest.projectedCollectionBytes > 90_000_000);
   assert.ok(manifest.projectedCollectionBytes < manifest.sourceSnapshotBytes);
-  assert.equal(
-    manifest.searchIndexBytes,
-    fs.statSync(path.join(dataDir, "searchIndex.json")).size
+  assert.ok(manifest.compressedCollectionBytes < 25_000_000);
+  assert.ok(manifest.encodedCollectionBytes < 32_000_000);
+  assert.ok(
+    manifest.compressedCollectionBytes < manifest.projectedCollectionBytes / 3
   );
+  assert.equal(manifest.searchIndexFile, "searchIndex.compressed.ts");
+  assert.ok(manifest.compressedSearchIndexBytes < 2_000_000);
+  assert.ok(manifest.encodedSearchIndexBytes < 2_600_000);
 });
 
 test("2. projection contains bounded chunk files for every collection", () => {
@@ -72,12 +98,12 @@ test("2. projection contains bounded chunk files for every collection", () => {
       const file = path.join(dataDir, filename);
       const stat = fs.statSync(file);
       assert.ok(stat.isFile(), filename);
+      assert.match(filename, /\.compressed\.ts$/);
       assert.ok(
-        stat.size <= manifest.maxCollectionChunkBytes,
-        `${filename} exceeds chunk limit`
+        stat.size <= 4 * 1024 * 1024,
+        filename + " exceeds compressed module limit"
       );
-      const chunk = JSON.parse(fs.readFileSync(file, "utf8"));
-      assert.ok(Array.isArray(chunk), filename);
+      const chunk = readCompressedArray(filename);
       actualCount += chunk.length;
     }
     assert.equal(actualCount, expectedCount, collection);
@@ -142,18 +168,23 @@ test("5. production search index contains no synthetic fixture provenance", () =
   }
 });
 
-test("6. shipped real-content JSON contains no ephemeral session identifiers", () => {
+test("6. decoded real content contains no ephemeral session identifiers", () => {
   const sessionIdentifier =
     /(?:;\s*jsessionid|[?&]\s*(?:jsessionid|sessionid|phpsessid|connect\.sid))=/i;
-  const shippedFiles = [
-    ...Object.values(manifest.collectionFiles).flat(),
-    "searchIndex.json",
-    "metadata.json",
-  ];
-  for (const filename of shippedFiles) {
-    const content = fs.readFileSync(path.join(dataDir, filename), "utf8");
-    assert.doesNotMatch(content, sessionIdentifier, filename);
+  for (const filename of Object.values(manifest.collectionFiles).flat()) {
+    const decoded = JSON.stringify(readCompressedArray(filename));
+    assert.doesNotMatch(decoded, sessionIdentifier, filename);
   }
+  assert.doesNotMatch(
+    JSON.stringify(searchIndex),
+    sessionIdentifier,
+    manifest.searchIndexFile
+  );
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(dataDir, "metadata.json"), "utf8"),
+    sessionIdentifier,
+    "metadata.json"
+  );
 });
 
 test("7. mapped modern-route legacy source pages exist in real evidence", () => {
@@ -221,12 +252,16 @@ function buildRuntimeHarness() {
     path.join(contentDir, "repository.js")
   );
   transpileCommonJs(
+    "src/content/compressedPayload.ts",
+    path.join(contentDir, "compressedPayload.js")
+  );
+  transpileCommonJs(
     "src/content/realSnapshotRepository.ts",
     path.join(contentDir, "realSnapshotRepository.js")
   );
   transpileCommonJs(
-    "src/content/realSnapshotData/generatedCollectionLoaders.ts",
-    path.join(tempDataDir, "generatedCollectionLoaders.js")
+    "src/content/realSnapshotData/generatedCompressedLoaders.ts",
+    path.join(tempDataDir, "generatedCompressedLoaders.js")
   );
   transpileCommonJs(
     "src/navigation/publicRoutes.ts",
@@ -240,13 +275,20 @@ function buildRuntimeHarness() {
   for (const filename of [
     "metadata.json",
     "manifest.json",
-    "searchIndex.json",
+    manifest.searchIndexFile,
     ...manifest.collectionFiles.departments,
   ]) {
-    fs.copyFileSync(
-      path.join(dataDir, filename),
-      path.join(tempDataDir, filename)
-    );
+    if (filename.endsWith(".ts")) {
+      transpileCommonJs(
+        path.join("src/content/realSnapshotData", filename),
+        path.join(tempDataDir, filename.replace(/\.ts$/, ".js"))
+      );
+    } else {
+      fs.copyFileSync(
+        path.join(dataDir, filename),
+        path.join(tempDataDir, filename)
+      );
+    }
   }
 
   return tempDir;
@@ -406,13 +448,29 @@ test("11. projection generator is offline, lossless, and search-index aware", ()
   assert.ok(source.includes("assert.deepStrictEqual"));
   assert.ok(source.includes("body-slices-v1"));
   assert.ok(source.includes("sourceSnapshotSha256"));
-  assert.ok(source.includes("searchIndex.json"));
+  assert.ok(source.includes("searchIndex.compressed.ts"));
   assert.ok(source.includes("buildSearchDocument"));
+  assert.ok(source.includes("gzipSync"));
+  assert.ok(source.includes("compressionFormat"));
+  assert.ok(source.includes("generatedCompressedLoaders"));
+  assert.ok(!source.includes("searchIndex.json"));
   assert.ok(!source.includes("fetch("));
   assert.ok(!source.includes("axios"));
 });
 
-test("12. production routes import the real repository directly while fixture barrel stays lightweight", () => {
+test("12. compressed runtime decoder is local-only and guarded", () => {
+  const source = fs.readFileSync(
+    path.join(mobileRoot, "src/content/compressedPayload.ts"),
+    "utf8"
+  );
+  assert.ok(source.includes("gunzipSync"));
+  assert.ok(source.includes("decodeBase64ToBytes"));
+  assert.ok(source.includes("ContentRepositoryContractError"));
+  assert.ok(!source.includes("fetch("));
+  assert.ok(!source.includes("WebView"));
+});
+
+test("13. production routes import the real repository directly while fixture barrel stays lightweight", () => {
   const barrel = fs.readFileSync(
     path.join(mobileRoot, "src/content/index.ts"),
     "utf8"

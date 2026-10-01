@@ -9,6 +9,7 @@
     "expo-router": "~57.0.23",
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.4",
+    "fflate": "0.8.3",
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
@@ -28,7 +29,7 @@
     "web": "expo start --web",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/foundation.test.mjs tests/navigation.test.mjs tests/content-repository.test.mjs tests/home.test.mjs tests/academics.test.mjs tests/directory.test.mjs tests/updates.test.mjs tests/public-information.test.mjs tests/search.test.mjs tests/real-snapshot.test.mjs",
+    "test": "node --test tests/foundation.test.mjs tests/navigation.test.mjs tests/content-repository.test.mjs tests/home.test.mjs tests/academics.test.mjs tests/directory.test.mjs tests/updates.test.mjs tests/public-information.test.mjs tests/search.test.mjs tests/real-snapshot.test.mjs tests/quality.test.mjs",
     "test:nav": "node --test tests/navigation.test.mjs",
     "test:content": "node --test tests/content-repository.test.mjs",
     "test:academics": "node --test tests/academics.test.mjs",
@@ -37,7 +38,8 @@
     "test:updates": "node --test tests/updates.test.mjs",
     "test:public-info": "node --test tests/public-information.test.mjs",
     "test:search": "node --test tests/search.test.mjs",
-    "test:real-snapshot": "node --test tests/real-snapshot.test.mjs"
+    "test:real-snapshot": "node --test tests/real-snapshot.test.mjs",
+    "test:quality": "node --test tests/quality.test.mjs"
   },
   "private": true
 }

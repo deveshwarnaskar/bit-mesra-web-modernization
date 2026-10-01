@@ -1,10 +1,16 @@
 {
   "projectionFormat": "bit-mesra-mobile-snapshot-projection",
-  "projectionVersion": 1,
+  "projectionVersion": 2,
+  "compressionFormat": "gzip-base64-v1",
   "sourceSnapshotSha256": "77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b",
   "sourceSnapshotBytes": 177102244,
   "projectedCollectionBytes": 94743392,
+  "compressedCollectionBytes": 22645480,
+  "encodedCollectionBytes": 30193996,
   "searchIndexBytes": 8282990,
+  "compressedSearchIndexBytes": 1897239,
+  "encodedSearchIndexBytes": 2529652,
+  "searchIndexFile": "searchIndex.compressed.ts",
   "entityCount": 3883,
   "encodedEntityCount": 3781,
   "sanitizedSessionIdentifierCount": 17,
@@ -23,47 +29,47 @@
   },
   "collectionFiles": {
     "campuses": [
-      "campuses.000.json"
+      "campuses.000.compressed.ts"
     ],
     "departments": [
-      "departments.000.json"
+      "departments.000.compressed.ts"
     ],
     "programs": [
-      "programs.000.json"
+      "programs.000.compressed.ts"
     ],
     "people": [
-      "people.000.json",
-      "people.001.json",
-      "people.002.json"
+      "people.000.compressed.ts",
+      "people.001.compressed.ts",
+      "people.002.compressed.ts"
     ],
     "notices": [
-      "notices.000.json"
+      "notices.000.compressed.ts"
     ],
     "events": [
-      "events.000.json"
+      "events.000.compressed.ts"
     ],
     "news": [
-      "news.000.json"
+      "news.000.compressed.ts"
     ],
     "achievements": [
-      "achievements.000.json"
+      "achievements.000.compressed.ts"
     ],
     "publications": [
-      "publications.000.json"
+      "publications.000.compressed.ts"
     ],
     "documents": [
-      "documents.000.json"
+      "documents.000.compressed.ts"
     ],
     "genericPages": [
-      "genericPages.000.json",
-      "genericPages.001.json",
-      "genericPages.002.json",
-      "genericPages.003.json",
-      "genericPages.004.json",
-      "genericPages.005.json",
-      "genericPages.006.json",
-      "genericPages.007.json",
-      "genericPages.008.json"
+      "genericPages.000.compressed.ts",
+      "genericPages.001.compressed.ts",
+      "genericPages.002.compressed.ts",
+      "genericPages.003.compressed.ts",
+      "genericPages.004.compressed.ts",
+      "genericPages.005.compressed.ts",
+      "genericPages.006.compressed.ts",
+      "genericPages.007.compressed.ts",
+      "genericPages.008.compressed.ts"
     ]
   },
   "maxCollectionChunkBytes": 8388608,
