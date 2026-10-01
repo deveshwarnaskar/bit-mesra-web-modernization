@@ -50,12 +50,12 @@ transpileFile("src/academics/sourceCopy.ts", "academics/sourceCopy.js");
 transpileFile("src/publicInfo/publicInformationModel.ts", "publicInfo/publicInformationModel.js");
 transpileFile("src/navigation/publicRoutes.ts", "navigation/publicRoutes.js");
 transpileFile("src/config/externalLinks.ts", "config/externalLinks.js", (code) =>
-  code.replace('import * as Linking from "expo-linking";', 'const Linking = { openURL: async () => {} };')
+  code.replace('import * as Linking from "expo-linking";', 'const Linking = { canOpenURL: async () => true, openURL: async () => {} };')
 );
 transpileFile("src/config/publicExternalLinks.ts", "config/publicExternalLinks.js", (code) =>
   code.replace(
     'import * as Linking from "expo-linking";',
-    'const Linking = { openURL: async (url: string) => { globalThis.__mob008OpenedUrls.push(url); } };'
+    'const Linking = { canOpenURL: async () => true, openURL: async (url: string) => { globalThis.__mob008OpenedUrls.push(url); } };'
   )
 );
 

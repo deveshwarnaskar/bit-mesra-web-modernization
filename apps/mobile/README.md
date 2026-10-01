@@ -1,6 +1,6 @@
 # BIT Mesra Modernization — Mobile Prototype
 
-MOB-011 hardens the real-data mobile prototype for release: the reviewed public snapshot remains complete while its embedded Android footprint is compressed and loaded lazily, with the public-only/ERP security boundary unchanged.
+MOB-011 completes mobile quality hardening for the real-data prototype: the reviewed public snapshot remains complete while its Android footprint is compressed/lazy-loaded, crash handling is bounded, external links are guarded, and the public-only/ERP security boundary remains unchanged.
 
 ## Status
 
@@ -17,7 +17,7 @@ MOB-011 hardens the real-data mobile prototype for release: the reviewed public 
 - **Official ERP Handoff**: Unchanged (`https://erpportal.bitmesra.ac.in/`) via `expo-linking`. Zero credentials, fake auth, WebViews, scraping, or SSO claims.
 - **Public Routes**: Approved public route registry remains unchanged (`PUBLIC_ROUTES` retains 12 approved paths). `/directory` handles card selection and detail rendering cleanly in-screen without adding extra route files.
 - **Linting**: ESLint flat config with 0 warnings allowed
-- **Testing**: 164 deterministic mobile regression tests, including 14 focused real-snapshot/compression checks
+- **Testing**: 170 deterministic mobile regression tests, including 14 focused real-snapshot/compression checks and 6 focused release-quality checks
 - **Real Snapshot**: 3,883 normalized public entities across all 11 contract collections, pinned to source snapshot SHA-256 `77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b`
 - **Compatibility**: Expo Go compatible (no custom native code requirements)
 
@@ -55,8 +55,16 @@ The generated public snapshot is now stored as deterministic gzip-compressed, ba
 - Gzip-compressed collection data: 22,645,480 bytes
 - Base64-encoded collection modules: 30,193,996 bytes
 - Search index: 8,282,990 logical bytes → 1,897,239 gzip bytes → 2,529,652 encoded bytes
-- Verified Android Hermes bundle: **35,846,755 bytes (~34.2 MiB; Expo reports 36 MB)**, down from the MOB-010 baseline of ~167 MB
+- Verified final Android Hermes bundle: **35,851,568 bytes (~34.2 MiB; Expo reports 36 MB)**, down from the MOB-010 baseline of ~167 MB
 - Entity count, source snapshot SHA-256, provenance checks, session-identifier sanitization, and public-route behavior remain unchanged
+
+### Dependency and privacy review (MOB-011)
+
+- `pnpm audit --prod --audit-level high` passes with **0 high/critical findings**.
+- The full production audit still reports two **moderate** transitive Expo-tooling advisories: `uuid@7.0.3` through `xcode/@expo/config-plugins`, and `decode-uri-component@0.2.2` through `query-string/expo-router`. MOB-011 does not force unsupported transitive major-version overrides; these remain explicitly visible for MOB-012/release review.
+- `app.json` requests no protected-device permissions, no analytics/telemetry SDK is installed, and no persistent account/token store is included.
+- Public URL handoffs accept only `https:`, `http:`, `mailto:`, and `tel:` schemes; executable/relative schemes are rejected without throwing.
+- A root `AppErrorBoundary` provides an accessible crash fallback without exposing stack/error details or account information.
 
 ## ERP Security & External Boundary
 
@@ -89,8 +97,8 @@ The public surfaces introduced through MOB-008 now render the reviewed real norm
 - **Approved Routes**: The canonical public route list remains exactly 12 routes; no `/contact` route added.
 - **MOB-009 Complete**: Repository-wide search, bounded search-result cache, approved-route deep-link parsing, query deep-link support, and offline-aware content states are implemented without adding private/authenticated functionality.
 - **MOB-010 Complete**: Real normalized-snapshot adapter, lossless mobile projection, compact search index, legacy-to-modern public-page mapping, and production route migration are implemented.
-- **MOB-011 Performance Complete**: Deterministic compressed snapshot modules and lazy runtime inflation reduce the verified Android Hermes bundle from ~167 MB to 35,846,755 bytes while preserving all 3,883 public entities.
-- **Future Work**: Finish the remaining MOB-011 UI/accessibility release polish, then MOB-012 (Android release candidate).
+- **MOB-011 Complete**: Deterministic compression/lazy inflation reduces the verified Android Hermes bundle from ~167 MB to 35,851,568 bytes; crash-safe rendering, guarded external links, accessible ERP failure handling, permission/privacy checks, and dependency review are also implemented while preserving all 3,883 public entities.
+- **Future Work**: MOB-012 only — Expo Go/development-build validation and a testable Android release candidate.
 
 ## Search, Safe Deep Links, and Offline Behavior (MOB-009)
 
@@ -117,6 +125,8 @@ pnpm test:updates
 pnpm test:content
 pnpm config:check
 pnpm test:real-snapshot
+pnpm test:quality
+pnpm audit --prod --audit-level high
 rm -rf /tmp/bit-mesra-mobile-mob011-export
 pnpm exec expo export --platform android --output-dir /tmp/bit-mesra-mobile-mob011-export
 ```

@@ -1,10 +1,11 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { AppErrorBoundary } from "../src/quality/AppErrorBoundary";
 import { theme } from "../src/theme";
 
 export default function RootLayout() {
   return (
-    <>
+    <AppErrorBoundary>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -42,6 +43,6 @@ export default function RootLayout() {
         <Stack.Screen name="directory" options={{ title: "Directory" }} />
         <Stack.Screen name="+not-found" options={{ title: "Page Not Found" }} />
       </Stack>
-    </>
+    </AppErrorBoundary>
   );
 }

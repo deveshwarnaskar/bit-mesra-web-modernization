@@ -55,7 +55,7 @@ transpileFile(
   (code) =>
     code.replace(
       'import * as Linking from "expo-linking";',
-      'const Linking = { openURL: async (url: string) => { globalThis.__mob007OpenedUrls.push(url); } };'
+      'const Linking = { canOpenURL: async () => true, openURL: async (url: string) => { globalThis.__mob007OpenedUrls.push(url); } };'
     )
 );
 
@@ -311,13 +311,16 @@ test("13. approved public route paths remain exactly 12 with updates routes", ()
 
 test("14. openPublicUrl ignores invalid inputs and forwards valid public URL", async () => {
   globalThis.__mob007OpenedUrls = [];
-  await openPublicUrl(undefined);
-  await openPublicUrl("");
-  await openPublicUrl("   ");
+  assert.equal(await openPublicUrl(undefined), false);
+  assert.equal(await openPublicUrl(""), false);
+  assert.equal(await openPublicUrl("   "), false);
+  assert.equal(await openPublicUrl("javascript:alert(1)"), false);
+  assert.equal(await openPublicUrl("data:text/plain,test"), false);
+  assert.equal(await openPublicUrl("/relative/path"), false);
   assert.deepEqual(globalThis.__mob007OpenedUrls, []);
 
   const url = "https://bitmesra.ac.in/notice.pdf";
-  await openPublicUrl(url);
+  assert.equal(await openPublicUrl(url), true);
   assert.deepEqual(globalThis.__mob007OpenedUrls, [url]);
 });
 
