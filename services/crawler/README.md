@@ -865,6 +865,30 @@ ruff format --check .
 pytest
 ```
 
+## Gate-5 migration ledger generation (CRAWL-025B)
+
+The generate-migration-ledger command creates a deterministic CONTRACT-004
+ledger from a read-only crawler database plus normalized-snapshot-v2.json.
+
+- One canonical record is emitted per normalized in-scope legacy public URL.
+- Static assets and ordinary external references remain link evidence and are
+  not misrepresented as legacy page migrations.
+- Terminal HTTP 404 evidence becomes BROKEN_LEGACY.
+- Protected and recognized external services become explicit EXTERNAL_SERVICE
+  handoffs; no private/authenticated functionality is copied.
+- Exact observed redirect destinations are preserved as REDIRECT mappings but
+  remain PENDING until final new-route review.
+- Specialized one-to-one normalized entities receive conservative proposed
+  MIGRATE routes; ambiguous/generic/document/template/server-error cases stay
+  REVIEW rather than receiving fabricated IA decisions.
+- No duplicate groups, archive decisions, or editorial removals are invented.
+- The crawler database is opened in SQLite read-only mode and no network
+  activity occurs.
+
+Example:
+
+    bit-crawler generate-migration-ledger       --db <crawler.db>       --snapshot <normalized-snapshot-v2.json>       --output <migration-ledger.json>       --generated-at <timezone-aware-ISO8601>
+
 ## Notes
 
 - Runtime dependencies `httpx`, `beautifulsoup4`, `lxml`, and `pydantic` are declared.
