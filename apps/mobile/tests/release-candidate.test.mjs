@@ -28,7 +28,10 @@ const externalLinks = fs.readFileSync(
 test("1. MOB-012 RC identity is explicit and prototype-owned", () => {
   assert.equal(appJson.expo.name, "BIT Mesra Modernization Prototype");
   assert.equal(appJson.expo.version, "0.1.0");
-  assert.equal(appJson.expo.android.package, "com.deveshwarnaskar.bitmesraprototype");
+  assert.equal(
+    appJson.expo.android.package,
+    "com.deveshwarnaskar.bitmesraprototype"
+  );
   assert.equal(appJson.expo.android.versionCode, 1);
   assert.equal(appJson.expo.extra.prototype, true);
   assert.equal(appJson.expo.extra.releaseCandidate, "MOB-012-RC1");
@@ -62,15 +65,15 @@ test("3. RC workflow builds Android 36 release APK and verifies it", () => {
   }
 });
 
-test("4. RC workflow enforces minimal release-manifest permission boundary", () => {
+test("4. RC workflow enforces source and final-APK permission boundaries", () => {
   assert.ok(workflow.includes("android.permission.INTERNET"));
-  assert.ok(workflow.includes("Unexpected active release permission set"));
-  assert.ok(workflow.includes("android/app/src/main/AndroidManifest.xml"));
   assert.ok(
-    workflow.includes(
-      'tools_node = "{http://schemas.android.com/tools}node"'
-    )
+    workflow.includes("Unexpected active source-manifest permissions")
   );
+  assert.ok(workflow.includes("Unexpected effective APK permissions"));
+  assert.ok(workflow.includes("dump permissions"));
+  assert.ok(workflow.includes("android/app/src/main/AndroidManifest.xml"));
+  assert.ok(workflow.includes("tools_node"));
 });
 
 test("5. RC workflow requires no store or EAS credentials", () => {
@@ -86,7 +89,9 @@ test("6. ERP remains an official external handoff, not an in-app backend", () =>
       'OFFICIAL_ERP_URL = "https://erpportal.bitmesra.ac.in/"'
     )
   );
-  assert.ok(releaseDoc.includes("does **not** implement the inside of the BIT ERP"));
+  assert.ok(
+    releaseDoc.includes("does **not** implement the inside of the BIT ERP")
+  );
   assert.ok(releaseDoc.includes("No ERP password"));
   assert.ok(releaseDoc.includes("official backend/API/SSO contract"));
 });
