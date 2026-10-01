@@ -269,6 +269,42 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
 
+    # 6. generate-migration-ledger subcommand (CRAWL-025B)
+    ledger_parser = subparsers.add_parser(
+        "generate-migration-ledger",
+        help="Generate deterministic Gate-5 migration ledger from frozen evidence.",
+    )
+    ledger_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to the frozen/read-only crawler SQLite database.",
+    )
+    ledger_parser.add_argument(
+        "--snapshot",
+        type=Path,
+        required=True,
+        help="Path to normalized-snapshot-v2.json.",
+    )
+    ledger_parser.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="Target migration-ledger JSON path.",
+    )
+    ledger_parser.add_argument(
+        "--generated-at",
+        type=str,
+        required=True,
+        help="Explicit timezone-aware ISO-8601 ledger generation timestamp.",
+    )
+    ledger_parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        default=False,
+        help="Allow replacing the generated ledger output file.",
+    )
+
     return parser
 
 
@@ -473,6 +509,29 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 4
         else:
             return 3
+
+    elif args.subcommand == "generate-migration-ledger":
+        from bit_crawler.migration_ledger import (
+            MigrationLedgerConfig,
+            MigrationLedgerError,
+            MigrationLedgerGenerator,
+        )
+
+        config = MigrationLedgerConfig(
+            db_path=args.db,
+            normalized_snapshot_path=args.snapshot,
+            output_path=args.output,
+            generated_at=args.generated_at,
+            overwrite=args.overwrite,
+        )
+        try:
+            output = MigrationLedgerGenerator(config).write()
+            sys.stdout.write(f"Migration ledger written to {output}\n")
+            sys.stdout.flush()
+            return 0
+        except MigrationLedgerError as exc:
+            sys.stderr.write(f"Migration ledger error: {exc}\n")
+            return 1
 
     elif args.subcommand == "export-normalized":
         import re
