@@ -76,7 +76,15 @@ test("4. mobile config requests no protected-device permissions", () => {
   const ios = appJson.expo.ios ?? {};
 
   assert.equal(android.permissions, undefined);
-  assert.equal(android.blockedPermissions, undefined);
+  assert.deepEqual(
+    [...(android.blockedPermissions ?? [])].sort(),
+    [
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.VIBRATE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+    ].sort()
+  );
   assert.equal(ios.infoPlist, undefined);
   assert.equal(appJson.expo.extra.prototype, true);
   assert.equal(appJson.expo.extra.contentMode, "real-normalized-snapshot-v2");

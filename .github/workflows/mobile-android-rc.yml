@@ -1,0 +1,166 @@
+name: Mobile Android Release Candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mobile/MOB-012-android-release-candidate
+
+permissions:
+  contents: read
+
+jobs:
+  android-release-candidate:
+    name: Build owner-test Android APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager             "platform-tools"             "platforms;android-36"             "build-tools;36.0.0"
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate JavaScript and Expo project
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm config:check
+          pnpm exec expo install --check
+
+      - name: Verify Android JavaScript export
+        run: |
+          rm -rf /tmp/bit-mesra-mobile-rc-export
+          pnpm exec expo export             --platform android             --output-dir /tmp/bit-mesra-mobile-rc-export
+
+      - name: Generate native Android project
+        run: pnpm exec expo prebuild --platform android --clean --no-install
+
+      - name: Enforce release manifest permission boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest="android/app/src/main/AndroidManifest.xml"
+          test -f "$manifest"
+
+          python3 - "$manifest" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          manifest = sys.argv[1]
+          root = ET.parse(manifest).getroot()
+          android_name = "{http://schemas.android.com/apk/res/android}name"
+          tools_node = "{http://schemas.android.com/tools}node"
+
+          active = []
+          removed = []
+          for node in root.findall("uses-permission"):
+              name = node.attrib.get(android_name)
+              if not name:
+                  continue
+              if node.attrib.get(tools_node) == "remove":
+                  removed.append(name)
+              else:
+                  active.append(name)
+
+          expected_active = ["android.permission.INTERNET"]
+          expected_removed = {
+              "android.permission.READ_EXTERNAL_STORAGE",
+              "android.permission.WRITE_EXTERNAL_STORAGE",
+              "android.permission.SYSTEM_ALERT_WINDOW",
+              "android.permission.VIBRATE",
+          }
+
+          print("Active main-manifest permissions:", sorted(active))
+          print("Explicitly removed permissions:", sorted(removed))
+
+          if sorted(active) != expected_active:
+              raise SystemExit(
+                  f"Unexpected active release permission set: {sorted(active)}"
+              )
+
+          missing_removals = expected_removed - set(removed)
+          if missing_removals:
+              raise SystemExit(
+                  f"Blocked permission removals missing: {sorted(missing_removals)}"
+              )
+          PY
+
+      - name: Build release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd android
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify and package APK
+        shell: bash
+        env:
+          RC_NAME: bit-mesra-modernization-prototype-0.1.0-rc1
+        run: |
+          set -euo pipefail
+          source_apk="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$source_apk"
+
+          mkdir -p release-candidate
+          apk="release-candidate/${RC_NAME}.apk"
+          cp "$source_apk" "$apk"
+
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify             --verbose             --print-certs             "$apk"             > release-candidate/apksigner.txt
+
+          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$apk"             > release-candidate/aapt-badging.txt
+
+          sha256sum "$apk" | tee release-candidate/SHA256SUMS.txt
+
+          {
+            echo "release_candidate=MOB-012-RC1"
+            echo "git_sha=${GITHUB_SHA}"
+            echo "package=com.deveshwarnaskar.bitmesraprototype"
+            echo "version_name=0.1.0"
+            echo "version_code=1"
+            echo "signing=prototype debug key (owner testing only; not Play Store signing)"
+            echo "source_snapshot_sha256=77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b"
+          } > release-candidate/build-info.txt
+
+          ls -lh release-candidate
+
+      - name: Upload Android release-candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bit-mesra-mobile-MOB-012-RC1
+          path: apps/mobile/release-candidate/
+          if-no-files-found: error
+          retention-days: 14
