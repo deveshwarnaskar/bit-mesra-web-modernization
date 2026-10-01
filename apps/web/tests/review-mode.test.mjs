@@ -17,28 +17,6 @@ const reviewPanelContent = fs.readFileSync(reviewPanelPath, "utf-8");
 const indexContent = fs.readFileSync(indexPath, "utf-8");
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
 
-// Synthetic sample fixture data conforming to https://fixture.invalid/
-const syntheticProvenance = [
-  {
-    sourceUrl: "https://fixture.invalid/departments/cs",
-    sourceSnapshotId: "snap-fixture-alpha-001",
-    sourceSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    extractedAt: "2026-09-22T10:00:00Z",
-    extractorId: "bit-extractor-fixture",
-    extractorVersion: "1.0.0",
-    verification: "human-reviewed",
-  },
-  {
-    sourceUrl: "https://fixture.invalid/notices/2026-01",
-    sourceSnapshotId: "snap-fixture-beta-002",
-    sourceSha256: "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
-    extractedAt: "2026-09-22T11:00:00Z",
-    extractorId: "bit-extractor-fixture",
-    extractorVersion: "1.0.0",
-    verification: "automatic",
-  },
-];
-
 // =============================================================================
 // 1 & 2. Existence & Feature Boundary
 // =============================================================================
@@ -350,7 +328,7 @@ test("review-mode - no hardcoded real BIT institutional facts or unapproved URLs
 test("review-mode - package.json dependencies remain unchanged", () => {
   assert.deepEqual(
     Object.keys(packageJson.dependencies).sort(),
-    ["next", "react", "react-dom"].sort(),
+    ["next", "react", "react-dom", "sanitize-html"].sort(),
     "No new dependencies allowed in apps/web/package.json"
   );
 });

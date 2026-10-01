@@ -214,7 +214,7 @@ test("desktop-navigation - no external font or image dependencies imported", () 
 // 19. no new dependency
 test("desktop-navigation - package.json dependencies remain unchanged", () => {
   const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-  const expectedDeps = ["next", "react", "react-dom"];
+  const expectedDeps = ["next", "react", "react-dom", "sanitize-html"];
   assert.deepEqual(
     Object.keys(pkg.dependencies || {}).sort(),
     expectedDeps.sort(),

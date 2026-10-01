@@ -19,3 +19,7 @@ export type {
   VerificationState,
 } from "./types";
 export { getHomepageContent, type HomePageContent } from "./homepage";
+export {
+  getDepartmentPageContent,
+  type DepartmentPageContent,
+} from "./department";

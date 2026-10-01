@@ -9,3 +9,8 @@ export {
   formatMimeType,
 } from "./DocumentList";
 export { Callout, type CalloutProps, type CalloutVariant } from "./Callout";
+export {
+  SanitizedHtml,
+  sanitizeRepositoryHtml,
+  type SanitizedHtmlProps,
+} from "./SanitizedHtml";
