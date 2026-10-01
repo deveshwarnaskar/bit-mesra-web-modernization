@@ -256,6 +256,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=False,
         help="Allow overwriting existing output files in output-dir.",
     )
+    export_parser.add_argument(
+        "--source-integrity-policy",
+        choices=["strict", "review"],
+        default="strict",
+        help=(
+            "Source integrity policy for immutable snapshot bodies (default: strict). "
+            "strict = missing/corrupt snapshot body is fatal, current behavior; "
+            "review = only FileNotFoundError / SnapshotIntegrityError from immutable "
+            "body retrieval are quarantined into normalization review sidecar; "
+            "no entity is emitted for that source."
+        ),
+    )
 
     return parser
 
@@ -554,6 +566,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             snapshot_version=args.snapshot_version,
             evidence_label=args.evidence_label,
             overwrite=args.overwrite,
+            source_integrity_policy=args.source_integrity_policy,
         )
 
         try:

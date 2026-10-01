@@ -44,6 +44,14 @@ ENTITY_TYPE_TO_COLLECTION: dict[str, str] = {
 }
 
 
+SOURCE_INTEGRITY_POLICY_STRICT = "strict"
+SOURCE_INTEGRITY_POLICY_REVIEW = "review"
+VALID_SOURCE_INTEGRITY_POLICIES = (
+    SOURCE_INTEGRITY_POLICY_STRICT,
+    SOURCE_INTEGRITY_POLICY_REVIEW,
+)
+
+
 @dataclass(frozen=True)
 class NormalizedExportConfig:
     """Validated configuration for an export run."""
@@ -57,6 +65,7 @@ class NormalizedExportConfig:
     snapshot_version: int = 1
     evidence_label: str | None = None
     overwrite: bool = False
+    source_integrity_policy: str = SOURCE_INTEGRITY_POLICY_STRICT
 
 
 @dataclass
@@ -67,7 +76,9 @@ class ReviewItem:
     source_snapshot_id: str
     source_sha256: str
     extractor_id: str
-    status: str  # review_required | extraction_error | no_entities_extracted
+    # review_required | extraction_error | no_entities_extracted
+    # | source_integrity_error
+    status: str
     entity_id: str | None = None
     entity_type: str | None = None
     confidence: str | None = None
@@ -101,6 +112,11 @@ class ReviewItem:
         elif self.status == "no_entities_extracted":
             if self.reason is not None:
                 data["reason"] = self.reason
+        elif self.status == "source_integrity_error":
+            if self.error_type is not None:
+                data["errorType"] = self.error_type
+            if self.error_message is not None:
+                data["errorMessage"] = self.error_message
         return data
 
     def sort_key(self) -> tuple[str, str, str, str]:

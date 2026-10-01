@@ -22,6 +22,7 @@ from bit_crawler.normalized_export import (
     GENERATOR_VERSION,
     SNAPSHOT_KIND,
     SNAPSHOT_SCHEMA_VERSION,
+    SOURCE_INTEGRITY_POLICY_REVIEW,
     ConfigurationError,
     DuplicateEntityIdError,
     EvidenceInvariantError,
@@ -1082,3 +1083,450 @@ def test_transactional_rollback_on_publication_failure(
     assert (out / "normalized-snapshot-v2.json").read_bytes() == snap_bytes
     assert (out / "normalization-review.json").read_bytes() == rev_bytes
     assert (out / "normalization-summary.json").read_bytes() == sum_bytes
+
+
+# 22. CRAWL-025A: Default strict fails fatal on corrupt snapshot body
+def test_default_strict_corrupt_body_fatal(tmp_path: Path) -> None:
+    db_file = tmp_path / "test.db"
+    migrate(db_file)
+    conn = connect_database(db_file)
+
+    storage_root = tmp_path / "storage"
+    run_dir = storage_root / SAMPLE_RUN_ID
+    run_dir.mkdir(parents=True)
+
+    expected_sha = "20961a7e1b6bbfaededce9042e3b791005f00e7781fe10c56a17615bb681e113"
+    shard = expected_sha[:2]
+    html_dir = run_dir / "html" / shard
+    html_dir.mkdir(parents=True)
+    body_file = html_dir / f"{expected_sha}.html"
+    # Corrupt body (0 bytes or mismatched content)
+    body_file.write_bytes(b"")
+
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES ('https://bitmesra.ac.in/corrupt', 'https://bitmesra.ac.in/corrupt', "
+        "'https', 'bitmesra.ac.in', '/corrupt', '', 'page', 'fetched', 200, "
+        "'text/html; charset=utf-8', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (expected_sha,),
+    )
+    conn.close()
+
+    output_dir = tmp_path / "out"
+    config = NormalizedExportConfig(
+        db_path=str(db_file),
+        storage_root=str(storage_root),
+        run_id=SAMPLE_RUN_ID,
+        output_dir=str(output_dir),
+        generated_at=SAMPLE_GEN_AT,
+        evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+    )
+    assert config.source_integrity_policy == "strict"
+
+    exporter = NormalizedExporter(config)
+    with pytest.raises(
+        EvidenceInvariantError,
+        match="Failed to retrieve or verify snapshot body",
+    ):
+        exporter.export()
+
+    assert not (output_dir / "normalized-snapshot-v2.json").exists()
+    assert not (output_dir / "normalization-review.json").exists()
+    assert not (output_dir / "normalization-summary.json").exists()
+
+
+# 23. CRAWL-025A: Explicit review mode quarantines corrupt body into review sidecar
+def test_explicit_review_mode_corrupt_body_quarantined(tmp_path: Path) -> None:
+    db_file = tmp_path / "test.db"
+    migrate(db_file)
+    conn = connect_database(db_file)
+
+    storage_root = tmp_path / "storage"
+    store = SnapshotStore(storage_root, run_id=SAMPLE_RUN_ID)
+
+    # 1. Valid source
+    valid_url = "https://bitmesra.ac.in/valid-page"
+    valid_body = (
+        b"<!DOCTYPE html><html><head><title>Valid Page</title></head>"
+        b"<body><main>Valid content for BIT Mesra</main></body></html>"
+    )
+    valid_sha = hashlib.sha256(valid_body).hexdigest()
+    fetch_res = FetchResult(
+        requested_url=valid_url,
+        normalized_url=valid_url,
+        method="GET",
+        status_code=200,
+        response_url=valid_url,
+        headers=CaseInsensitiveMapping({"content-type": "text/html; charset=utf-8"}),
+        body=valid_body,
+        attempt_count=1,
+    )
+    store.store(
+        fetch_res,
+        fetched_at=datetime(2026, 9, 28, 12, 0, 0, tzinfo=UTC),
+        run_id=SAMPLE_RUN_ID,
+    )
+
+    # 2. Corrupt source
+    corrupt_url = "https://bitmesra.ac.in/corrupt-page"
+    corrupt_sha = "1efa867ad7b352b731c6b8bfcf6234f0e529cb0ab8d6040c64282f9a18b656d1"
+    shard = corrupt_sha[:2]
+    corrupt_dir = storage_root / SAMPLE_RUN_ID / "html" / shard
+    corrupt_dir.mkdir(parents=True, exist_ok=True)
+    corrupt_file = corrupt_dir / f"{corrupt_sha}.html"
+    corrupt_file.write_bytes(b"")  # 0 bytes, SHA does not match expected_sha
+
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES (?, ?, 'https', 'bitmesra.ac.in', '/valid-page', '', 'page', "
+        "'fetched', 200, 'text/html; charset=utf-8', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (valid_url, valid_url, valid_sha),
+    )
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES (?, ?, 'https', 'bitmesra.ac.in', '/corrupt-page', '', 'page', "
+        "'fetched', 200, 'text/html; charset=utf-8', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (corrupt_url, corrupt_url, corrupt_sha),
+    )
+    conn.close()
+
+    output_dir = tmp_path / "out"
+    config = NormalizedExportConfig(
+        db_path=str(db_file),
+        storage_root=str(storage_root),
+        run_id=SAMPLE_RUN_ID,
+        output_dir=str(output_dir),
+        generated_at=SAMPLE_GEN_AT,
+        evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+        source_integrity_policy=SOURCE_INTEGRITY_POLICY_REVIEW,
+    )
+
+    exporter = NormalizedExporter(config)
+    emitted = exporter.export()
+
+    assert len(emitted) == 3
+    assert (output_dir / "normalized-snapshot-v2.json").is_file()
+    assert (output_dir / "normalization-review.json").is_file()
+    assert (output_dir / "normalization-summary.json").is_file()
+
+    snap = json.loads(
+        (output_dir / "normalized-snapshot-v2.json").read_text(encoding="utf-8")
+    )
+    rev = json.loads(
+        (output_dir / "normalization-review.json").read_text(encoding="utf-8")
+    )
+    summary = json.loads(
+        (output_dir / "normalization-summary.json").read_text(encoding="utf-8")
+    )
+
+    # Valid entity appears in normalized snapshot
+    assert len(snap["entities"]["genericPages"]) == 1
+    valid_entity = snap["entities"]["genericPages"][0]
+    assert any(
+        item.get("sourceUrl") == valid_url
+        for item in valid_entity.get("provenance", [])
+    )
+
+    # Corrupt source produces no entity in any collection
+    for col_name in COLLECTION_NAMES:
+        for ent in snap["entities"][col_name]:
+            source_urls = {
+                item.get("sourceUrl")
+                for item in ent.get("provenance", [])
+                if isinstance(item, dict)
+            }
+            assert corrupt_url not in source_urls
+
+    # Review sidecar has exactly one source_integrity_error
+    assert len(rev["items"]) == 1
+    item = rev["items"][0]
+    assert item["status"] == "source_integrity_error"
+    assert item["sourceUrl"] == corrupt_url
+    assert item["sourceSnapshotId"] == corrupt_sha
+    assert item["sourceSha256"] == corrupt_sha
+    assert item["extractorId"] == "snapshot-integrity"
+    assert item["errorType"] == "SnapshotIntegrityError"
+    # errorMessage must NOT contain tmp_path or local absolute paths
+    assert str(tmp_path) not in item["errorMessage"]
+    assert "home" not in item["errorMessage"].lower()
+    assert "users" not in item["errorMessage"].lower()
+    assert "<path>" in item["errorMessage"]
+
+    # Summary counts
+    assert summary["sourceCounts"]["eligibleFetchedHtml"] == 2
+    assert summary["sourceCounts"]["successfulSources"] == 1
+    assert summary["sourceCounts"]["failedSources"] == 1
+    assert summary["sourceCounts"]["sourcesWithReviewItems"] == 1
+
+    assert summary["reviewStatusCounts"] == {
+        "review_required": 0,
+        "extraction_error": 0,
+        "no_entities_extracted": 0,
+        "source_integrity_error": 1,
+    }
+    assert summary["reviewReasonCounts"] == {
+        "source_integrity_error": 1,
+    }
+    # Corrupt source is not dispatched, so extractorCounts only counts the valid source.
+    assert summary["extractorCounts"] == {"generic-page": 1}
+
+
+# 24. CRAWL-025A: Explicit review mode catches FileNotFoundError similarly
+def test_explicit_review_mode_missing_body_quarantined(tmp_path: Path) -> None:
+    db_file = tmp_path / "test.db"
+    migrate(db_file)
+    conn = connect_database(db_file)
+
+    storage_root = tmp_path / "storage"
+    store = SnapshotStore(storage_root, run_id=SAMPLE_RUN_ID)
+
+    valid_url = "https://bitmesra.ac.in/valid-page"
+    valid_body = (
+        b"<!DOCTYPE html><html><head><title>Valid Page</title></head>"
+        b"<body><main>Valid content</main></body></html>"
+    )
+    valid_sha = hashlib.sha256(valid_body).hexdigest()
+    fetch_res = FetchResult(
+        requested_url=valid_url,
+        normalized_url=valid_url,
+        method="GET",
+        status_code=200,
+        response_url=valid_url,
+        headers=CaseInsensitiveMapping({"content-type": "text/html"}),
+        body=valid_body,
+        attempt_count=1,
+    )
+    store.store(
+        fetch_res,
+        fetched_at=datetime(2026, 9, 28, 12, 0, 0, tzinfo=UTC),
+        run_id=SAMPLE_RUN_ID,
+    )
+
+    missing_url = "https://bitmesra.ac.in/missing-page"
+    missing_sha = "10b39f4e4f18ff335082571ba0add82f1b06bb7f6f8eee007387e9814a19fb91"
+    # Deliberately do not create missing_sha body file
+
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES (?, ?, 'https', 'bitmesra.ac.in', '/valid-page', '', 'page', "
+        "'fetched', 200, 'text/html', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (valid_url, valid_url, valid_sha),
+    )
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES (?, ?, 'https', 'bitmesra.ac.in', '/missing-page', '', 'page', "
+        "'fetched', 200, 'text/html', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (missing_url, missing_url, missing_sha),
+    )
+    conn.close()
+
+    output_dir = tmp_path / "out"
+    config = NormalizedExportConfig(
+        db_path=str(db_file),
+        storage_root=str(storage_root),
+        run_id=SAMPLE_RUN_ID,
+        output_dir=str(output_dir),
+        generated_at=SAMPLE_GEN_AT,
+        evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+        source_integrity_policy=SOURCE_INTEGRITY_POLICY_REVIEW,
+    )
+
+    exporter = NormalizedExporter(config)
+    exporter.export()
+
+    rev = json.loads(
+        (output_dir / "normalization-review.json").read_text(encoding="utf-8")
+    )
+    summary = json.loads(
+        (output_dir / "normalization-summary.json").read_text(encoding="utf-8")
+    )
+
+    assert len(rev["items"]) == 1
+    assert rev["items"][0]["status"] == "source_integrity_error"
+    assert rev["items"][0]["errorType"] == "FileNotFoundError"
+    assert str(tmp_path) not in rev["items"][0]["errorMessage"]
+    assert "<path>" in rev["items"][0]["errorMessage"]
+
+    assert summary["sourceCounts"] == {
+        "eligibleFetchedHtml": 2,
+        "successfulSources": 1,
+        "failedSources": 1,
+        "sourcesWithReviewItems": 1,
+    }
+    assert summary["reviewStatusCounts"]["source_integrity_error"] == 1
+    assert summary["reviewReasonCounts"]["source_integrity_error"] == 1
+
+
+# 25. CRAWL-025A: Non-FileNotFound/SnapshotIntegrity errors remain fatal in review mode
+def test_non_integrity_errors_remain_fatal_in_review_mode(tmp_path: Path) -> None:
+    db_file = tmp_path / "test.db"
+    migrate(db_file)
+    conn = connect_database(db_file)
+
+    storage_root = tmp_path / "storage"
+    (storage_root / SAMPLE_RUN_ID).mkdir(parents=True)
+
+    # Insert row with invalid content_hash (non-canonical / invalid length)
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES ('https://bitmesra.ac.in/invalid-hash', "
+        "'https://bitmesra.ac.in/invalid-hash', "
+        "'https', 'bitmesra.ac.in', '/invalid-hash', '', 'page', 'fetched', 200, "
+        "'text/html; charset=utf-8', 'not-a-valid-hex-hash', "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)"
+    )
+    conn.close()
+
+    output_dir = tmp_path / "out"
+    config = NormalizedExportConfig(
+        db_path=str(db_file),
+        storage_root=str(storage_root),
+        run_id=SAMPLE_RUN_ID,
+        output_dir=str(output_dir),
+        generated_at=SAMPLE_GEN_AT,
+        evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+        source_integrity_policy=SOURCE_INTEGRITY_POLICY_REVIEW,
+    )
+
+    exporter = NormalizedExporter(config)
+    with pytest.raises(EvidenceInvariantError, match="missing or invalid content_hash"):
+        exporter.export()
+
+    # Invalid policy value rejected by configuration validation
+    with pytest.raises(ConfigurationError, match="Invalid source_integrity_policy"):
+        NormalizedExportConfig(
+            db_path=str(db_file),
+            storage_root=str(storage_root),
+            run_id=SAMPLE_RUN_ID,
+            output_dir=str(output_dir),
+            generated_at=SAMPLE_GEN_AT,
+            evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+            source_integrity_policy="invalid-policy",
+        )
+        NormalizedExporter(
+            NormalizedExportConfig(
+                db_path=str(db_file),
+                storage_root=str(storage_root),
+                run_id=SAMPLE_RUN_ID,
+                output_dir=str(output_dir),
+                generated_at=SAMPLE_GEN_AT,
+                evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+                source_integrity_policy="invalid-policy",
+            )
+        )
+
+
+# 26. CRAWL-025A: Review mode determinism produces byte-identical files
+def test_review_mode_export_determinism(tmp_path: Path) -> None:
+    db_file = tmp_path / "test.db"
+    migrate(db_file)
+    conn = connect_database(db_file)
+
+    storage_root = tmp_path / "storage"
+    store = SnapshotStore(storage_root, run_id=SAMPLE_RUN_ID)
+
+    valid_url = "https://bitmesra.ac.in/content/about"
+    valid_body = b"<!DOCTYPE html><html><body>About BIT</body></html>"
+    valid_sha = hashlib.sha256(valid_body).hexdigest()
+    fetch_res = FetchResult(
+        requested_url=valid_url,
+        normalized_url=valid_url,
+        method="GET",
+        status_code=200,
+        response_url=valid_url,
+        headers=CaseInsensitiveMapping({"content-type": "text/html"}),
+        body=valid_body,
+        attempt_count=1,
+    )
+    store.store(
+        fetch_res,
+        fetched_at=datetime(2026, 9, 28, 12, 0, 0, tzinfo=UTC),
+        run_id=SAMPLE_RUN_ID,
+    )
+
+    corrupt_url = "https://bitmesra.ac.in/admission/content/1/27"
+    corrupt_sha = "20961a7e1b6bbfaededce9042e3b791005f00e7781fe10c56a17615bb681e113"
+    shard = corrupt_sha[:2]
+    corrupt_dir = storage_root / SAMPLE_RUN_ID / "html" / shard
+    corrupt_dir.mkdir(parents=True, exist_ok=True)
+    (corrupt_dir / f"{corrupt_sha}.html").write_bytes(b"")
+
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES (?, ?, 'https', 'bitmesra.ac.in', '/content/about', '', 'page', "
+        "'fetched', 200, 'text/html', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (valid_url, valid_url, valid_sha),
+    )
+    conn.execute(
+        "INSERT INTO urls ("
+        "raw_url, normalized_url, scheme, host, path, query, classification, "
+        "crawl_state, http_status, content_type, content_hash, "
+        "first_seen_at, last_seen_at, fetched_at, fetch_count"
+        ") VALUES (?, ?, 'https', 'bitmesra.ac.in', "
+        "'/admission/content/1/27', '', 'page', "
+        "'fetched', 200, 'text/html', ?, "
+        "'2026-09-28T00:00:00Z', '2026-09-28T00:00:00Z', '2026-09-28T12:00:00Z', 1)",
+        (corrupt_url, corrupt_url, corrupt_sha),
+    )
+    conn.close()
+
+    out1 = tmp_path / "out1"
+    out2 = tmp_path / "out2"
+
+    cfg1 = NormalizedExportConfig(
+        db_path=str(db_file),
+        storage_root=str(storage_root),
+        run_id=SAMPLE_RUN_ID,
+        output_dir=str(out1),
+        generated_at=SAMPLE_GEN_AT,
+        evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+        source_integrity_policy=SOURCE_INTEGRITY_POLICY_REVIEW,
+    )
+    cfg2 = NormalizedExportConfig(
+        db_path=str(db_file),
+        storage_root=str(storage_root),
+        run_id=SAMPLE_RUN_ID,
+        output_dir=str(out2),
+        generated_at=SAMPLE_GEN_AT,
+        evidence_manifest_sha256=SAMPLE_MANIFEST_SHA,
+        source_integrity_policy=SOURCE_INTEGRITY_POLICY_REVIEW,
+    )
+
+    NormalizedExporter(cfg1).export()
+    NormalizedExporter(cfg2).export()
+
+    for name in [
+        "normalized-snapshot-v2.json",
+        "normalization-review.json",
+        "normalization-summary.json",
+    ]:
+        bytes1 = (out1 / name).read_bytes()
+        bytes2 = (out2 / name).read_bytes()
+        assert bytes1 == bytes2, f"File {name} differs between review-mode runs"

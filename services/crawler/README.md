@@ -942,5 +942,9 @@ pytest
       [--overwrite]
     ```
     Live crawling flags (`--live`) are rejected.
+  - Source-integrity policy (CRAWL-025A):
+    - Default source-integrity policy is strict and remains fail-closed: a missing or hash-corrupt immutable snapshot body aborts publication.
+    - Explicit review policy quarantines only missing/corrupt immutable snapshot bodies into normalization-review.json as source_integrity_error; no entity is emitted from damaged evidence.
+    - Review mode never treats damaged evidence as valid content and does not claim parity. Completeness work should prefer an explicitly provenance-linked recovered/derived evidence set when a public source can be safely re-observed.
   - Note: CRAWL-026 (parity report and comparison) is the subsequent ticket and is not implemented as part of CRAWL-025.
 

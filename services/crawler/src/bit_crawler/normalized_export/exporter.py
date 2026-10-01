@@ -34,10 +34,16 @@ from bit_crawler.normalized_export.models import (
     GENERATOR_VERSION,
     SNAPSHOT_KIND,
     SNAPSHOT_SCHEMA_VERSION,
+    SOURCE_INTEGRITY_POLICY_STRICT,
+    VALID_SOURCE_INTEGRITY_POLICIES,
     NormalizedExportConfig,
     ReviewItem,
 )
-from bit_crawler.snapshots.store import RUN_ID_PATTERN, SnapshotStore
+from bit_crawler.snapshots.store import (
+    RUN_ID_PATTERN,
+    SnapshotIntegrityError,
+    SnapshotStore,
+)
 
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
@@ -80,9 +86,12 @@ def sanitize_error_message(msg: str, forbidden_strings: list[str] | None = None)
     if forbidden_strings:
         for s in forbidden_strings:
             if s:
-                first_line = first_line.replace(s, "<redacted>")
+                first_line = first_line.replace(s, "<path>")
     first_line = re.sub(r"[A-Za-z]:\\[^\s'\"]+", "<path>", first_line)
-    first_line = re.sub(r"/(home|tmp|usr|var|etc|opt)/[^\s'\"]+", "<path>", first_line)
+    first_line = re.sub(
+        r"/(?:home|tmp|usr|var|etc|opt|private)/[^\s'\"]+", "<path>", first_line
+    )
+    first_line = re.sub(r"<path>[/\\].*", "<path>", first_line)
     return first_line[:300]
 
 
@@ -103,6 +112,13 @@ class NormalizedExporter:
         self.dispatcher = ExtractorDispatcher()
 
     def _validate_config(self) -> None:
+        if self.config.source_integrity_policy not in VALID_SOURCE_INTEGRITY_POLICIES:
+            policy = self.config.source_integrity_policy
+            raise ConfigurationError(
+                f"Invalid source_integrity_policy: {policy!r}. "
+                f"Must be one of {sorted(VALID_SOURCE_INTEGRITY_POLICIES)!r}."
+            )
+
         db_path = Path(self.config.db_path)
         if not db_path.exists():
             raise ConfigurationError(f"Database path does not exist: {db_path}")
@@ -222,11 +238,34 @@ class NormalizedExporter:
                 # Retrieve raw bytes through SnapshotStore
                 try:
                     raw_bytes = store.get_body(content_hash, run_id=self.config.run_id)
-                except Exception as exc:
-                    raise EvidenceInvariantError(
-                        f"Failed to retrieve or verify snapshot body for row {url_id} "
-                        f"hash {content_hash}: {exc}"
-                    ) from exc
+                except (FileNotFoundError, SnapshotIntegrityError) as exc:
+                    if (
+                        self.config.source_integrity_policy
+                        == SOURCE_INTEGRITY_POLICY_STRICT
+                    ):
+                        message = (
+                            "Failed to retrieve or verify snapshot body for "
+                            f"row {url_id} hash {content_hash}: {exc}"
+                        )
+                        raise EvidenceInvariantError(message) from exc
+                    review_items.append(
+                        ReviewItem(
+                            source_url=normalized_url,
+                            source_snapshot_id=content_hash,
+                            source_sha256=content_hash,
+                            extractor_id="snapshot-integrity",
+                            status="source_integrity_error",
+                            error_type=type(exc).__name__,
+                            error_message=sanitize_error_message(
+                                str(exc), forbidden_redact_strings
+                            ),
+                        )
+                    )
+                    failed_sources += 1
+                    review_reason_counts["source_integrity_error"] = (
+                        review_reason_counts.get("source_integrity_error", 0) + 1
+                    )
+                    continue
 
                 # Dispatch
                 target = self.dispatcher.resolve(normalized_url)
@@ -456,6 +495,9 @@ class NormalizedExporter:
             ),
             "no_entities_extracted": sum(
                 1 for it in sorted_review_items if it.status == "no_entities_extracted"
+            ),
+            "source_integrity_error": sum(
+                1 for it in sorted_review_items if it.status == "source_integrity_error"
             ),
         }
         sources_with_review = len({it.source_url for it in sorted_review_items})
