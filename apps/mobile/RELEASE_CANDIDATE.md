@@ -5,6 +5,7 @@ This document defines the owner-test Android build for the BIT Mesra public-info
 ## Build identity
 
 - Release candidate: `MOB-012-RC1`
+- Owner-test APK architecture: `arm64-v8a` (modern physical Android phones)
 - App name: `BIT Mesra Modernization Prototype`
 - Android package: `com.deveshwarnaskar.bitmesraprototype`
 - Version name: `0.1.0`
@@ -64,7 +65,7 @@ This is a build-time release guard.
 
 After a successful `Mobile Android Release Candidate` GitHub Actions run:
 
-1. Download the `bit-mesra-mobile-MOB-012-RC1` artifact.
+1. Download the `bit-mesra-mobile-MOB-012-RC1-arm64-v8a` artifact.
 2. Extract the ZIP.
 3. Copy the `.apk` to the Android phone.
 4. Open the APK from the phone's file manager.
@@ -73,6 +74,8 @@ After a successful `Mobile Android Release Candidate` GitHub Actions run:
 7. Verify the app title and unofficial-prototype disclosure before testing.
 
 If an older prototype APK with the same package but a different signing key is installed, uninstall the older test build first.
+
+The RC APK is intentionally ARM64-only to keep the owner-test native build bounded and fast. It is intended for a modern physical Android phone; x86/x86_64 emulators and legacy 32-bit ARM devices require a separate build variant.
 
 ## Owner-test checklist
 
