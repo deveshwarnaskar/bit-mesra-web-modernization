@@ -305,6 +305,48 @@ def build_parser() -> argparse.ArgumentParser:
         help="Allow replacing the generated ledger output file.",
     )
 
+    # 7. migration-parity subcommand (CRAWL-026)
+    parity_parser = subparsers.add_parser(
+        "migration-parity",
+        help="Compare crawler inventory, normalized snapshot, and migration ledger.",
+    )
+    parity_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to the frozen/read-only crawler SQLite database.",
+    )
+    parity_parser.add_argument(
+        "--snapshot",
+        type=Path,
+        required=True,
+        help="Path to normalized-snapshot-v2.json.",
+    )
+    parity_parser.add_argument(
+        "--ledger",
+        type=Path,
+        required=True,
+        help="Path to CONTRACT-004 migration-ledger JSON.",
+    )
+    parity_parser.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="Target migration-parity-report JSON path.",
+    )
+    parity_parser.add_argument(
+        "--generated-at",
+        type=str,
+        required=True,
+        help="Explicit timezone-aware ISO-8601 report generation timestamp.",
+    )
+    parity_parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        default=False,
+        help="Allow replacing the parity report output file.",
+    )
+
     return parser
 
 
@@ -531,6 +573,39 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         except MigrationLedgerError as exc:
             sys.stderr.write(f"Migration ledger error: {exc}\n")
+            return 1
+
+    elif args.subcommand == "migration-parity":
+        from bit_crawler.parity import (
+            MigrationParityReporter,
+            ParityReportConfig,
+            ParityReportError,
+        )
+        from bit_crawler.parity.generator import RESULT_PASS as PARITY_RESULT_PASS
+
+        config = ParityReportConfig(
+            db_path=args.db,
+            normalized_snapshot_path=args.snapshot,
+            migration_ledger_path=args.ledger,
+            output_path=args.output,
+            generated_at=args.generated_at,
+            overwrite=args.overwrite,
+        )
+        try:
+            reporter = MigrationParityReporter(config)
+            report = reporter.generate()
+            output = reporter.write(report)
+            sys.stdout.write(
+                f"Migration parity report written to {output}\n"
+                f"Result: {report['result']}\n"
+                f"Coverage: {report['coverageStatus']}\n"
+                f"Unresolved REVIEW records: "
+                f"{report['counts']['unresolvedReviewRecords']}\n"
+            )
+            sys.stdout.flush()
+            return 0 if report["result"] == PARITY_RESULT_PASS else 3
+        except ParityReportError as exc:
+            sys.stderr.write(f"Migration parity error: {exc}\n")
             return 1
 
     elif args.subcommand == "export-normalized":
