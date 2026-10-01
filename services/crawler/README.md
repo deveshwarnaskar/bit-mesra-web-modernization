@@ -889,6 +889,34 @@ Example:
 
     bit-crawler generate-migration-ledger       --db <crawler.db>       --snapshot <normalized-snapshot-v2.json>       --output <migration-ledger.json>       --generated-at <timezone-aware-ISO8601>
 
+## Gate-6 migration parity report (CRAWL-026)
+
+The `migration-parity` command performs a deterministic, strictly read-only
+comparison of the crawler inventory, normalized snapshot, and CONTRACT-004
+migration ledger.
+
+- Every in-scope legacy URL must have exactly one ledger identity; REVIEW counts
+  as covered but remains visibly unresolved.
+- Missing, unexpected, or duplicate ledger URLs are reported explicitly.
+- Snapshot and ledger source-evidence identities must match.
+- MIGRATE entity references must resolve to normalized entities and agree with
+  entity provenance.
+- Every normalized entity must link back to at least one migration-ledger source.
+- The report emits action counts, unresolved REVIEW counts, explicit
+  discrepancies, and machine-readable PASS/FAIL checks.
+- PASS may be `COMPLETE_WITH_REVIEW`; this proves mechanical coverage, not
+  editorial approval of unresolved migration decisions.
+- The crawler database is opened read-only and no network activity occurs.
+
+Example:
+
+    bit-crawler migration-parity \
+      --db <crawler.db> \
+      --snapshot <normalized-snapshot-v2.json> \
+      --ledger <migration-ledger.json> \
+      --output <migration-parity-report.json> \
+      --generated-at <timezone-aware-ISO8601>
+
 ## Notes
 
 - Runtime dependencies `httpx`, `beautifulsoup4`, `lxml`, and `pydantic` are declared.
@@ -970,5 +998,5 @@ Example:
     - Default source-integrity policy is strict and remains fail-closed: a missing or hash-corrupt immutable snapshot body aborts publication.
     - Explicit review policy quarantines only missing/corrupt immutable snapshot bodies into normalization-review.json as source_integrity_error; no entity is emitted from damaged evidence.
     - Review mode never treats damaged evidence as valid content and does not claim parity. Completeness work should prefer an explicitly provenance-linked recovered/derived evidence set when a public source can be safely re-observed.
-  - Note: CRAWL-026 (parity report and comparison) is the subsequent ticket and is not implemented as part of CRAWL-025.
+  - CRAWL-026 consumes the normalized snapshot and migration ledger through the separate `migration-parity` command described above.
 
