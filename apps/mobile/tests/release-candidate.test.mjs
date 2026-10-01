@@ -55,11 +55,12 @@ test("3. RC workflow builds Android 36 release APK and verifies it", () => {
     '"build-tools;36.0.0"',
     "expo prebuild --platform android --clean --no-install",
     ":app:assembleRelease",
+    "-PreactNativeArchitectures=arm64-v8a",
     "apksigner",
     "aapt",
     "sha256sum",
     "actions/upload-artifact@v4",
-    "bit-mesra-mobile-MOB-012-RC1",
+    "bit-mesra-mobile-MOB-012-RC1-arm64-v8a",
   ]) {
     assert.ok(workflow.includes(expected), expected);
   }
@@ -101,4 +102,5 @@ test("7. RC documentation discloses prototype signing and install scope", () => 
   assert.ok(releaseDoc.includes("not** Play Store production signing"));
   assert.ok(releaseDoc.includes("Owner-test checklist"));
   assert.ok(releaseDoc.includes("MOB-012-RC1"));
+  assert.ok(releaseDoc.includes("arm64-v8a"));
 });
