@@ -184,7 +184,10 @@ jobs:
               )
           )
           print("Effective APK permissions:", permissions)
-          expected = ["android.permission.INTERNET"]
+          expected = sorted([
+              "android.permission.INTERNET",
+              "com.deveshwarnaskar.bitmesraprototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+          ])
           if permissions != expected:
               raise SystemExit(
                   "Unexpected effective APK permissions: " + repr(permissions)

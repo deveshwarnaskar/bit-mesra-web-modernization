@@ -55,9 +55,15 @@ The workflow records:
 
 The Expo configuration explicitly blocks storage, overlay, and vibration permissions that are not required by this public-information prototype.
 
-The RC workflow fails if the generated main Android manifest requests anything other than:
+The RC workflow requires the generated source manifest to actively request only:
 
 - `android.permission.INTERNET`
+
+The final merged APK is additionally allowed the package-scoped AndroidX receiver permission:
+
+- `com.deveshwarnaskar.bitmesraprototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+
+That second entry is an app-defined receiver-isolation permission, not a protected device capability. The verifier rejects any other effective APK permission.
 
 This is a build-time release guard.
 

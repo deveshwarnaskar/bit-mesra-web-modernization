@@ -72,6 +72,11 @@ test("4. RC workflow enforces source and final-APK permission boundaries", () =>
     workflow.includes("Unexpected active source-manifest permissions")
   );
   assert.ok(workflow.includes("Unexpected effective APK permissions"));
+  assert.ok(
+    workflow.includes(
+      "com.deveshwarnaskar.bitmesraprototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    )
+  );
   assert.ok(workflow.includes("dump permissions"));
   assert.ok(workflow.includes("android/app/src/main/AndroidManifest.xml"));
   assert.ok(workflow.includes("tools_node"));
