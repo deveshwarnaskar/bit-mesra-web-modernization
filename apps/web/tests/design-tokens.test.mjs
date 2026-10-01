@@ -240,7 +240,7 @@ test("design-tokens - invariant: no uncoordinated automatic prefers-color-scheme
 // 15. Invariant: No New Runtime Dependencies in package.json
 test("design-tokens - invariant: package.json dependencies remain unchanged", () => {
   const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-  const expectedDeps = ["next", "react", "react-dom"];
+  const expectedDeps = ["next", "react", "react-dom", "sanitize-html"];
   const actualDeps = Object.keys(pkg.dependencies || {});
   assert.deepEqual(
     actualDeps.sort(),

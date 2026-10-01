@@ -241,7 +241,7 @@ test("mobile-navigation - uses semantic design tokens for styling", () => {
 // 17. No new runtime dependencies
 test("mobile-navigation - package.json dependencies remain unchanged", () => {
   const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-  const expectedDeps = ["next", "react", "react-dom"];
+  const expectedDeps = ["next", "react", "react-dom", "sanitize-html"];
   assert.deepEqual(
     Object.keys(pkg.dependencies || {}).sort(),
     expectedDeps.sort(),

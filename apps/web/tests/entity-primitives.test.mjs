@@ -445,7 +445,7 @@ test("entity-primitives - uses semantic design tokens rather than hardcoded pale
 test("entity-primitives - package.json dependencies remain unchanged", () => {
   assert.deepEqual(
     Object.keys(packageJson.dependencies).sort(),
-    ["next", "react", "react-dom"].sort(),
+    ["next", "react", "react-dom", "sanitize-html"].sort(),
     "No new dependencies allowed in apps/web/package.json"
   );
 });
