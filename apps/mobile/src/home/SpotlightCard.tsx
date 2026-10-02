@@ -21,25 +21,28 @@ export function SpotlightCard({
 }: SpotlightCardProps) {
   const cardContent = (
     <View style={styles.card}>
+      <View style={styles.topGlow} aria-hidden={true} />
       <View style={styles.headerRow}>
-        {eyebrow && <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>}
-        {badge && (
+        {eyebrow ? (
+          <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>
+        ) : null}
+        {badge ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{badge}</Text>
           </View>
-        )}
+        ) : null}
       </View>
       <Text style={styles.title}>{title}</Text>
-      {summary && (
+      {summary ? (
         <Text style={styles.summary} numberOfLines={3}>
           {summary}
         </Text>
-      )}
-      {routePath && routeLabel && (
+      ) : null}
+      {routePath && routeLabel ? (
         <View style={styles.actionRow}>
-          <Text style={styles.actionText}>{routeLabel} →</Text>
+          <Text style={styles.actionText}>{routeLabel} ↗</Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
 
@@ -48,7 +51,12 @@ export function SpotlightCard({
       <Link href={routePath as Href} asChild accessibilityRole="link">
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={`${eyebrow ? `${eyebrow}: ` : ""}${title}. ${routeLabel || "View section"}`}
+          accessibilityLabel={
+            (eyebrow ? eyebrow + ": " : "") +
+            title +
+            ". " +
+            (routeLabel || "View section")
+          }
           style={({ pressed }) => [pressed && styles.pressed]}
         >
           {cardContent}
@@ -62,47 +70,65 @@ export function SpotlightCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: theme.home.panel,
+    borderColor: theme.home.hairline,
     borderWidth: 1,
-    borderRadius: theme.radii.lg,
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
+    borderRadius: theme.radii.xl,
+    padding: theme.spacing.lg,
+    gap: theme.spacing.sm,
+    overflow: "hidden",
+  },
+  topGlow: {
+    position: "absolute",
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: theme.home.cyanSoft,
+    right: -50,
+    top: -70,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.8,
+    transform: [{ scale: 0.99 }],
   },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: theme.spacing.sm,
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.colors.textMuted,
-    fontSize: 11,
+    color: theme.home.cyan,
+    fontSize: 10,
+    flexShrink: 1,
   },
   badge: {
-    backgroundColor: theme.colors.statusNoticeBg,
-    borderRadius: theme.radii.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    backgroundColor: "rgba(91,124,255,0.16)",
+    borderRadius: theme.radii.pill,
+    borderWidth: 1,
+    borderColor: theme.home.hairline,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    maxWidth: "48%",
   },
   badgeText: {
     ...theme.typography.caption,
-    fontSize: 11,
-    color: theme.colors.statusNoticeText,
+    fontSize: 10,
+    color: theme.home.electricBright,
     fontWeight: "600",
   },
   title: {
     ...theme.typography.cardTitle,
-    color: theme.colors.heading,
+    color: theme.home.text,
+    fontSize: 19,
+    lineHeight: 25,
   },
   summary: {
     ...theme.typography.body,
     fontSize: 14,
-    lineHeight: 20,
-    color: theme.colors.textMuted,
+    lineHeight: 21,
+    color: theme.home.textMuted,
   },
   actionRow: {
     marginTop: theme.spacing.xs,
@@ -110,7 +136,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     ...theme.typography.caption,
-    color: theme.colors.accent,
-    fontWeight: "600",
+    color: theme.home.cyan,
+    fontWeight: "700",
   },
 });
