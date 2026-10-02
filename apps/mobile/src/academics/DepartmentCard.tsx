@@ -54,17 +54,17 @@ export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "#0D1824",
+    borderColor: "rgba(110, 137, 159, 0.18)",
     borderWidth: 1,
-    borderRadius: theme.radii.lg,
+    borderRadius: 18,
     padding: theme.spacing.md,
     gap: theme.spacing.xs,
     minHeight: 64,
   },
   pressed: {
     opacity: 0.85,
-    borderColor: theme.colors.borderStrong,
+    borderColor: "#55DEFA",
   },
   headerRow: {
     flexDirection: "row",
@@ -74,11 +74,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: theme.colors.heading,
+    color: "#F4F7FA",
     flex: 1,
   },
   codeBadge: {
-    backgroundColor: theme.colors.statusNoticeBg,
+    backgroundColor: "rgba(80, 221, 251, 0.10)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -86,22 +86,22 @@ const styles = StyleSheet.create({
   codeText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: theme.colors.statusNoticeText,
+    color: "#55DEFA",
     fontWeight: "700",
   },
   locationText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
   },
   summaryText: {
     ...theme.typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: theme.colors.text,
+    color: "#C7D2DC",
   },
   previewText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
     lineHeight: 18,
   },
   footerRow: {
@@ -112,12 +112,12 @@ const styles = StyleSheet.create({
   },
   metaText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
     fontWeight: "500",
   },
   actionText: {
     ...theme.typography.caption,
-    color: theme.colors.accent,
+    color: "#55DEFA",
     fontWeight: "600",
   },
 });

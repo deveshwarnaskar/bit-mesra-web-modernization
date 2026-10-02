@@ -26,14 +26,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.colors.accent,
+    color: "#55DEFA",
   },
   title: {
     ...theme.typography.title,
-    color: theme.colors.heading,
+    color: "#F4F7FA",
   },
   description: {
     ...theme.typography.body,
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
   },
 });

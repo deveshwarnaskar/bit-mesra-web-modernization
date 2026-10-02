@@ -2,7 +2,6 @@ import { router, usePathname } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { openOfficialErp } from "../config/externalLinks";
-import { theme } from "../theme";
 
 const TABS = [
   { label: "Home", path: "/", icon: "⌂", kind: "route" },
@@ -18,7 +17,7 @@ export function AppDock() {
   return (
     <SafeAreaView edges={["bottom"]} style={styles.safeDock}>
       <View style={styles.dock}>
-        {TABS.map((item, index) => {
+        {TABS.map((item) => {
           const isErp = item.kind === "erp";
           const active = item.path ? pathname === item.path : false;
 

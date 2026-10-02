@@ -186,11 +186,11 @@ export default function AcademicsScreen() {
             accessibilityLabel="Return to home screen"
             style={styles.backButton}
           >
-            <Text style={styles.backButtonText}>← Return to Home</Text>
+            <Text style={styles.backButtonText}>Home</Text>
           </Pressable>
         </Link>
       </ScrollView>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </SafeAreaView>
   );
 }
@@ -198,7 +198,7 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: "#050A12",
   },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
@@ -213,8 +213,8 @@ const styles = StyleSheet.create({
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "#0C1723",
+    borderColor: "rgba(110, 137, 159, 0.18)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: 4,
@@ -229,18 +229,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "#112233",
+    borderColor: "rgba(110, 137, 159, 0.18)",
     borderWidth: 1,
   },
   segmentedButtonText: {
     ...theme.typography.body,
     fontSize: 14,
     fontWeight: "600",
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
   },
   segmentedButtonTextActive: {
-    color: theme.colors.accent,
+    color: "#55DEFA",
   },
   pressed: {
     opacity: 0.85,
@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "#0C1723",
+    borderColor: "rgba(110, 137, 159, 0.18)",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -263,6 +263,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: theme.colors.accent,
+    color: "#55DEFA",
   },
 });

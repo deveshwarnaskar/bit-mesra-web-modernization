@@ -8,9 +8,9 @@ export interface AcademicsHeaderProps {
 }
 
 export function AcademicsHeader({
-  title = "Academics",
-  eyebrow = "Public Academic Catalog",
-  description = "Browse source-backed academic departments, degree programmes, and public curricula information.",
+  title = "Study at BIT",
+  eyebrow = "Departments",
+  description = "Browse departments, programmes and source-backed academic information.",
 }: AcademicsHeaderProps) {
   return (
     <View style={styles.container}>
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   disclosureBox: {
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "#0B1621",
+    borderColor: "rgba(110, 137, 159, 0.16)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
   disclosureTitle: {
     ...theme.typography.caption,
     fontWeight: "700",
-    color: theme.colors.heading,
+    color: "#F4F7FA",
     letterSpacing: 0.8,
   },
   disclosureText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
     lineHeight: 18,
   },
   headerBox: {
@@ -68,14 +68,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.colors.accent,
+    color: "#55DEFA",
   },
   title: {
     ...theme.typography.title,
-    color: theme.colors.heading,
+    color: "#F4F7FA",
   },
   description: {
     ...theme.typography.body,
-    color: theme.colors.textMuted,
+    color: "#8FA3B6",
   },
 });

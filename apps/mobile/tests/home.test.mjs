@@ -269,20 +269,21 @@ test("10. quick actions are derived from PUBLIC_ROUTES and include required path
   }
 });
 
-// 11. all PUBLIC_ROUTES remain reachable through the persistent More sheet
-test("11. all PUBLIC_ROUTES remain reachable through the persistent app dock", () => {
+// 11. ERP-first persistent dock exposes the five intentional primary actions
+test("11. ERP-first app dock exposes Home, Departments, ERP, Faculty, and Updates only", () => {
   const dockSource = fs.readFileSync(
     path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  assert.ok(
-    dockSource.includes("PUBLIC_ROUTES"),
-    "AppDock.tsx must derive the More sheet from PUBLIC_ROUTES"
-  );
-  assert.ok(
-    dockSource.includes("moreRoutes.map"),
-    "AppDock.tsx must render the remaining public destinations in the More sheet"
-  );
+  for (const label of ["Home", "Departments", "ERP", "Faculty", "Updates"]) {
+    assert.ok(
+      dockSource.includes('label: "' + label + '"'),
+      "AppDock must include " + label
+    );
+  }
+  assert.ok(!dockSource.includes('label: "Search"'), "Search must not be a primary tab");
+  assert.ok(!dockSource.includes('label: "More"'), "More must not be a primary tab");
+  assert.ok(dockSource.includes("openOfficialErp"), "ERP tab must use guarded official ERP handoff");
 });
 
 // 12. home includes fixture/prototype status/provenance cue
@@ -296,8 +297,8 @@ test("12. home includes fixture/prototype status/provenance cue", () => {
     "app/index.tsx must render UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE"
   );
   assert.ok(
-    homeSource.includes("<TrustStrip"),
-    "app/index.tsx must render TrustStrip provenance cue"
+    homeSource.includes("snapshotMetadata.snapshotVersion"),
+    "app/index.tsx must render compact real-snapshot provenance"
   );
 });
 

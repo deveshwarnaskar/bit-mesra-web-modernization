@@ -170,41 +170,33 @@ test("6. no protected or private system routes exist in registry or app director
   }
 });
 
-// 7. home uses Link from expo-router
-test("7. home screen imports and uses Link from expo-router", () => {
-  const homeContent = fs.readFileSync(
-    path.join(mobileRoot, "app/index.tsx"),
-    "utf8"
-  );
-  assert.ok(
-    homeContent.includes('from "expo-router"') || homeContent.includes("from 'expo-router'"),
-    "app/index.tsx must import from expo-router"
-  );
-  assert.ok(homeContent.includes("<Link"), "app/index.tsx must render <Link> component");
-});
-
-// 8. persistent app dock renders navigation from the public route registry
-test("8. persistent app dock renders navigation from the public route registry", () => {
+// 7. root layout renders the persistent ERP-first app dock
+test("7. root layout renders the persistent ERP-first AppDock", () => {
   const layoutContent = fs.readFileSync(
     path.join(mobileRoot, "app/_layout.tsx"),
     "utf8"
   );
+  assert.ok(
+    layoutContent.includes("<AppDock"),
+    "root layout must render AppDock"
+  );
+});
+
+// 8. ERP-first app dock has exact primary destinations and guarded ERP handoff
+test("8. app dock exposes the intentional five primary actions", () => {
   const dockContent = fs.readFileSync(
     path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  assert.ok(
-    layoutContent.includes("<AppDock"),
-    "root layout must render the persistent AppDock"
-  );
-  assert.ok(
-    dockContent.includes("PUBLIC_ROUTES"),
-    "AppDock.tsx must reference PUBLIC_ROUTES"
-  );
-  assert.ok(
-    dockContent.includes("moreRoutes.map"),
-    "AppDock.tsx must map remaining public destinations into More"
-  );
+  for (const label of ["Home", "Departments", "ERP", "Faculty", "Updates"]) {
+    assert.ok(
+      dockContent.includes('label: "' + label + '"'),
+      "missing primary tab " + label
+    );
+  }
+  assert.ok(!dockContent.includes('label: "Search"'));
+  assert.ok(!dockContent.includes('label: "More"'));
+  assert.ok(dockContent.includes("openOfficialErp"));
 });
 
 // 9. route shell component uses accessibilityRole="header"
