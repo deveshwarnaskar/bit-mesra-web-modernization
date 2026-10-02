@@ -183,19 +183,27 @@ test("7. home screen imports and uses Link from expo-router", () => {
   assert.ok(homeContent.includes("<Link"), "app/index.tsx must render <Link> component");
 });
 
-// 8. home renders navigation from public route registry rather than duplicate hard-coded list
-test("8. home renders navigation from public route registry rather than duplicate list", () => {
-  const homeContent = fs.readFileSync(
-    path.join(mobileRoot, "app/index.tsx"),
+// 8. persistent app dock renders navigation from the public route registry
+test("8. persistent app dock renders navigation from the public route registry", () => {
+  const layoutContent = fs.readFileSync(
+    path.join(mobileRoot, "app/_layout.tsx"),
+    "utf8"
+  );
+  const dockContent = fs.readFileSync(
+    path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
   assert.ok(
-    homeContent.includes("PUBLIC_ROUTES"),
-    "app/index.tsx must reference PUBLIC_ROUTES from route registry"
+    layoutContent.includes("<AppDock"),
+    "root layout must render the persistent AppDock"
   );
   assert.ok(
-    homeContent.includes(".map("),
-    "app/index.tsx must map over public route registry"
+    dockContent.includes("PUBLIC_ROUTES"),
+    "AppDock.tsx must reference PUBLIC_ROUTES"
+  );
+  assert.ok(
+    dockContent.includes("moreRoutes.map"),
+    "AppDock.tsx must map remaining public destinations into More"
   );
 });
 
