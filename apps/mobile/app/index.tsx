@@ -197,6 +197,13 @@ export default function HomeScreen() {
             generatedAt={viewModel.snapshotGeneratedAt}
           />
 
+          <View style={styles.boundaryNote}>
+            <View style={styles.boundaryDot} />
+            <Text style={styles.boundaryText}>
+              No private student or staff systems are included; protected and private systems remain external.
+            </Text>
+          </View>
+
           <HomeSection
             eyebrow="FULL DIRECTORY"
             title="Every public section."
@@ -260,6 +267,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xl,
     gap: 52,
+  },
+  boundaryNote: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    borderRadius: theme.radii.lg,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: 12,
+    backgroundColor: "rgba(16, 29, 54, 0.56)",
+    borderWidth: 1,
+    borderColor: theme.home.hairline,
+  },
+  boundaryDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginTop: 6,
+    backgroundColor: theme.home.success,
+  },
+  boundaryText: {
+    ...theme.typography.caption,
+    flex: 1,
+    color: theme.home.textMuted,
   },
   routeGrid: {
     flexDirection: "row",
