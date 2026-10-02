@@ -190,7 +190,7 @@ export default function AcademicsScreen() {
           </Pressable>
         </Link>
       </ScrollView>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </SafeAreaView>
   );
 }
@@ -198,7 +198,7 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#050A12",
+    backgroundColor: "#F6F1E8",
   },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
@@ -213,8 +213,8 @@ const styles = StyleSheet.create({
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: "#0C1723",
-    borderColor: "rgba(110, 137, 159, 0.18)",
+    backgroundColor: "#FFFDF9",
+    borderColor: "#DED3C5",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: 4,
@@ -229,18 +229,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: "#112233",
-    borderColor: "rgba(110, 137, 159, 0.18)",
+    backgroundColor: "#F3E8E2",
+    borderColor: "#DED3C5",
     borderWidth: 1,
   },
   segmentedButtonText: {
     ...theme.typography.body,
     fontSize: 14,
     fontWeight: "600",
-    color: "#8FA3B6",
+    color: "#5B6670",
   },
   segmentedButtonTextActive: {
-    color: "#55DEFA",
+    color: "#7A2635",
   },
   pressed: {
     opacity: 0.85,
@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: "#0C1723",
-    borderColor: "rgba(110, 137, 159, 0.18)",
+    backgroundColor: "#FFFDF9",
+    borderColor: "#DED3C5",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -263,6 +263,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#55DEFA",
+    color: "#7A2635",
   },
 });
