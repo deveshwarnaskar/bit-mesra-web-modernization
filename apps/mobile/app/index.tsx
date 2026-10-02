@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
+  Image,
   ImageBackground,
   Pressable,
   ScrollView,
@@ -11,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import BIT_EMBLEM from "../assets/bit-emblem.png";
 import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
 import { openOfficialErp } from "../src/config/externalLinks";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
@@ -75,7 +77,7 @@ export default function HomeScreen() {
           <View style={styles.heroTopRow}>
             <View style={styles.brandPill}>
               <View style={styles.brandMark}>
-                <Text style={styles.brandMarkText}>BIT</Text>
+                <Image source={BIT_EMBLEM} resizeMode="contain" style={styles.brandLogo} />
               </View>
               <View>
                 <Text style={styles.brandName}>BIT MESRA</Text>
@@ -196,8 +198,7 @@ export default function HomeScreen() {
 
           <Text style={styles.prototypeText}>
             {PROTOTYPE_LABEL} · Public snapshot v
-            {snapshotMetadata.snapshotVersion}. Protected student and staff
-            systems remain external.
+            {snapshotMetadata.snapshotVersion}. No private student or staff systems are included. Protected and private systems remain external.
           </Text>
         </View>
       </ScrollView>
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   },
   heroImage: { borderRadius: 28 },
   heroScrim: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
     backgroundColor: "rgba(36, 18, 22, 0.34)",
   },
   heroTopRow: {
@@ -259,19 +260,15 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 253, 249, 0.92)",
   },
   brandMark: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#7A2635",
+    backgroundColor: "#FFFDF9",
+    overflow: "hidden",
   },
-  brandMarkText: {
-    color: "#FFFFFF",
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
-  },
+  brandLogo: { width: 32, height: 32 },
   brandName: {
     color: "#17212B",
     fontSize: 10,
@@ -443,7 +440,7 @@ const styles = StyleSheet.create({
   },
   featuredEventImageRadius: { borderRadius: 24 },
   eventScrim: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
     backgroundColor: "rgba(40, 15, 22, 0.45)",
   },
   eventDatePill: {
@@ -531,7 +528,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.72, transform: [{ scale: 0.985 }] },
   intro: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
     zIndex: 50,
     overflow: "hidden",
     backgroundColor: "#2F171D",
@@ -546,7 +543,7 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   introScrim: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
     backgroundColor: "rgba(36, 16, 21, 0.4)",
   },
   introCopy: {
