@@ -1,17 +1,17 @@
-import { useState } from "react";
-import { Link } from "expo-router";
+import { useMemo, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AcademicEmptyState,
-  AcademicsHeader,
-  AcademicStatStrip,
   DepartmentCard,
   DepartmentDetail,
-  ProgramCard,
   ProgramDetail,
   createAcademicCatalogViewModel,
+  isMesraDepartmentRecord,
+  mapDepartmentToCardModel,
   resolveRelatedDepartments,
   resolveRelatedPrograms,
   type AcademicDepartmentCardModel,
@@ -19,14 +19,16 @@ import {
 } from "../src/academics";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { theme } from "../src/theme";
-
-type ActiveTab = "departments" | "programs";
+import AUDITORIUM_PHOTO from "../assets/home/user-background-2.jpg";
 
 export default function AcademicsScreen() {
-  const repository = createDefaultContentRepository();
-  const viewModel = createAcademicCatalogViewModel(repository);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
+  const viewModel = useMemo(() => createAcademicCatalogViewModel(repository), [repository]);
+  const mesraDepartments = useMemo(() => repository.list("departments")
+    .filter(isMesraDepartmentRecord)
+    .map(mapDepartmentToCardModel)
+    .map((dept) => dept.title === "About QEDS" ? { ...dept, title: "Quantitative Economics and Data Science" } : dept), [repository]);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>("departments");
   const [selectedDepartment, setSelectedDepartment] =
     useState<AcademicDepartmentCardModel | null>(null);
   const [selectedProgram, setSelectedProgram] =
@@ -37,48 +39,40 @@ export default function AcademicsScreen() {
     setSelectedProgram(null);
   };
 
-  const handleSelectProgram = (prog: AcademicProgramCardModel) => {
-    setSelectedProgram(prog);
-    setSelectedDepartment(null);
-  };
-
   const handleSelectProgramById = (programId: string) => {
     const prog = viewModel.programs.find((p) => p.id === programId);
     if (prog) {
-      setActiveTab("programs");
       setSelectedProgram(prog);
       setSelectedDepartment(null);
     }
   };
 
   const handleSelectDepartmentById = (departmentId: string) => {
-    const dept = viewModel.departments.find((d) => d.id === departmentId);
+    const dept = mesraDepartments.find((d) => d.id === departmentId);
     if (dept) {
-      setActiveTab("departments");
       setSelectedDepartment(dept);
       setSelectedProgram(null);
     }
   };
 
-  const handleTabChange = (tab: ActiveTab) => {
-    setActiveTab(tab);
-    setSelectedDepartment(null);
-    setSelectedProgram(null);
-  };
-
   return (
-    <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <Image source={AUDITORIUM_PHOTO} resizeMode="cover" style={styles.backdrop} />
+      <LinearGradient colors={["rgba(255,253,250,0.02)", "rgba(255,253,250,0.10)", "#F6F4F1"]} style={styles.heroScrim} pointerEvents="none" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <AcademicsHeader />
+        <View style={styles.cover}>
+          <View style={styles.coverCopy}>
+            <Text style={styles.coverEyebrow}>01 / BIT MESRA · DEPARTMENTS & FACULTY</Text>
+            <Text accessibilityRole="header" style={styles.coverTitle}>Ideas take{"\n"}shape here.</Text>
+            <Text style={styles.coverLead}>Meet the departments and people building what comes next.</Text>
+            <Text style={styles.coverCue}>SCROLL TO EXPLORE  ↓</Text>
+          </View>
+        </View>
 
-        <AcademicStatStrip
-          departmentCount={viewModel.departmentCount}
-          programCount={viewModel.programCount}
-          campusCount={viewModel.campusCount}
-        />
+        <Text style={styles.disclosure}>UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE · REVIEWED PUBLIC SNAPSHOT</Text>
 
         {/* Detail view when an item is selected */}
         {selectedDepartment ? (
@@ -107,89 +101,58 @@ export default function AcademicsScreen() {
             <View style={styles.segmentedControlGroup}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: activeTab === "departments" }}
+                accessibilityState={{ selected: true }}
                 accessibilityLabel="Show Departments catalog"
                 style={({ pressed }) => [
                   styles.segmentedButton,
-                  activeTab === "departments" && styles.segmentedButtonActive,
+                  styles.segmentedButtonActive,
                   pressed && styles.pressed,
                 ]}
-                onPress={() => handleTabChange("departments")}
+                onPress={() => { setSelectedDepartment(null); setSelectedProgram(null); }}
               >
                 <Text
                   style={[
                     styles.segmentedButtonText,
-                    activeTab === "departments" &&
-                      styles.segmentedButtonTextActive,
+                    styles.segmentedButtonTextActive,
                   ]}
                 >
-                  Departments ({viewModel.departmentCount})
+                  Departments
                 </Text>
               </Pressable>
 
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: activeTab === "programs" }}
-                accessibilityLabel="Show Programmes catalog"
+                accessibilityState={{ selected: false }}
+                accessibilityLabel="Show Faculty directory"
                 style={({ pressed }) => [
                   styles.segmentedButton,
-                  activeTab === "programs" && styles.segmentedButtonActive,
                   pressed && styles.pressed,
                 ]}
-                onPress={() => handleTabChange("programs")}
+                onPress={() => router.push("/directory")}
               >
                 <Text
                   style={[
                     styles.segmentedButtonText,
-                    activeTab === "programs" &&
-                      styles.segmentedButtonTextActive,
                   ]}
                 >
-                  Programmes ({viewModel.programCount})
+                  Faculty
                 </Text>
               </Pressable>
             </View>
 
-            {activeTab === "departments" ? (
-              viewModel.departments.length > 0 ? (
-                <View style={styles.cardList}>
-                  {viewModel.departments.map((dept) => (
-                    <DepartmentCard
-                      key={dept.id}
-                      department={dept}
-                      onSelect={handleSelectDepartment}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <AcademicEmptyState message="No departments available in fixture repository." />
-              )
-            ) : viewModel.programs.length > 0 ? (
+            {mesraDepartments.length > 0 ? (
               <View style={styles.cardList}>
-                {viewModel.programs.map((prog) => (
-                  <ProgramCard
-                    key={prog.id}
-                    program={prog}
-                    onSelect={handleSelectProgram}
-                  />
+                {mesraDepartments.map((dept) => (
+                  <DepartmentCard key={dept.id} department={dept} onSelect={handleSelectDepartment} />
                 ))}
               </View>
             ) : (
-              <AcademicEmptyState message="No programmes available in fixture repository." />
+              <AcademicEmptyState message="No department pages are available in the current public snapshot." />
             )}
           </View>
         )}
 
-        <Link href="/" asChild accessibilityRole="link">
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Return to home screen"
-            style={styles.backButton}
-          >
-            <Text style={styles.backButtonText}>← Return to Home</Text>
-          </Pressable>
-        </Link>
-      </ScrollView>
+       </ScrollView>
       <StatusBar style="dark" />
     </SafeAreaView>
   );
@@ -198,23 +161,34 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: "#F6F4F1",
   },
+  backdrop: { position: "absolute", width: "100%", height: 410 },
+  heroScrim: { position: "absolute", width: "100%", height: 430 },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.lg,
+    paddingTop: 18,
+    paddingBottom: 28,
     gap: theme.spacing.lg,
     maxWidth: 640,
     width: "100%",
     alignSelf: "center",
   },
+  cover: { minHeight: 315, justifyContent: "flex-end", paddingBottom: 12 },
+  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,253,250,0.89)", borderWidth: 1, borderColor: "rgba(255,255,255,0.85)" },
+  coverEyebrow: { color: "#A3263B", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
+  coverTitle: { color: "#2C2225", fontSize: 41, lineHeight: 44, fontWeight: "900",
+    letterSpacing: -1.8, marginTop: 15 },
+  coverLead: { color: "#51474B", fontSize: 14, lineHeight: 20, maxWidth: 320, marginTop: 12 },
+  coverCue: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1.2, marginTop: 22 },
+  disclosure: { color: "#756B70", fontSize: 8, fontWeight: "700", letterSpacing: 0.5, marginTop: -6 },
   catalogContainer: {
     gap: theme.spacing.md,
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: 4,
@@ -229,18 +203,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(163,38,59,0.10)",
+    borderColor: "rgba(163,38,59,0.35)",
     borderWidth: 1,
   },
   segmentedButtonText: {
     ...theme.typography.body,
-    fontSize: 14,
-    fontWeight: "600",
-    color: theme.colors.textMuted,
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#675E62",
   },
   segmentedButtonTextActive: {
-    color: theme.colors.accent,
+    color: "#2C2225",
   },
   pressed: {
     opacity: 0.85,
@@ -253,8 +227,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -263,6 +237,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: theme.colors.accent,
+    color: "#A3263B",
   },
 });

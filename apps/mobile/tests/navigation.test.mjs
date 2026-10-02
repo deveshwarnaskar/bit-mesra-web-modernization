@@ -170,33 +170,35 @@ test("6. no protected or private system routes exist in registry or app director
   }
 });
 
-// 7. home uses Link from expo-router
-test("7. home screen imports and uses Link from expo-router", () => {
-  const homeContent = fs.readFileSync(
-    path.join(mobileRoot, "app/index.tsx"),
+// 7. root layout renders the persistent ERP-first app dock
+test("7. root layout renders the persistent ERP-first AppDock", () => {
+  const layoutContent = fs.readFileSync(
+    path.join(mobileRoot, "app/_layout.tsx"),
     "utf8"
   );
   assert.ok(
-    homeContent.includes('from "expo-router"') || homeContent.includes("from 'expo-router'"),
-    "app/index.tsx must import from expo-router"
+    layoutContent.includes("<AppDock />"),
+    "root layout must render AppDock on Home and child routes"
   );
-  assert.ok(homeContent.includes("<Link"), "app/index.tsx must render <Link> component");
+  assert.ok(!layoutContent.includes('pathname === "/"'), "Home must use the shared dock");
 });
 
-// 8. home renders navigation from public route registry rather than duplicate hard-coded list
-test("8. home renders navigation from public route registry rather than duplicate list", () => {
-  const homeContent = fs.readFileSync(
-    path.join(mobileRoot, "app/index.tsx"),
+// 8. ERP-first app dock has exact primary destinations and guarded ERP handoff
+test("8. app dock exposes the intentional five primary actions", () => {
+  const dockContent = fs.readFileSync(
+    path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  assert.ok(
-    homeContent.includes("PUBLIC_ROUTES"),
-    "app/index.tsx must reference PUBLIC_ROUTES from route registry"
-  );
-  assert.ok(
-    homeContent.includes(".map("),
-    "app/index.tsx must map over public route registry"
-  );
+  for (const label of ["Home", "Branches", "Events", "ERP", "Facilities"]) {
+    assert.ok(
+      dockContent.includes('label: "' + label + '"'),
+      "missing primary tab " + label
+    );
+  }
+  assert.ok(!dockContent.includes('label: "Search"'));
+  assert.ok(!dockContent.includes('label: "More"'));
+  assert.ok(dockContent.includes("openOfficialErp"));
+  assert.ok(dockContent.includes('pathname === "/directory"'), "Faculty stays under Academics");
 });
 
 // 9. route shell component uses accessibilityRole="header"

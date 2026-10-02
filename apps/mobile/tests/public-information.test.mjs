@@ -422,23 +422,47 @@ test("13. empty repository returns undefined pages and empty arrays/counts safel
   assert.equal(vm.researcherCount, 0);
 });
 
-test("14. all five route files are repository/model-driven and do not import fixtureSnapshot directly", () => {
-  const routeFiles = [
-    "app/research.tsx",
+test("14. public-information routes stay source-backed while Research uses the lightweight archive path", () => {
+  const heavyweightRoutes = [
     "app/campuses.tsx",
     "app/admissions.tsx",
     "app/placements.tsx",
     "app/campus-life.tsx",
   ];
 
-  for (const relPath of routeFiles) {
+  for (const relPath of heavyweightRoutes) {
     const full = path.join(mobileRoot, relPath);
     const content = fs.readFileSync(full, "utf8");
-    assert.ok(content.includes("createDefaultContentRepository"), `${relPath} must use createDefaultContentRepository`);
-    assert.ok(content.includes("createPublicInformationViewModel"), `${relPath} must use createPublicInformationViewModel`);
-    assert.ok(!content.includes("SYNTHETIC_NORMALIZED_SNAPSHOT_V2"), `${relPath} must not import snapshot directly`);
-    assert.ok(!content.includes("fixtureSnapshot"), `${relPath} must not import fixtureSnapshot directly`);
+    assert.ok(
+      content.includes("createDefaultContentRepository"),
+      relPath + " must use createDefaultContentRepository"
+    );
+    assert.ok(
+      content.includes("createPublicInformationViewModel"),
+      relPath + " must use createPublicInformationViewModel"
+    );
+    assert.ok(
+      !content.includes("SYNTHETIC_NORMALIZED_SNAPSHOT_V2"),
+      relPath + " must not import snapshot directly"
+    );
+    assert.ok(
+      !content.includes("fixtureSnapshot"),
+      relPath + " must not import fixtureSnapshot directly"
+    );
   }
+
+  const research = fs.readFileSync(
+    path.join(mobileRoot, "app/research.tsx"),
+    "utf8"
+  );
+  assert.ok(research.includes("getBundledProjectionManifest"));
+  assert.ok(research.includes("createDefaultContentRepository"));
+  assert.ok(!research.includes("createPublicInformationViewModel"));
+  assert.ok(!research.includes("ResearchHighlights"));
+  assert.ok(!research.includes('list("genericPages")'));
+  assert.ok(!research.includes('list("people")'));
+  assert.ok(research.includes("InteractionManager.runAfterInteractions"));
+  assert.ok(research.includes("RESEARCH_PAGE_SIZE = 6") && research.includes("visibleCount"));
 });
 
 test("15. approved public route list remains exactly the existing 12; no /contact added", () => {

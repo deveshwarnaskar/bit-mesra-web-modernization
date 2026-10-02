@@ -8,12 +8,19 @@ export interface AcademicsHeaderProps {
 }
 
 export function AcademicsHeader({
-  title = "Academics",
-  eyebrow = "Public Academic Catalog",
-  description = "Browse source-backed academic departments, degree programmes, and public curricula information.",
+  title = "Study at BIT",
+  eyebrow = "Departments",
+  description = "Browse departments, programmes and source-backed academic information.",
 }: AcademicsHeaderProps) {
   return (
     <View style={styles.container}>
+      <View style={styles.headerBox}>
+        {eyebrow && <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>}
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        {description && <Text style={styles.description}>{description}</Text>}
+      </View>
       <View
         style={styles.disclosureBox}
         accessible
@@ -29,13 +36,6 @@ export function AcademicsHeader({
         </Text>
       </View>
 
-      <View style={styles.headerBox}>
-        {eyebrow && <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>}
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
-        {description && <Text style={styles.description}>{description}</Text>}
-      </View>
     </View>
   );
 }
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   disclosureBox: {
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(255,253,250,0.94)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
   disclosureTitle: {
     ...theme.typography.caption,
     fontWeight: "700",
-    color: theme.colors.heading,
+    color: "#2C2225",
     letterSpacing: 0.8,
   },
   disclosureText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#675E62",
     lineHeight: 18,
   },
   headerBox: {
@@ -68,14 +68,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.colors.accent,
+    color: "#A3263B",
   },
   title: {
     ...theme.typography.title,
-    color: theme.colors.heading,
+    color: "#2C2225",
   },
   description: {
     ...theme.typography.body,
-    color: theme.colors.textMuted,
+    color: "#675E62",
   },
 });

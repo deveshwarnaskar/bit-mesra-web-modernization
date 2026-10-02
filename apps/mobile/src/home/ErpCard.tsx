@@ -19,14 +19,28 @@ export function ErpCard() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>STUDENT SERVICES</Text>
-      <Text accessibilityRole="header" style={styles.title}>
-        Student Login / ERP
-      </Text>
-      <Text style={styles.description}>
-        Open the official BIT Mesra ERP portal in your device browser for
-        student services. Sign-in remains on the official external system.
-      </Text>
+      <View style={styles.glow} aria-hidden={true} />
+      <View style={styles.headerRow}>
+        <View style={styles.signal}>
+          <View style={styles.signalDot} />
+          <Text style={styles.signalText}>OFFICIAL EXTERNAL HANDOFF</Text>
+        </View>
+        <Text aria-hidden={true} style={styles.externalMark}>
+          ↗
+        </Text>
+      </View>
+
+      <View style={styles.copy}>
+        <Text style={styles.eyebrow}>STUDENT SERVICES</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Student Login / ERP
+        </Text>
+        <Text style={styles.description}>
+          Open the official BIT Mesra ERP portal in your device browser for
+          student services. Sign-in remains on the official external system.
+        </Text>
+      </View>
+
       <Pressable
         accessibilityRole="link"
         accessibilityLabel="Student Login / ERP: Open the official BIT Mesra ERP portal in your browser (opens external website)"
@@ -42,9 +56,13 @@ export function ErpCard() {
         ]}
       >
         <Text style={styles.buttonText}>
-          {opening ? "Opening official ERP…" : "Open official ERP portal ↗"}
+          {opening ? "Opening official ERP…" : "Open official ERP portal"}
+        </Text>
+        <Text aria-hidden={true} style={styles.buttonArrow}>
+          ↗
         </Text>
       </Pressable>
+
       {handoffFailed ? (
         <Text
           accessibilityLiveRegion="assertive"
@@ -61,51 +79,100 @@ export function ErpCard() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.accent,
-    borderWidth: 1.5,
-    borderRadius: theme.radii.xl,
+    backgroundColor: theme.home.panelElevated,
+    borderColor: "rgba(56,215,255,0.34)",
+    borderWidth: 1,
+    borderRadius: theme.radii.xxl,
     padding: theme.spacing.lg,
-    gap: theme.spacing.sm,
+    gap: theme.spacing.lg,
+    overflow: "hidden",
+  },
+  glow: {
+    position: "absolute",
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: theme.home.cyanSoft,
+    right: -90,
+    top: -110,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  signal: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  signalDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: theme.home.success,
+  },
+  signalText: {
+    ...theme.typography.eyebrow,
+    color: theme.home.textMuted,
+    fontSize: 8,
+    letterSpacing: 0.9,
+  },
+  externalMark: {
+    color: theme.home.cyan,
+    fontSize: 20,
+  },
+  copy: {
+    gap: 6,
+    maxWidth: 560,
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.colors.accent,
+    color: theme.home.cyan,
+    fontSize: 10,
   },
   title: {
     ...theme.typography.title,
-    fontSize: 22,
-    lineHeight: 28,
-    color: theme.colors.heading,
+    fontSize: 26,
+    lineHeight: 31,
+    color: theme.home.text,
   },
   description: {
     ...theme.typography.body,
-    color: theme.colors.textMuted,
+    color: theme.home.textMuted,
   },
   button: {
-    backgroundColor: theme.colors.accent,
-    borderRadius: theme.radii.md,
-    paddingVertical: theme.spacing.md,
+    backgroundColor: theme.home.text,
+    borderRadius: theme.radii.pill,
+    paddingVertical: 14,
     paddingHorizontal: theme.spacing.lg,
     minHeight: 48,
+    alignSelf: "flex-start",
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: theme.spacing.xs,
+    gap: 10,
   },
   buttonPressed: {
-    backgroundColor: theme.colors.accentHover,
+    opacity: 0.78,
+    transform: [{ scale: 0.985 }],
   },
   buttonDisabled: {
-    opacity: 0.68,
+    opacity: 0.58,
   },
   buttonText: {
     ...theme.typography.cardTitle,
-    color: theme.colors.accentContrast,
+    color: theme.home.canvas,
     fontWeight: "700",
+  },
+  buttonArrow: {
+    color: theme.home.electric,
+    fontSize: 18,
+    fontWeight: "800",
   },
   errorText: {
     ...theme.typography.caption,
-    color: theme.colors.statusErrorText,
+    color: "#ffb4b4",
     fontWeight: "600",
   },
 });

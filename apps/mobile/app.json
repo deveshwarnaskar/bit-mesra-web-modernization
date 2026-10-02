@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#f8fafc"
+      "backgroundColor": "#F6F1E8"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
     "android": {
       "package": "com.deveshwarnaskar.bitmesraprototype",
       "adaptiveIcon": {
-        "backgroundColor": "#f8fafc",
+        "backgroundColor": "#F6F1E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -40,7 +40,10 @@
     "extra": {
       "prototype": true,
       "contentMode": "real-normalized-snapshot-v2",
-      "releaseCandidate": "MOB-012-RC1"
+      "releaseCandidate": "MOB-012-RC1",
+      "router": {
+        "asyncRoutes": "development"
+      }
     },
     "plugins": [
       "expo-router"

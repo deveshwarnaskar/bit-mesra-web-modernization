@@ -104,33 +104,33 @@ const styles = StyleSheet.create({
   },
   breadcrumbsText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#766B70",
   },
   title: {
     ...theme.typography.title,
-    color: theme.colors.heading,
+    color: "#2C2225",
   },
   summary: {
     ...theme.typography.body,
     fontWeight: "500",
-    color: theme.colors.textMuted,
+    color: "#766B70",
     lineHeight: 22,
   },
   contentSection: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
   },
   sourceCopyText: {
     ...theme.typography.body,
-    color: theme.colors.text,
+    color: "#51474B",
     lineHeight: 24,
   },
   section: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     ...theme.typography.cardTitle,
-    color: theme.colors.heading,
+    color: "#2C2225",
   },
   list: {
     gap: theme.spacing.sm,
@@ -146,17 +146,17 @@ const styles = StyleSheet.create({
   documentItem: {
     paddingVertical: theme.spacing.xs,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: "rgba(132,119,120,0.30)",
     gap: 2,
   },
   documentTitle: {
     ...theme.typography.cardTitle,
     fontSize: 15,
-    color: theme.colors.heading,
+    color: "#2C2225",
   },
   documentMeta: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#766B70",
   },
   sourceLinkItem: {
     paddingVertical: theme.spacing.xs,
@@ -164,24 +164,24 @@ const styles = StyleSheet.create({
   linkText: {
     ...theme.typography.body,
     fontSize: 14,
-    color: theme.colors.accent,
+    color: "#A3263B",
     fontWeight: "600",
     textDecorationLine: "underline",
   },
   provenanceContainer: {
     paddingVertical: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
+    borderTopColor: "rgba(132,119,120,0.30)",
     gap: 2,
   },
   provenanceText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#766B70",
     fontStyle: "italic",
   },
   sourcePathText: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#766B70",
     fontSize: 11,
   },
 });

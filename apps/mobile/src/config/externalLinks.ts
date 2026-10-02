@@ -5,6 +5,7 @@ import * as Linking from "expo-linking";
  * Architect-approved single source of truth for external ERP handoff.
  */
 export const OFFICIAL_ERP_URL = "https://erpportal.bitmesra.ac.in/";
+export const OFFICIAL_EVENTS_URL = "https://bitmesra.ac.in/events/total/1";
 
 /**
  * Opens the official BIT Mesra ERP portal in the device default browser.

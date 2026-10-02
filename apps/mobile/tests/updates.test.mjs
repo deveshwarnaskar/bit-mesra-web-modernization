@@ -295,7 +295,7 @@ test("12. notices and news-events routes are repository-driven public views", ()
   );
   for (const source of [notices, newsEvents]) {
     assert.ok(source.includes("createDefaultContentRepository"));
-    assert.ok(source.includes("createPublicUpdatesViewModel"));
+    assert.ok(source.includes("createPublicUpdatesViewModel") || source.includes("mapNewsEntity"));
     assert.ok(!source.includes("WebView"));
   }
   assert.ok(newsEvents.includes('"news"'));

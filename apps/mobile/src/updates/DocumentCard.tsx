@@ -65,10 +65,10 @@ export function DocumentCard({ document, onSelect }: DocumentCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
-    borderRadius: theme.radii.lg,
+    borderRadius: 18,
     padding: theme.spacing.lg,
     gap: theme.spacing.sm,
     marginBottom: theme.spacing.md,
@@ -81,28 +81,28 @@ const styles = StyleSheet.create({
   },
   badge: {
     ...theme.typography.caption,
-    color: theme.colors.accent,
+    color: "#A3263B",
     fontWeight: "700",
-    backgroundColor: theme.colors.statusNoticeBg,
+    backgroundColor: "rgba(163,38,59,0.10)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
     borderRadius: theme.radii.sm,
   },
   date: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#675E62",
   },
   title: {
     ...theme.typography.cardTitle,
-    color: theme.colors.heading,
+    color: "#2C2225",
   },
   summary: {
     ...theme.typography.body,
-    color: theme.colors.textMuted,
+    color: "#675E62",
   },
   filename: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#675E62",
     fontStyle: "italic",
   },
   actionsRow: {
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   detailButton: {
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.border,
+    backgroundColor: "rgba(163,38,59,0.10)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
@@ -124,15 +124,15 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   detailButtonPressed: {
-    backgroundColor: theme.colors.border,
+    backgroundColor: "rgba(132,119,120,0.30)",
   },
   detailButtonText: {
     ...theme.typography.caption,
-    color: theme.colors.heading,
+    color: "#2C2225",
     fontWeight: "600",
   },
   openButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: "#A3263B",
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
     paddingHorizontal: theme.spacing.lg,
@@ -142,11 +142,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   openButtonPressed: {
-    backgroundColor: theme.colors.accentHover,
+    backgroundColor: "#5E1826",
   },
   openButtonText: {
     ...theme.typography.caption,
-    color: theme.colors.accentContrast,
+    color: "#2C2225",
     fontWeight: "700",
   },
 });

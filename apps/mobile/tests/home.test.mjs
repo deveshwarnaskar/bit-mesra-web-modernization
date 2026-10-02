@@ -74,16 +74,17 @@ test("1. homeModel source imports MobileContentRepository, not fixtureSnapshot d
   );
 });
 
-// 2. production home screen uses reviewed real snapshot repository
-test("2. home screen calls createDefaultContentRepository with no hardcoded fixture strings in JSX", () => {
+// 2. home story media comes from the reviewed public homepage, without fixture content
+test("2. home screen uses the four reviewed public story assets", () => {
   const homeSource = fs.readFileSync(
     path.join(mobileRoot, "app/index.tsx"),
     "utf8"
   );
-  assert.ok(
-    homeSource.includes("createDefaultContentRepository()"),
-    "app/index.tsx must call createDefaultContentRepository()"
-  );
+  for (const file of ["story-bitotsav.jpg", "story-convocation.jpg", "story-jubilee.jpg", "story-rankings.jpg"]) {
+    assert.ok(homeSource.includes(file), "home must include " + file);
+    assert.ok(fs.existsSync(path.join(mobileRoot, "assets/home", file)));
+  }
+  assert.ok(!homeSource.includes("createDefaultFixtureRepository()"));
 });
 
 // 3. known exact fixture titles must NOT appear literally in app/index.tsx or home components
@@ -269,16 +270,24 @@ test("10. quick actions are derived from PUBLIC_ROUTES and include required path
   }
 });
 
-// 11. all PUBLIC_ROUTES remain rendered for full public access
-test("11. all PUBLIC_ROUTES remain rendered for full public access on home screen", () => {
-  const homeSource = fs.readFileSync(
-    path.join(mobileRoot, "app/index.tsx"),
+// 11. ERP-first persistent dock exposes the five intentional primary actions
+test("11. scene app dock exposes Home, Branches, Events, ERP, and Facilities", () => {
+  const dockSource = fs.readFileSync(
+    path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  assert.ok(
-    homeSource.includes("PUBLIC_ROUTES.map"),
-    "app/index.tsx must map over all PUBLIC_ROUTES"
-  );
+  for (const label of ["Home", "Branches", "Events", "ERP", "Facilities"]) {
+    assert.ok(
+      dockSource.includes('label: "' + label + '"'),
+      "AppDock must include " + label
+    );
+  }
+  assert.ok(!dockSource.includes('label: "Search"'), "Search must not be a primary tab");
+  assert.ok(!dockSource.includes('label: "More"'), "More must not be a primary tab");
+  assert.ok(dockSource.includes("openOfficialErp"), "ERP tab must use guarded official ERP handoff");
+  const tabOrder = ["Home", "Branches", "ERP", "Events", "Facilities"]
+    .map((label) => dockSource.indexOf('label: "' + label + '"'));
+  assert.ok(tabOrder.every((position, index) => index === 0 || position > tabOrder[index - 1]), "ERP must be centered");
 });
 
 // 12. home includes fixture/prototype status/provenance cue
@@ -292,8 +301,8 @@ test("12. home includes fixture/prototype status/provenance cue", () => {
     "app/index.tsx must render UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE"
   );
   assert.ok(
-    homeSource.includes("<TrustStrip"),
-    "app/index.tsx must render TrustStrip provenance cue"
+    homeSource.includes("IMAGERY FROM BIT MESRA"),
+    "app/index.tsx must disclose the public homepage imagery"
   );
 });
 

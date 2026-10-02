@@ -1,29 +1,41 @@
-/**
- * Shared design tokens for the BIT Mesra mobile prototype.
- *
- * Aligns with the web design system's neutral, accessible color palette
- * and WCAG 2.2 AA contrast targets.
- */
+/** Shared warm-white, ruby, brushed-silver and soft-gold mobile palette. */
 export const theme = {
   colors: {
-    background: "#f8fafc",
-    surface: "#ffffff",
-    surfaceMuted: "#f1f5f9",
-    border: "#cbd5e1",
-    borderStrong: "#94a3b8",
-    heading: "#0f172a",
-    text: "#1e293b",
-    textMuted: "#475569",
-    accent: "#1d4ed8",
-    accentHover: "#1e40af",
-    accentContrast: "#ffffff",
-    focus: "#0284c7",
-    statusReadyBg: "#dcfce7",
-    statusReadyText: "#166534",
-    statusNoticeBg: "#e0f2fe",
-    statusNoticeText: "#0369a1",
-    statusErrorBg: "#fee2e2",
-    statusErrorText: "#b91c1c",
+    background: "#F6F4F1",
+    surface: "#FFFDFC",
+    surfaceMuted: "#EEE9E6",
+    border: "#D8D1D0",
+    borderStrong: "#ACA1A2",
+    heading: "#2C2225",
+    text: "#463B3F",
+    textMuted: "#675E62",
+    accent: "#A3263B",
+    accentHover: "#852135",
+    accentContrast: "#FFFFFF",
+    focus: "#A3263B",
+    statusReadyBg: "#E7F2E9",
+    statusReadyText: "#266741",
+    statusNoticeBg: "#F9EBE8",
+    statusNoticeText: "#A3263B",
+    statusErrorBg: "#FCE7E8",
+    statusErrorText: "#A3263B",
+  },
+  home: {
+    canvas: "#F6F4F1",
+    canvasElevated: "#EEE9E6",
+    panel: "#FFFDFC",
+    panelElevated: "#F4F0ED",
+    glass: "rgba(255,253,250,0.92)",
+    hairline: "rgba(132,119,120,0.28)",
+    text: "#2C2225",
+    textMuted: "#675E62",
+    electric: "#A3263B",
+    electricBright: "#BE4C5E",
+    cyan: "#A3263B",
+    cyanSoft: "rgba(163,38,59,0.10)",
+    warm: "#B98A48",
+    success: "#347451",
+    shadow: "#564347",
   },
   spacing: {
     xs: 4,
@@ -38,6 +50,7 @@ export const theme = {
     md: 8,
     lg: 12,
     xl: 16,
+    xxl: 24,
     pill: 9999,
   },
   typography: {
@@ -46,6 +59,12 @@ export const theme = {
       fontWeight: "700" as const,
       letterSpacing: 1.1,
       lineHeight: 16,
+    },
+    display: {
+      fontSize: 42,
+      fontWeight: "800" as const,
+      letterSpacing: -1.2,
+      lineHeight: 46,
     },
     title: {
       fontSize: 28,

@@ -18,11 +18,13 @@ export function HomeSection({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        {eyebrow && <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>}
+        {eyebrow ? (
+          <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>
+        ) : null}
         <Text accessibilityRole="header" style={styles.title}>
           {title}
         </Text>
-        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
       {children}
     </View>
@@ -34,18 +36,22 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   header: {
-    gap: theme.spacing.xs,
+    gap: 6,
+    maxWidth: 580,
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.colors.accent,
+    color: theme.home.cyan,
+    fontSize: 10,
   },
   title: {
-    ...theme.typography.subtitle,
-    color: theme.colors.heading,
+    ...theme.typography.title,
+    color: theme.home.text,
+    fontSize: 28,
+    lineHeight: 33,
   },
   subtitle: {
     ...theme.typography.body,
-    color: theme.colors.textMuted,
+    color: theme.home.textMuted,
   },
 });

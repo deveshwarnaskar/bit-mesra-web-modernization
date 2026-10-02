@@ -26,10 +26,10 @@ export function UpdatesStatStrip({ stats }: UpdatesStatStripProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: "#FFFDFC",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
-    borderRadius: theme.radii.lg,
+    borderRadius: 18,
     padding: theme.spacing.md,
     gap: theme.spacing.md,
     marginBottom: theme.spacing.md,
@@ -41,10 +41,10 @@ const styles = StyleSheet.create({
   value: {
     ...theme.typography.title,
     fontSize: 20,
-    color: theme.colors.accent,
+    color: "#A3263B",
   },
   label: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: "#675E62",
   },
 });

@@ -11,14 +11,14 @@ const FEATURED_ROUTE_PATHS = [
   "/campuses",
 ] as const;
 
-export const QUICK_NAV_ROUTES = PUBLIC_ROUTES.filter((r) =>
-  (FEATURED_ROUTE_PATHS as readonly string[]).includes(r.path),
+export const QUICK_NAV_ROUTES = PUBLIC_ROUTES.filter((route) =>
+  (FEATURED_ROUTE_PATHS as readonly string[]).includes(route.path),
 );
 
 export function QuickLinks() {
   return (
     <View style={styles.grid}>
-      {QUICK_NAV_ROUTES.map((route) => (
+      {QUICK_NAV_ROUTES.map((route, index) => (
         <Link
           key={route.path}
           href={route.path as Href}
@@ -27,24 +27,31 @@ export function QuickLinks() {
         >
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel={`${route.label} quick action: ${route.description}`}
+            accessibilityLabel={
+              route.label + " quick action: " + route.description
+            }
             style={({ pressed }) => [
               styles.card,
               pressed && styles.cardPressed,
             ]}
           >
             <View style={styles.cardHeader}>
-              {route.eyebrow && (
-                <Text style={styles.eyebrow}>{route.eyebrow.toUpperCase()}</Text>
-              )}
+              <Text style={styles.index}>
+                {String(index + 1).padStart(2, "0")}
+              </Text>
               <Text aria-hidden={true} style={styles.arrow}>
-                →
+                ↗
               </Text>
             </View>
-            <Text style={styles.title}>{route.label}</Text>
-            <Text style={styles.description} numberOfLines={2}>
-              {route.description}
-            </Text>
+            <View style={styles.copy}>
+              <Text style={styles.eyebrow}>
+                {(route.eyebrow || "PUBLIC").toUpperCase()}
+              </Text>
+              <Text style={styles.title}>{route.label}</Text>
+              <Text style={styles.description} numberOfLines={2}>
+                {route.description}
+              </Text>
+            </View>
           </Pressable>
         </Link>
       ))}
@@ -54,43 +61,58 @@ export function QuickLinks() {
 
 const styles = StyleSheet.create({
   grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: theme.spacing.md,
   },
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    flexGrow: 1,
+    flexBasis: "46%",
+    minWidth: 150,
+    minHeight: 188,
+    backgroundColor: theme.home.panel,
+    borderColor: theme.home.hairline,
     borderWidth: 1,
-    borderRadius: theme.radii.lg,
+    borderRadius: theme.radii.xl,
     padding: theme.spacing.md,
-    minHeight: 80,
-    justifyContent: "center",
-    gap: 4,
+    justifyContent: "space-between",
+    gap: theme.spacing.md,
   },
   cardPressed: {
-    backgroundColor: theme.colors.surfaceMuted,
-    borderColor: theme.colors.borderStrong,
+    opacity: 0.78,
+    transform: [{ scale: 0.985 }],
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  eyebrow: {
-    ...theme.typography.eyebrow,
-    color: theme.colors.textMuted,
-    fontSize: 11,
+  index: {
+    fontSize: 28,
+    lineHeight: 30,
+    fontWeight: "800",
+    color: "rgba(248,251,255,0.14)",
   },
   arrow: {
-    fontSize: 16,
-    color: theme.colors.accent,
+    fontSize: 20,
+    color: theme.home.cyan,
     fontWeight: "700",
+  },
+  copy: {
+    gap: 5,
+  },
+  eyebrow: {
+    ...theme.typography.eyebrow,
+    color: theme.home.textMuted,
+    fontSize: 9,
   },
   title: {
     ...theme.typography.cardTitle,
-    color: theme.colors.heading,
+    color: theme.home.text,
+    fontSize: 18,
   },
   description: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    color: theme.home.textMuted,
   },
 });

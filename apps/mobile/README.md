@@ -2,6 +2,10 @@
 
 MOB-011 completes mobile quality hardening for the real-data prototype: the reviewed public snapshot remains complete while its Android footprint is compressed/lazy-loaded, crash handling is bounded, external links are guarded, and the public-only/ERP security boundary remains unchanged.
 
+## Expo Go across different networks
+
+From WSL, run `pnpm exec expo start --tunnel` in `apps/mobile`. Wait for “Tunnel ready” and open the new `exp://` address in Expo Go. Keep that terminal open; the address changes after a restart. Development routes load on demand to reduce the initial Android download, while the production export contains the full public snapshot.
+
 ## Status
 
 - **Milestone**: MOB-011 Mobile Quality & Performance Hardening (Gate 6)
