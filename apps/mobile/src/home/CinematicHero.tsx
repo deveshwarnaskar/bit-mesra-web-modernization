@@ -169,7 +169,7 @@ export function CinematicHero({ prototypeLabel }: CinematicHeroProps) {
 
 const styles = StyleSheet.create({
   hero: {
-    minHeight: 620,
+    minHeight: 405,
     backgroundColor: theme.home.canvas,
     overflow: "hidden",
     justifyContent: "flex-end",
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(56, 215, 255, 0.22)",
     transform: [{ rotate: "-18deg" }],
     left: -80,
-    top: 230,
+    top: 170,
   },
   gridLineB: {
     position: "absolute",
@@ -211,14 +211,14 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(138, 165, 255, 0.18)",
     transform: [{ rotate: "22deg" }],
     left: -60,
-    top: 360,
+    top: 260,
   },
   horizon: {
     position: "absolute",
     left: 24,
     right: 24,
-    top: 185,
-    height: 190,
+    top: 118,
+    height: 138,
     borderTopLeftRadius: 120,
     borderTopRightRadius: 120,
     borderWidth: 1,
@@ -245,8 +245,8 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: theme.spacing.lg,
-    paddingBottom: theme.spacing.xl,
-    gap: theme.spacing.xl,
+    paddingBottom: theme.spacing.lg,
+    gap: theme.spacing.lg,
   },
   prototypeChip: {
     alignSelf: "flex-start",
