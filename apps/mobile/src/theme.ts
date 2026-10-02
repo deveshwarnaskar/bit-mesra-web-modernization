@@ -1,8 +1,9 @@
 /**
  * Shared design tokens for the BIT Mesra mobile prototype.
  *
- * Aligns with the web design system's neutral, accessible color palette
- * and WCAG 2.2 AA contrast targets.
+ * Existing neutral tokens remain stable for non-home surfaces. MOB-013 adds a
+ * dedicated cinematic home palette so the redesign does not silently restyle
+ * every public-information screen at once.
  */
 export const theme = {
   colors: {
@@ -25,6 +26,23 @@ export const theme = {
     statusErrorBg: "#fee2e2",
     statusErrorText: "#b91c1c",
   },
+  home: {
+    canvas: "#050814",
+    canvasElevated: "#081020",
+    panel: "#0b1428",
+    panelElevated: "#101d36",
+    glass: "rgba(16, 29, 54, 0.78)",
+    hairline: "rgba(176, 196, 230, 0.18)",
+    text: "#f8fbff",
+    textMuted: "#aab9d3",
+    electric: "#5b7cff",
+    electricBright: "#8aa5ff",
+    cyan: "#38d7ff",
+    cyanSoft: "rgba(56, 215, 255, 0.16)",
+    warm: "#ffb36a",
+    success: "#69e8b6",
+    shadow: "#01040d",
+  },
   spacing: {
     xs: 4,
     sm: 8,
@@ -38,6 +56,7 @@ export const theme = {
     md: 8,
     lg: 12,
     xl: 16,
+    xxl: 24,
     pill: 9999,
   },
   typography: {
@@ -46,6 +65,12 @@ export const theme = {
       fontWeight: "700" as const,
       letterSpacing: 1.1,
       lineHeight: 16,
+    },
+    display: {
+      fontSize: 42,
+      fontWeight: "800" as const,
+      letterSpacing: -1.2,
+      lineHeight: 46,
     },
     title: {
       fontSize: 28,
