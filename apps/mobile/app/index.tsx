@@ -1,195 +1,164 @@
 import { type Href, Link } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { CinematicHero } from "../src/home/CinematicHero";
-import { ErpCard } from "../src/home/ErpCard";
-import { HomeSection } from "../src/home/HomeSection";
 import { createHomeViewModel } from "../src/home/homeModel";
-import { QuickLinks } from "../src/home/QuickLinks";
-import { SpotlightCard } from "../src/home/SpotlightCard";
 import { StoryRail } from "../src/home/StoryRail";
-import { TechVisionSection } from "../src/home/TechVisionSection";
 import { TrustStrip } from "../src/home/TrustStrip";
-import { PUBLIC_ROUTES } from "../src/navigation/publicRoutes";
 import { theme } from "../src/theme";
 
 const PROTOTYPE_LABEL = "UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE";
+
+const LAUNCH_ITEMS = [
+  { label: "Admissions", path: "/admissions", mark: "A" },
+  { label: "Research", path: "/research", mark: "R" },
+  { label: "Campus", path: "/campuses", mark: "C" },
+  { label: "Directory", path: "/directory", mark: "D" },
+] as const;
 
 export default function HomeScreen() {
   const repository = createDefaultContentRepository();
   const viewModel = createHomeViewModel(repository);
 
   return (
-    <SafeAreaView
-      style={styles.safeArea}
-      edges={["top", "left", "right", "bottom"]}
-    >
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <CinematicHero prototypeLabel={PROTOTYPE_LABEL} />
 
-        <View style={styles.contentColumn}>
+        <View style={styles.dashboard}>
           <StoryRail />
 
-          <TechVisionSection />
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.eyebrow}>NOW AT BIT</Text>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
+                  What matters today
+                </Text>
+              </View>
+              <Link href={"/news-events" as Href} asChild>
+                <Pressable accessibilityRole="link" style={styles.textAction}>
+                  <Text style={styles.textActionLabel}>All updates ↗</Text>
+                </Pressable>
+              </Link>
+            </View>
 
-          <HomeSection
-            eyebrow="QUICK ACCESS"
-            title="Find what you need without hunting."
-            subtitle="The visual system can be ambitious while the navigation remains direct."
-          >
-            <QuickLinks />
-          </HomeSection>
-
-          <ErpCard />
-
-          {(viewModel.featuredDepartment || viewModel.featuredProgram) ? (
-            <HomeSection
-              eyebrow="ACADEMICS"
-              title="Academic paths, with less friction."
-              subtitle="Source-backed department and degree-program spotlights from the reviewed public snapshot."
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.pulseRail}
             >
-              {viewModel.featuredDepartment ? (
-                <SpotlightCard
-                  eyebrow="DEPARTMENT SPOTLIGHT"
-                  title={viewModel.featuredDepartment.title}
-                  summary={viewModel.featuredDepartment.summary}
-                  badge={viewModel.featuredDepartment.code}
-                  routePath="/academics"
-                  routeLabel="Explore academics"
-                />
+              {viewModel.latestNotice ? (
+                <Link href={"/notices" as Href} asChild>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={"Notice: " + viewModel.latestNotice.title}
+                    style={({ pressed }) => [
+                      styles.pulseCard,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.pulseType}>NOTICE</Text>
+                    <Text style={styles.pulseTitle} numberOfLines={3}>
+                      {viewModel.latestNotice.title}
+                    </Text>
+                    <Text style={styles.pulseMeta}>
+                      {viewModel.latestNotice.noticeNumber ||
+                        viewModel.latestNotice.sourceDateLabel ||
+                        "Public announcement"}
+                    </Text>
+                  </Pressable>
+                </Link>
               ) : null}
-              {viewModel.featuredProgram ? (
-                <SpotlightCard
-                  eyebrow="PROGRAM SPOTLIGHT"
-                  title={viewModel.featuredProgram.title}
-                  summary={viewModel.featuredProgram.summary}
-                  badge={
-                    viewModel.featuredProgram.degreeLevel
-                      ? viewModel.featuredProgram.degreeLevel.toUpperCase()
-                      : undefined
-                  }
-                  routePath="/academics"
-                  routeLabel="View academic programs"
-                />
-              ) : null}
-            </HomeSection>
-          ) : null}
 
-          {(viewModel.featuredAchievement || viewModel.featuredPublication) ? (
-            <HomeSection
-              eyebrow="RESEARCH & IMPACT"
-              title="Research deserves a stronger stage."
-              subtitle="Public achievements and publications remain tied to the normalized institutional snapshot."
-            >
-              {viewModel.featuredAchievement ? (
-                <SpotlightCard
-                  eyebrow="ACHIEVEMENT"
-                  title={viewModel.featuredAchievement.title}
-                  summary={viewModel.featuredAchievement.summary}
-                  badge={viewModel.featuredAchievement.sourceDateLabel}
-                  routePath="/research"
-                  routeLabel="Explore research"
-                />
-              ) : null}
-              {viewModel.featuredPublication ? (
-                <SpotlightCard
-                  eyebrow="PUBLICATION"
-                  title={viewModel.featuredPublication.title}
-                  summary={
-                    viewModel.featuredPublication.summary ||
-                    viewModel.featuredPublication.citationText
-                  }
-                  routePath="/research"
-                  routeLabel="View publications"
-                />
-              ) : null}
-            </HomeSection>
-          ) : null}
-
-          {viewModel.latestNotice ? (
-            <HomeSection
-              eyebrow="ANNOUNCEMENTS"
-              title="Latest notices"
-              subtitle="Official administrative circulars and public announcements."
-            >
-              <SpotlightCard
-                eyebrow="FEATURED NOTICE"
-                title={viewModel.latestNotice.title}
-                summary={viewModel.latestNotice.summary}
-                badge={
-                  viewModel.latestNotice.noticeNumber ||
-                  viewModel.latestNotice.sourceDateLabel
-                }
-                routePath="/notices"
-                routeLabel="View all notices"
-              />
-            </HomeSection>
-          ) : null}
-
-          {(viewModel.featuredNews || viewModel.featuredEvent) ? (
-            <HomeSection
-              eyebrow="HAPPENINGS"
-              title="News & events"
-              subtitle="Campus highlights, academic events and public updates."
-            >
               {viewModel.featuredNews ? (
-                <SpotlightCard
-                  eyebrow="NEWS"
-                  title={viewModel.featuredNews.title}
-                  summary={viewModel.featuredNews.summary}
-                  routePath="/news-events"
-                  routeLabel="Read news & events"
-                />
+                <Link href={"/news-events" as Href} asChild>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={"News: " + viewModel.featuredNews.title}
+                    style={({ pressed }) => [
+                      styles.pulseCard,
+                      styles.pulseCardAccent,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.pulseType}>NEWS</Text>
+                    <Text style={styles.pulseTitle} numberOfLines={3}>
+                      {viewModel.featuredNews.title}
+                    </Text>
+                    <Text style={styles.pulseMeta}>Campus update</Text>
+                  </Pressable>
+                </Link>
               ) : null}
-              {viewModel.featuredEvent ? (
-                <SpotlightCard
-                  eyebrow="EVENT"
-                  title={viewModel.featuredEvent.title}
-                  summary={viewModel.featuredEvent.summary}
-                  badge={
-                    viewModel.featuredEvent.locationLabel ||
-                    viewModel.featuredEvent.startsAt
-                  }
-                  routePath="/news-events"
-                  routeLabel="View events"
-                />
-              ) : null}
-            </HomeSection>
-          ) : null}
 
-          {(viewModel.featuredCampus || viewModel.featuredPerson) ? (
-            <HomeSection
-              eyebrow="CAMPUS & PEOPLE"
-              title="Move from place to people."
-              subtitle="Campus centers and public directory surfaces remain easy to reach."
-            >
-              {viewModel.featuredCampus ? (
-                <SpotlightCard
-                  eyebrow="CAMPUS"
-                  title={viewModel.featuredCampus.title}
-                  summary={viewModel.featuredCampus.summary}
-                  badge={viewModel.featuredCampus.code}
-                  routePath="/campuses"
-                  routeLabel="View campuses"
-                />
+              {viewModel.featuredAchievement ? (
+                <Link href={"/research" as Href} asChild>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={"Research: " + viewModel.featuredAchievement.title}
+                    style={({ pressed }) => [
+                      styles.pulseCard,
+                      styles.pulseCardWarm,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.pulseType}>RESEARCH</Text>
+                    <Text style={styles.pulseTitle} numberOfLines={3}>
+                      {viewModel.featuredAchievement.title}
+                    </Text>
+                    <Text style={styles.pulseMeta}>Impact & innovation</Text>
+                  </Pressable>
+                </Link>
               ) : null}
-              {viewModel.featuredPerson ? (
-                <SpotlightCard
-                  eyebrow="FACULTY & STAFF"
-                  title={viewModel.featuredPerson.title}
-                  summary={viewModel.featuredPerson.summary}
-                  badge={viewModel.featuredPerson.designation}
-                  routePath="/directory"
-                  routeLabel="Open directory"
-                />
-              ) : null}
-            </HomeSection>
-          ) : null}
+            </ScrollView>
+          </View>
+
+          <View style={styles.techCard}>
+            <View style={styles.techGlow} />
+            <View style={styles.techTop}>
+              <Text style={styles.eyebrow}>FUTURE STACK</Text>
+              <Text style={styles.techSignal}>● LIVE CONCEPT</Text>
+            </View>
+            <Text style={styles.techTitle}>AI · HPC · GPU · Research</Text>
+            <Text style={styles.techCopy}>
+              A compact motion-led technology story will live here — not a fake
+              server-room slideshow.
+            </Text>
+            <View style={styles.techNodes}>
+              {["AI", "GPU", "HPC", "DATA"].map((node) => (
+                <View key={node} style={styles.techNode}>
+                  <Text style={styles.techNodeText}>{node}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.eyebrow}>LAUNCHPAD</Text>
+            <View style={styles.launchGrid}>
+              {LAUNCH_ITEMS.map((item) => (
+                <Link key={item.path} href={item.path as Href} asChild>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={item.label}
+                    style={({ pressed }) => [
+                      styles.launchTile,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.launchMark}>{item.mark}</Text>
+                    <Text style={styles.launchLabel}>{item.label}</Text>
+                    <Text style={styles.launchArrow}>↗</Text>
+                  </Pressable>
+                </Link>
+              ))}
+            </View>
+          </View>
 
           <TrustStrip
             schemaVersion={viewModel.schemaVersion}
@@ -197,56 +166,11 @@ export default function HomeScreen() {
             generatedAt={viewModel.snapshotGeneratedAt}
           />
 
-          <View style={styles.boundaryNote}>
-            <View style={styles.boundaryDot} />
-            <Text style={styles.boundaryText}>
-              No private student or staff systems are included; protected and private systems remain external.
-            </Text>
-          </View>
-
-          <HomeSection
-            eyebrow="FULL DIRECTORY"
-            title="Every public section."
-            subtitle="The complete route registry remains visible instead of being hidden behind experimental interaction."
-          >
-            <View style={styles.routeGrid}>
-              {PUBLIC_ROUTES.map((route) => (
-                <Link
-                  key={route.path}
-                  href={route.path as Href}
-                  asChild
-                  accessibilityRole="link"
-                >
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityLabel={
-                      route.label + " route: " + route.description
-                    }
-                    style={({ pressed }) => [
-                      styles.routeCard,
-                      pressed && styles.routeCardPressed,
-                    ]}
-                  >
-                    <View style={styles.routeCardHeader}>
-                      <Text style={styles.routeEyebrow}>
-                        {(route.eyebrow || "PUBLIC").toUpperCase()}
-                      </Text>
-                      <Text aria-hidden={true} style={styles.routeArrow}>
-                        ↗
-                      </Text>
-                    </View>
-                    <Text style={styles.routeTitle}>{route.label}</Text>
-                    <Text style={styles.routeDescription} numberOfLines={2}>
-                      {route.description}
-                    </Text>
-                  </Pressable>
-                </Link>
-              ))}
-            </View>
-          </HomeSection>
+          <Text style={styles.boundaryText}>
+            No private student or staff systems are included; protected and private systems remain external.
+          </Text>
         </View>
       </ScrollView>
-      <StatusBar style="light" />
     </SafeAreaView>
   );
 }
@@ -256,84 +180,190 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.home.canvas,
   },
-  scrollContent: {
-    backgroundColor: theme.home.canvas,
-    paddingBottom: theme.spacing.xxl,
-  },
-  contentColumn: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.xl,
-    gap: 52,
-  },
-  boundaryNote: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-    borderRadius: theme.radii.lg,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: 12,
-    backgroundColor: "rgba(16, 29, 54, 0.56)",
-    borderWidth: 1,
-    borderColor: theme.home.hairline,
-  },
-  boundaryDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginTop: 6,
-    backgroundColor: theme.home.success,
-  },
-  boundaryText: {
-    ...theme.typography.caption,
+  scroll: {
     flex: 1,
-    color: theme.home.textMuted,
+    backgroundColor: theme.home.canvas,
   },
-  routeGrid: {
+  scrollContent: {
+    paddingBottom: 22,
+  },
+  dashboard: {
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    gap: 26,
+  },
+  section: {
+    gap: 12,
+  },
+  sectionHeader: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.spacing.md,
-  },
-  routeCard: {
-    flexGrow: 1,
-    flexBasis: "46%",
-    minWidth: 150,
-    minHeight: 136,
-    backgroundColor: theme.home.panel,
-    borderColor: theme.home.hairline,
-    borderWidth: 1,
-    borderRadius: theme.radii.xl,
-    padding: theme.spacing.md,
+    alignItems: "flex-end",
     justifyContent: "space-between",
-    gap: 6,
+    gap: 12,
   },
-  routeCardPressed: {
-    opacity: 0.78,
-    transform: [{ scale: 0.985 }],
-  },
-  routeCardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  routeEyebrow: {
+  eyebrow: {
     ...theme.typography.eyebrow,
-    color: theme.home.textMuted,
-    fontSize: 9,
-  },
-  routeArrow: {
-    fontSize: 17,
     color: theme.home.cyan,
+    fontSize: 9,
+    lineHeight: 12,
+  },
+  sectionTitle: {
+    ...theme.typography.title,
+    color: theme.home.text,
+    fontSize: 23,
+    lineHeight: 28,
+  },
+  textAction: {
+    minHeight: 40,
+    justifyContent: "center",
+  },
+  textActionLabel: {
+    color: theme.home.textMuted,
+    fontSize: 12,
     fontWeight: "700",
   },
-  routeTitle: {
+  pulseRail: {
+    gap: 10,
+    paddingRight: 18,
+  },
+  pulseCard: {
+    width: 230,
+    minHeight: 138,
+    borderRadius: 22,
+    padding: 15,
+    justifyContent: "space-between",
+    backgroundColor: theme.home.panel,
+    borderWidth: 1,
+    borderColor: theme.home.hairline,
+  },
+  pulseCardAccent: {
+    backgroundColor: "rgba(91, 124, 255, 0.12)",
+    borderColor: "rgba(91, 124, 255, 0.28)",
+  },
+  pulseCardWarm: {
+    backgroundColor: "rgba(255, 179, 106, 0.09)",
+    borderColor: "rgba(255, 179, 106, 0.24)",
+  },
+  pulseType: {
+    ...theme.typography.eyebrow,
+    color: theme.home.textMuted,
+    fontSize: 8,
+  },
+  pulseTitle: {
     ...theme.typography.cardTitle,
     color: theme.home.text,
+    fontSize: 16,
+    lineHeight: 20,
   },
-  routeDescription: {
+  pulseMeta: {
     ...theme.typography.caption,
     color: theme.home.textMuted,
+    fontSize: 11,
+  },
+  techCard: {
+    minHeight: 190,
+    overflow: "hidden",
+    borderRadius: 24,
+    padding: 18,
+    gap: 9,
+    backgroundColor: "#0b1530",
+    borderWidth: 1,
+    borderColor: "rgba(56, 215, 255, 0.24)",
+  },
+  techGlow: {
+    position: "absolute",
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    backgroundColor: "rgba(56, 215, 255, 0.10)",
+    right: -65,
+    top: -85,
+  },
+  techTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  techSignal: {
+    color: theme.home.success,
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+  },
+  techTitle: {
+    color: theme.home.text,
+    fontSize: 23,
+    lineHeight: 27,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+  },
+  techCopy: {
+    color: theme.home.textMuted,
+    fontSize: 12,
+    lineHeight: 17,
+    maxWidth: 330,
+  },
+  techNodes: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 4,
+  },
+  techNode: {
+    minWidth: 48,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderWidth: 1,
+    borderColor: theme.home.hairline,
+  },
+  techNodeText: {
+    color: theme.home.cyan,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+  },
+  launchGrid: {
+    flexDirection: "row",
+    gap: 9,
+  },
+  launchTile: {
+    flex: 1,
+    minHeight: 92,
+    borderRadius: 19,
+    padding: 11,
+    backgroundColor: theme.home.panel,
+    borderWidth: 1,
+    borderColor: theme.home.hairline,
+    justifyContent: "space-between",
+  },
+  launchMark: {
+    color: theme.home.cyan,
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  launchLabel: {
+    color: theme.home.text,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  launchArrow: {
+    position: "absolute",
+    right: 9,
+    top: 7,
+    color: theme.home.textMuted,
+    fontSize: 12,
+  },
+  boundaryText: {
+    color: theme.home.textMuted,
+    fontSize: 10,
+    lineHeight: 14,
+    paddingBottom: 8,
+  },
+  pressed: {
+    opacity: 0.72,
+    transform: [{ scale: 0.985 }],
   },
 });
