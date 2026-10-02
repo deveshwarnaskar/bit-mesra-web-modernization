@@ -269,15 +269,19 @@ test("10. quick actions are derived from PUBLIC_ROUTES and include required path
   }
 });
 
-// 11. all PUBLIC_ROUTES remain rendered for full public access
-test("11. all PUBLIC_ROUTES remain rendered for full public access on home screen", () => {
-  const homeSource = fs.readFileSync(
-    path.join(mobileRoot, "app/index.tsx"),
+// 11. all PUBLIC_ROUTES remain reachable through the persistent More sheet
+test("11. all PUBLIC_ROUTES remain reachable through the persistent app dock", () => {
+  const dockSource = fs.readFileSync(
+    path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
   assert.ok(
-    homeSource.includes("PUBLIC_ROUTES.map"),
-    "app/index.tsx must map over all PUBLIC_ROUTES"
+    dockSource.includes("PUBLIC_ROUTES"),
+    "AppDock.tsx must derive the More sheet from PUBLIC_ROUTES"
+  );
+  assert.ok(
+    dockSource.includes("moreRoutes.map"),
+    "AppDock.tsx must render the remaining public destinations in the More sheet"
   );
 });
 
