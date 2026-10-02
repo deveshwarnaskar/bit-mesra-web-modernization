@@ -34,8 +34,8 @@ export default function RootLayout() {
           />
           <Stack.Screen name="about" options={{ title: "About" }} />
           <Stack.Screen name="admissions" options={{ title: "Admissions" }} />
-          <Stack.Screen name="academics" options={{ title: "Academics", headerShown: false }} />
-          <Stack.Screen name="research" options={{ title: "Research", headerShown: false }} />
+          <Stack.Screen name="academics" options={{ title: "Departments & Faculty", headerShown: false }} />
+          <Stack.Screen name="research" options={{ title: "Facilities", headerShown: false }} />
           <Stack.Screen name="campus-life" options={{ title: "Campus Life" }} />
           <Stack.Screen name="placements" options={{ title: "Placements" }} />
           <Stack.Screen name="news-events" options={{ title: "Events", headerShown: false }} />

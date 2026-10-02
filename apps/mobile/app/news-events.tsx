@@ -12,27 +12,63 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ADROSONIC_IMAGE from "../assets/home/adrosonic.jpg";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
-import { UPCOMING_EVENT_HIGHLIGHTS } from "../src/home/currentHighlights";
+import BITOTSAV_IMAGE from "../assets/home/story-bitotsav.jpg";
+import { openPublicUrl } from "../src/config/publicExternalLinks";
+import { OFFICIAL_EVENTS_URL } from "../src/config/externalLinks";
+import MDP_IMAGE from "../assets/home/mdp.jpeg";
+import INSPACE_IMAGE from "../assets/home/inspace.jpg";
+import WOCON_IMAGE from "../assets/home/wocon.jpeg";
 import {
   DocumentCard,
   DocumentDetail,
   NewsDetail,
   UpdateCard,
   UpdateEmptyState,
-  createPublicUpdatesViewModel,
+  mapDocumentEntity,
+  mapNewsEntity,
 } from "../src/updates";
 
 type UpdateTab = "events" | "news" | "documents";
+type EventPeriod = "upcoming" | "previous";
+
+const UPCOMING = [
+  { date: "03–04 OCT", endsAt: "2026-10-04", title: "ADROSONIC BUILD", meta: "24-Hour Student Hackathon · BIT Mesra", image: ADROSONIC_IMAGE },
+  { date: "05–10 OCT", endsAt: "2026-10-10", title: "Empowering Hotel Leaders for Global Standards", meta: "Management Studies", image: MDP_IMAGE },
+  { date: "25–30 OCT", endsAt: "2026-10-30", title: "Short-Term Skill Development Course", meta: "Space Engineering and Rocketry", image: INSPACE_IMAGE },
+  { date: "11–12 DEC", endsAt: "2026-12-12", title: "Workshop on Computational Oncology", meta: "Bioengineering and Biotechnology", image: WOCON_IMAGE },
+  { date: "17–18 DEC", endsAt: "2026-12-18", title: "International Conference on Communication and Smart Devices", meta: "Electronics and Communication Engg", image: null },
+  { date: "07–09 JAN", endsAt: "2027-01-09", title: "IASSH Annual International Conference", meta: "Quantitative Economics and Data Science", image: null },
+] as const;
+
+// Dated entries reviewed against the official events calendar on 02 Oct 2026.
+const PAST_EVENTS = [
+  { date: "10–12 SEP 2026", title: "Smart Biomaterials: Electrospinning & 3D Printing", meta: "Bioengineering and Biotechnology" },
+  { date: "05–06 SEP 2026", title: "Industrial Chemical Process Design with Aspen Plus", meta: "Chemical Engineering" },
+  { date: "21–23 AUG 2026", title: "M.I.N.D.S – Markets, Insights, Numbers & Data Science", meta: "Quantitative Economics and Data Science" },
+  { date: "21–22 AUG 2026", title: "AICTE-VAANI Seminar on AI and its Dimensions", meta: "Computer Science and Engineering" },
+  { date: "05–07 AUG 2026", title: "Artificial Intelligence for Mental Healthcare", meta: "Computer Science and Engineering" },
+  { date: "14–15 JUL 2026", title: "Research Colloquium RESCOL–VI", meta: "BIT Mesra" },
+  { date: "06–11 JUL 2026", title: "Edge-Enabled IoT Systems for Industry 4.0", meta: "Electronics and Communication Engineering" },
+  { date: "06–10 JUL 2026", title: "Emerging Trends in Statistical & Machine Learning", meta: "Quantitative Economics and Data Science" },
+] as const;
 
 export default function NewsEventsScreen() {
   const repository = useMemo(() => createDefaultContentRepository(), []);
-  const viewModel = useMemo(() => createPublicUpdatesViewModel(repository), [repository]);
   const [activeTab, setActiveTab] = useState<UpdateTab>("events");
+  const [eventPeriod, setEventPeriod] = useState<EventPeriod>("upcoming");
+  const [visiblePastCount, setVisiblePastCount] = useState(6);
+  const [visibleNewsCount, setVisibleNewsCount] = useState(24);
+  const [visibleDocumentCount, setVisibleDocumentCount] = useState(24);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const upcoming = UPCOMING.filter((event) => event.endsAt >= today);
+  const news = useMemo(() => activeTab === "news" ? repository.list("news").map((item) => mapNewsEntity(item, repository)) : [], [repository, activeTab]);
+  const documents = useMemo(() => activeTab === "documents" ? repository.list("documents").map(mapDocumentEntity) : [], [repository, activeTab]);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
 
-  const selectedNews = viewModel.news.find((item) => item.id === selectedNewsId) ?? null;
-  const selectedDocument = viewModel.documents.find((item) => item.id === selectedDocumentId) ?? null;
+  const selectedNews = news.find((item) => item.id === selectedNewsId) ?? null;
+  const selectedDocument = documents.find((item) => item.id === selectedDocumentId) ?? null;
 
   const changeTab = (tab: UpdateTab) => {
     setActiveTab(tab);
@@ -42,13 +78,13 @@ export default function NewsEventsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <Image source={ADROSONIC_IMAGE} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(39,16,82,0.66)", "rgba(15,14,56,0.90)", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <Image source={BITOTSAV_IMAGE} resizeMode="cover" style={styles.backdrop} />
+      <LinearGradient colors={["rgba(37,11,29,0.32)", "rgba(22,14,48,0.78)", "#080D2B"]} style={styles.heroScrim} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.eyebrow}>02 / EVENTS · BIT MESRA</Text>
           <Text accessibilityRole="header" style={styles.title}>The campus is alive.</Text>
-          <Text style={styles.subtitle}>Current events, institute news and public documents.</Text>
+          <Text style={styles.subtitle}>What is coming up, and moments worth revisiting.</Text>
         </View>
 
         <View accessibilityRole="tablist" style={styles.tabs}>
@@ -69,58 +105,103 @@ export default function NewsEventsScreen() {
 
         {activeTab === "events" ? (
           <View style={styles.eventSection}>
-            <ImageBackground
-              source={ADROSONIC_IMAGE}
-              resizeMode="cover"
-              style={styles.currentEvent}
-              imageStyle={styles.currentEventImage}
-            >
-              <View style={styles.eventScrim} />
-              <View style={styles.currentEventCopy}>
-                <Text style={styles.currentLabel}>CURRENT · 03–04 OCT 2026</Text>
-                <Text style={styles.currentTitle}>ADROSONIC BUILD</Text>
-                <Text style={styles.currentMeta}>24-Hour Student Hackathon · BIT Mesra</Text>
-              </View>
-            </ImageBackground>
-
-            <View style={styles.upNextHeader}>
-              <Text style={styles.sectionLabel}>UP NEXT</Text>
-              <Text style={styles.verified}>OFFICIAL CALENDAR · REVIEWED 02 OCT</Text>
-            </View>
-
-            <View style={styles.eventList}>
-              {UPCOMING_EVENT_HIGHLIGHTS.slice(1).map((event) => (
-                <View key={event.date + "-" + event.title} style={styles.eventRow}>
-                  <View style={styles.dateBox}>
-                    <Text style={styles.dateText}>{event.date}</Text>
-                  </View>
-                  <View style={styles.eventCopy}>
-                    <Text style={styles.eventTitle}>{event.title}</Text>
-                    <Text style={styles.eventMeta}>{event.meta}</Text>
-                  </View>
-                </View>
+            <View style={styles.periodTabs}>
+              {(["upcoming", "previous"] as const).map((period) => (
+                <Pressable key={period} accessibilityRole="tab"
+                  accessibilityState={{ selected: eventPeriod === period }}
+                  onPress={() => setEventPeriod(period)}
+                  style={[styles.periodTab, eventPeriod === period && styles.periodTabActive]}>
+                  <Text style={[styles.tabText, eventPeriod === period && styles.tabTextActive]}>
+                    {period === "upcoming" ? "Upcoming" : "Previous"}
+                  </Text>
+                </Pressable>
               ))}
             </View>
 
-            {viewModel.events.length > 0 ? (
-              <View style={styles.snapshotBlock}>
-                <Text style={styles.sectionLabel}>MORE PUBLIC EVENTS</Text>
-                {viewModel.events.slice(0, 4).map((item) => (
-                  <UpdateCard key={item.id} item={item} kind="event" onSelect={() => {}} />
-                ))}
-              </View>
-            ) : null}
+            {eventPeriod === "upcoming" ? (
+              <>
+                {upcoming[0]?.image ? (
+                  <ImageBackground source={upcoming[0].image} resizeMode="cover"
+                    style={styles.currentEvent} imageStyle={styles.currentEventImage}>
+                    <View style={styles.eventScrim} />
+                    <View style={styles.currentEventCopy}>
+                      <Text style={styles.currentLabel}>UPCOMING · {upcoming[0].date} {upcoming[0].endsAt.slice(0, 4)}</Text>
+                      <Text style={styles.currentTitle}>{upcoming[0].title}</Text>
+                      <Text style={styles.currentMeta}>{upcoming[0].meta}</Text>
+                    </View>
+                  </ImageBackground>
+                ) : upcoming[0] ? (
+                  <View style={styles.currentEvent}>
+                    <View style={styles.currentEventCopy}>
+                      <Text style={styles.currentLabel}>UPCOMING · {upcoming[0].date} {upcoming[0].endsAt.slice(0, 4)}</Text>
+                      <Text style={styles.currentTitle}>{upcoming[0].title}</Text>
+                      <Text style={styles.currentMeta}>{upcoming[0].meta}</Text>
+                    </View>
+                  </View>
+                ) : <Text style={styles.emptyText}>No upcoming dates in this reviewed calendar. Check the official events page for newer listings.</Text>}
+                <View style={styles.upNextHeader}>
+                  <Text style={styles.sectionLabel}>ON THE CALENDAR</Text>
+                  <Text style={styles.verified}>REVIEWED 02 OCT 2026</Text>
+                </View>
+                <View style={styles.eventList}>
+                  {upcoming.slice(1).map((event) => (
+                    <View key={event.endsAt} style={styles.eventRow}>
+                      {event.image ? <Image source={event.image} resizeMode="cover" style={styles.eventThumb} /> : (
+                        <View style={styles.dateBox}><Text style={styles.dateText}>{event.date}</Text></View>
+                      )}
+                      <View style={styles.eventCopy}>
+                        <Text style={styles.eventTitle}>{event.title}</Text>
+                        <Text style={styles.eventMeta}>{event.date} · {event.meta}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              </>
+            ) : (
+              <>
+                <ImageBackground source={BITOTSAV_IMAGE} resizeMode="cover"
+                  style={styles.currentEvent} imageStyle={styles.currentEventImage}>
+                  <View style={styles.eventScrim} />
+                  <View style={styles.currentEventCopy}>
+                    <Text style={styles.currentLabel}>CAMPUS MOMENTS · 2026</Text>
+                    <Text style={styles.currentTitle}>Bitotsav 2026</Text>
+                    <Text style={styles.currentMeta}>From the official BIT Mesra homepage gallery</Text>
+                  </View>
+                </ImageBackground>
+                <Text style={styles.sectionLabel}>PREVIOUS EVENTS · PUBLIC SNAPSHOT</Text>
+                <View style={styles.list}>
+                  {PAST_EVENTS.slice(0, visiblePastCount).map((event) => (
+                    <View key={event.date + event.title} style={styles.eventRow}>
+                      <View style={styles.dateBox}><Text style={styles.dateText}>{event.date}</Text></View>
+                      <View style={styles.eventCopy}>
+                        <Text style={styles.eventTitle}>{event.title}</Text>
+                        <Text style={styles.eventMeta}>{event.meta}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+                {PAST_EVENTS.length > visiblePastCount ? (
+                  <Pressable accessibilityRole="button" onPress={() => setVisiblePastCount((count) => count + 8)} style={styles.loadMore}>
+                    <Text style={styles.tabTextActive}>Show {Math.min(8, PAST_EVENTS.length - visiblePastCount)} more events →</Text>
+                  </Pressable>
+                ) : null}
+              </>
+            )}
+            <Pressable accessibilityRole="link" onPress={() => void openPublicUrl(OFFICIAL_EVENTS_URL)} style={styles.loadMore}>
+              <Text style={styles.tabTextActive}>See the official events calendar ↗</Text>
+            </Pressable>
           </View>
         ) : null}
 
         {activeTab === "news" ? (
           selectedNews ? (
             <NewsDetail newsItem={selectedNews} onBack={() => setSelectedNewsId(null)} />
-          ) : viewModel.news.length > 0 ? (
+          ) : news.length > 0 ? (
             <View style={styles.list}>
-              {viewModel.news.map((item) => (
+              {news.slice(0, visibleNewsCount).map((item) => (
                 <UpdateCard key={item.id} item={item} kind="news" onSelect={() => setSelectedNewsId(item.id)} />
               ))}
+              {news.length > visibleNewsCount ? <Pressable accessibilityRole="button" onPress={() => setVisibleNewsCount((count) => count + 24)} style={styles.loadMore}><Text style={styles.tabTextActive}>More news →</Text></Pressable> : null}
             </View>
           ) : (
             <UpdateEmptyState message="No public news is available in the current snapshot." />
@@ -130,11 +211,12 @@ export default function NewsEventsScreen() {
         {activeTab === "documents" ? (
           selectedDocument ? (
             <DocumentDetail document={selectedDocument} onBack={() => setSelectedDocumentId(null)} />
-          ) : viewModel.documents.length > 0 ? (
+          ) : documents.length > 0 ? (
             <View style={styles.list}>
-              {viewModel.documents.map((document) => (
+              {documents.slice(0, visibleDocumentCount).map((document) => (
                 <DocumentCard key={document.id} document={document} onSelect={() => setSelectedDocumentId(document.id)} />
               ))}
+              {documents.length > visibleDocumentCount ? <Pressable accessibilityRole="button" onPress={() => setVisibleDocumentCount((count) => count + 24)} style={styles.loadMore}><Text style={styles.tabTextActive}>More documents →</Text></Pressable> : null}
             </View>
           ) : (
             <UpdateEmptyState message="No public documents are available in the current snapshot." />
@@ -147,7 +229,8 @@ export default function NewsEventsScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#080D2B" },
-  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.65 },
+  backdrop: { position: "absolute", width: "100%", height: 360 },
+  heroScrim: { position: "absolute", width: "100%", height: 390 },
   content: { padding: 18, paddingBottom: 30, gap: 16 },
   header: { gap: 5 },
   eyebrow: { color: "#79E9FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
@@ -159,6 +242,12 @@ const styles = StyleSheet.create({
   tabText: { color: "#C4CEEA", fontSize: 11, fontWeight: "700" },
   tabTextActive: { color: "#79E9FF" },
   eventSection: { gap: 14 },
+  periodTabs: { flexDirection: "row", gap: 8 },
+  periodTab: { flex: 1, minHeight: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(14,21,53,0.88)", borderWidth: 1, borderColor: "rgba(131,226,255,0.31)" },
+  periodTabActive: { backgroundColor: "rgba(103,221,255,0.18)" },
+  emptyText: { color: "#C4CEEA", fontSize: 12, lineHeight: 18 },
+  loadMore: { minHeight: 46, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(103,221,255,0.18)" },
+  eventThumb: { width: 78, height: 56, borderRadius: 12 },
   currentEvent: { height: 235, overflow: "hidden", borderRadius: 24, justifyContent: "flex-end",
     borderWidth: 1, borderColor: "rgba(255,190,236,0.60)" },
   currentEventImage: { borderRadius: 24 },
@@ -177,6 +266,5 @@ const styles = StyleSheet.create({
   eventCopy: { flex: 1, gap: 4 },
   eventTitle: { color: "#FFFFFF", fontSize: 12, lineHeight: 16, fontWeight: "800" },
   eventMeta: { color: "#C4CEEA", fontSize: 9, lineHeight: 13 },
-  snapshotBlock: { gap: 8, marginTop: 4 },
   list: { gap: 8 },
 });

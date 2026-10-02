@@ -24,6 +24,7 @@ export default function FacultyScreen() {
   const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(() => createDirectoryViewModel(repository), [repository]);
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(20);
   const [selectedPerson, setSelectedPerson] = useState<DirectoryPersonCardModel | null>(null);
 
   const filteredPeople = useMemo(() => {
@@ -134,13 +135,16 @@ export default function FacultyScreen() {
           </Text>
         </View>
 
-        <Link href="/academics" style={styles.backText} accessibilityRole="link">← Departments & programmes</Link>
+        <View style={styles.catalogTabs}>
+          <Link href="/academics" accessibilityRole="link" style={styles.catalogTabText}>Departments</Link>
+          <View style={styles.catalogTabActive}><Text style={styles.catalogTabActiveText}>Faculty</Text></View>
+        </View>
         <View style={styles.searchShell}>
           <Text style={styles.searchIcon}>⌕</Text>
           <TextInput
             accessibilityLabel="Search faculty and staff"
             value={query}
-            onChangeText={setQuery}
+            onChangeText={(value) => { setQuery(value); setVisibleCount(20); }}
             placeholder="Search faculty, staff, department…"
             placeholderTextColor="#708596"
             style={styles.searchInput}
@@ -160,7 +164,7 @@ export default function FacultyScreen() {
         </View>
 
         <View style={styles.list}>
-          {filteredPeople.map((person) => {
+          {filteredPeople.slice(0, visibleCount).map((person) => {
             const departments = resolvePersonDepartments(repository, person.departmentIds);
             const contact = person.emailAddresses[0] || person.phoneNumbers[0];
             return (
@@ -196,6 +200,11 @@ export default function FacultyScreen() {
             );
           })}
         </View>
+        {filteredPeople.length > visibleCount ? (
+          <Pressable accessibilityRole="button" onPress={() => setVisibleCount((count) => count + 20)} style={styles.loadMore}>
+            <Text style={styles.catalogTabActiveText}>Show 20 more people →</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -222,6 +231,11 @@ const styles = StyleSheet.create({
   searchIcon: { color: "#79E9FF", fontSize: 20 },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 13, paddingVertical: 0 },
   clearText: { color: "#C4CEEA", fontSize: 24, lineHeight: 28 },
+  catalogTabs: { flexDirection: "row", alignItems: "center", borderRadius: 18, backgroundColor: "rgba(15,22,56,0.86)", borderWidth: 1, borderColor: "rgba(121,219,255,0.32)", padding: 4 },
+  catalogTabText: { flex: 1, textAlign: "center", paddingVertical: 15, color: "#BBC9E6", fontSize: 12, fontWeight: "800" },
+  catalogTabActive: { flex: 1, minHeight: 44, justifyContent: "center", alignItems: "center", borderRadius: 14, backgroundColor: "rgba(99,224,255,0.21)" },
+  catalogTabActiveText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  loadMore: { minHeight: 46, borderRadius: 16, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(99,224,255,0.21)" },
   resultHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
   resultLabel: { color: "#79E9FF", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
   resultCount: { color: "#AEBBD9", fontSize: 10, fontWeight: "700" },

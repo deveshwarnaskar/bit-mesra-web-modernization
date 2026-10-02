@@ -39,7 +39,7 @@ const FACILITIES = [
   },
 ] as const;
 
-const RESEARCH_PREVIEW_LIMIT = 6;
+const RESEARCH_PAGE_SIZE = 6;
 
 type ArchiveKind = "achievements" | "publications";
 
@@ -55,10 +55,12 @@ export default function ResearchScreen() {
   const [archiveKind, setArchiveKind] = useState<ArchiveKind | null>(null);
   const [previewItems, setPreviewItems] = useState<readonly ArchivePreviewItem[]>([]);
   const [loadingArchive, setLoadingArchive] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(RESEARCH_PAGE_SIZE);
 
   const loadArchivePreview = useCallback((kind: ArchiveKind) => {
     setArchiveKind(kind);
     setPreviewItems([]);
+    setVisibleCount(RESEARCH_PAGE_SIZE);
     setLoadingArchive(true);
 
     InteractionManager.runAfterInteractions(() => {
@@ -67,7 +69,6 @@ export default function ResearchScreen() {
       if (kind === "achievements") {
         const items = repository
           .list("achievements")
-          .slice(0, RESEARCH_PREVIEW_LIMIT)
           .map((item) => ({
             id: item.id,
             title: item.title,
@@ -78,7 +79,6 @@ export default function ResearchScreen() {
       } else {
         const items = repository
           .list("publications")
-          .slice(0, RESEARCH_PREVIEW_LIMIT)
           .map((item) => ({
             id: item.id,
             title: item.title,
@@ -112,7 +112,7 @@ export default function ResearchScreen() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.eyebrow}>03 / RESEARCH FRONTIER</Text>
+        <Text style={styles.eyebrow}>03 / FACILITIES & RESEARCH</Text>
         <Text accessibilityRole="header" style={styles.title}>
           Built for{"\n"}what&apos;s next.
         </Text>
@@ -201,11 +201,11 @@ export default function ResearchScreen() {
                     : "Publication preview"}
                 </Text>
                 <Text style={styles.previewCount}>
-                  Showing {previewItems.length} of {selectedTotal}
+                  Showing {Math.min(visibleCount, previewItems.length)} of {selectedTotal}
                 </Text>
               </View>
 
-              {previewItems.map((item) => (
+              {previewItems.slice(0, visibleCount).map((item) => (
                 <View key={item.id} style={styles.previewCard}>
                   <Text style={styles.previewItemTitle}>{item.title}</Text>
                   {item.meta ? (
@@ -218,6 +218,11 @@ export default function ResearchScreen() {
                   ) : null}
                 </View>
               ))}
+              {visibleCount < previewItems.length ? (
+                <Pressable accessibilityRole="button" onPress={() => setVisibleCount((count) => count + RESEARCH_PAGE_SIZE)} style={styles.peopleButton}>
+                  <Text style={styles.peopleButtonText}>Show {Math.min(RESEARCH_PAGE_SIZE, previewItems.length - visibleCount)} more →</Text>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
         </View>

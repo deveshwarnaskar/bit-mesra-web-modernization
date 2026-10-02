@@ -271,12 +271,12 @@ test("10. quick actions are derived from PUBLIC_ROUTES and include required path
 });
 
 // 11. ERP-first persistent dock exposes the five intentional primary actions
-test("11. scene app dock exposes Home, Academics, Events, ERP, and Research", () => {
+test("11. scene app dock exposes Home, Branches, Events, ERP, and Facilities", () => {
   const dockSource = fs.readFileSync(
     path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  for (const label of ["Home", "Academics", "Events", "ERP", "Research"]) {
+  for (const label of ["Home", "Branches", "Events", "ERP", "Facilities"]) {
     assert.ok(
       dockSource.includes('label: "' + label + '"'),
       "AppDock must include " + label
@@ -285,7 +285,7 @@ test("11. scene app dock exposes Home, Academics, Events, ERP, and Research", ()
   assert.ok(!dockSource.includes('label: "Search"'), "Search must not be a primary tab");
   assert.ok(!dockSource.includes('label: "More"'), "More must not be a primary tab");
   assert.ok(dockSource.includes("openOfficialErp"), "ERP tab must use guarded official ERP handoff");
-  const tabOrder = ["Home", "Academics", "ERP", "Events", "Research"]
+  const tabOrder = ["Home", "Branches", "ERP", "Events", "Facilities"]
     .map((label) => dockSource.indexOf('label: "' + label + '"'));
   assert.ok(tabOrder.every((position, index) => index === 0 || position > tabOrder[index - 1]), "ERP must be centered");
 });

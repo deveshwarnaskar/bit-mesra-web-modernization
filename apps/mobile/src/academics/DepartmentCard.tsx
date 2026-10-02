@@ -9,6 +9,7 @@ export interface DepartmentCardProps {
 
 export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
   const programCount = department.programIds.length;
+  const decoration = getDepartmentDecoration(department.title);
 
   return (
     <Pressable
@@ -17,6 +18,9 @@ export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       onPress={() => onSelect(department)}
     >
+      <View pointerEvents="none" style={[styles.decoration, { borderColor: decoration.color }]}>
+        <Text style={[styles.decorationGlyph, { color: decoration.color }]}>{decoration.glyph}</Text>
+      </View>
       <View style={styles.headerRow}>
         <Text style={styles.title}>{department.title}</Text>
         {department.code && (
@@ -52,6 +56,18 @@ export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
   );
 }
 
+function getDepartmentDecoration(title: string): { glyph: string; color: string } {
+  const name = title.toLowerCase();
+  if (/computer|artificial intelligence|data science/.test(name)) return { glyph: "⌘", color: "#71DFF6" };
+  if (/electrical|electronics|communication/.test(name)) return { glyph: "ϟ", color: "#F9CD70" };
+  if (/mechanical|production|industrial/.test(name)) return { glyph: "⚙", color: "#F4A98A" };
+  if (/bio|pharma|chemical|chemistry/.test(name)) return { glyph: "⌬", color: "#8BE2BD" };
+  if (/space|rocket|remote sensing/.test(name)) return { glyph: "✦", color: "#C0A9FF" };
+  if (/architecture|civil|planning/.test(name)) return { glyph: "▱", color: "#B9DFF3" };
+  if (/mathematics|physics|economics/.test(name)) return { glyph: "∑", color: "#DFB2FA" };
+  return { glyph: "◈", color: "#A9D7E9" };
+}
+
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "rgba(14, 21, 53, 0.88)",
@@ -61,7 +77,10 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
     gap: theme.spacing.xs,
     minHeight: 64,
+    overflow: "hidden",
   },
+  decoration: { position: "absolute", right: -19, bottom: -24, width: 103, height: 103, borderRadius: 52, borderWidth: 1, alignItems: "center", justifyContent: "center", opacity: 0.32 },
+  decorationGlyph: { fontSize: 52, fontWeight: "700" },
   pressed: {
     opacity: 0.85,
     borderColor: "#79E9FF",

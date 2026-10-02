@@ -189,7 +189,7 @@ test("8. app dock exposes the intentional five primary actions", () => {
     path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  for (const label of ["Home", "Academics", "Events", "ERP", "Research"]) {
+  for (const label of ["Home", "Branches", "Events", "ERP", "Facilities"]) {
     assert.ok(
       dockContent.includes('label: "' + label + '"'),
       "missing primary tab " + label

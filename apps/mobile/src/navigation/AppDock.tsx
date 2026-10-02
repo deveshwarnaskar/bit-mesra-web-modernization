@@ -5,10 +5,10 @@ import { openOfficialErp } from "../config/externalLinks";
 
 const TABS = [
   { label: "Home", path: "/", icon: "⌂", kind: "route" },
-  { label: "Academics", path: "/academics", icon: "▦", kind: "route" },
+  { label: "Branches", path: "/academics", icon: "▦", kind: "route" },
   { label: "ERP", path: null, icon: "↗", kind: "erp" },
   { label: "Events", path: "/news-events", icon: "✦", kind: "route" },
-  { label: "Research", path: "/research", icon: "◈", kind: "route" },
+  { label: "Facilities", path: "/research", icon: "◈", kind: "route" },
 ] as const;
 
 export function AppDock() {

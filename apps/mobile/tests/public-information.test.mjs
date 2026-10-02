@@ -462,7 +462,7 @@ test("14. public-information routes stay source-backed while Research uses the l
   assert.ok(!research.includes('list("genericPages")'));
   assert.ok(!research.includes('list("people")'));
   assert.ok(research.includes("InteractionManager.runAfterInteractions"));
-  assert.ok(research.includes("RESEARCH_PREVIEW_LIMIT = 6"));
+  assert.ok(research.includes("RESEARCH_PAGE_SIZE = 6") && research.includes("visibleCount"));
 });
 
 test("15. approved public route list remains exactly the existing 12; no /contact added", () => {

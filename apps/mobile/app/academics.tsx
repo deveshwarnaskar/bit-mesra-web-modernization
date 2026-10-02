@@ -6,10 +6,8 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AcademicEmptyState,
-    AcademicStatStrip,
   DepartmentCard,
   DepartmentDetail,
-  ProgramCard,
   ProgramDetail,
   createAcademicCatalogViewModel,
   resolveRelatedDepartments,
@@ -21,13 +19,10 @@ import { createDefaultContentRepository } from "../src/content/realSnapshotRepos
 import { theme } from "../src/theme";
 import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
 
-type ActiveTab = "departments" | "programs";
-
 export default function AcademicsScreen() {
   const repository = useMemo(() => createDefaultContentRepository(), []);
   const viewModel = useMemo(() => createAcademicCatalogViewModel(repository), [repository]);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>("departments");
   const [selectedDepartment, setSelectedDepartment] =
     useState<AcademicDepartmentCardModel | null>(null);
   const [selectedProgram, setSelectedProgram] =
@@ -38,15 +33,9 @@ export default function AcademicsScreen() {
     setSelectedProgram(null);
   };
 
-  const handleSelectProgram = (prog: AcademicProgramCardModel) => {
-    setSelectedProgram(prog);
-    setSelectedDepartment(null);
-  };
-
   const handleSelectProgramById = (programId: string) => {
     const prog = viewModel.programs.find((p) => p.id === programId);
     if (prog) {
-      setActiveTab("programs");
       setSelectedProgram(prog);
       setSelectedDepartment(null);
     }
@@ -55,38 +44,26 @@ export default function AcademicsScreen() {
   const handleSelectDepartmentById = (departmentId: string) => {
     const dept = viewModel.departments.find((d) => d.id === departmentId);
     if (dept) {
-      setActiveTab("departments");
       setSelectedDepartment(dept);
       setSelectedProgram(null);
     }
   };
 
-  const handleTabChange = (tab: ActiveTab) => {
-    setActiveTab(tab);
-    setSelectedDepartment(null);
-    setSelectedProgram(null);
-  };
-
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(5,10,35,0.70)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <LinearGradient colors={["rgba(4,9,25,0.18)", "rgba(6,12,31,0.58)", "#080D2B"]} style={styles.heroScrim} pointerEvents="none" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.cover}>
-          <Text style={styles.coverEyebrow}>01 / BIT MESRA · ACADEMICS</Text>
+          <Text style={styles.coverEyebrow}>01 / BIT MESRA · DEPARTMENTS & FACULTY</Text>
           <Text accessibilityRole="header" style={styles.coverTitle}>Ideas take{"\n"}shape here.</Text>
-          <Text style={styles.coverLead}>Explore the departments, programmes and people building what comes next.</Text>
+          <Text style={styles.coverLead}>Meet the departments and people building what comes next.</Text>
           <Text style={styles.coverCue}>SCROLL TO EXPLORE  ↓</Text>
         </View>
 
-        <AcademicStatStrip
-          departmentCount={viewModel.departmentCount}
-          programCount={viewModel.programCount}
-          campusCount={viewModel.campusCount}
-        />
         <Text style={styles.disclosure}>UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE · REVIEWED PUBLIC SNAPSHOT</Text>
 
         {/* Detail view when an item is selected */}
@@ -116,79 +93,53 @@ export default function AcademicsScreen() {
             <View style={styles.segmentedControlGroup}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: activeTab === "departments" }}
+                accessibilityState={{ selected: true }}
                 accessibilityLabel="Show Departments catalog"
                 style={({ pressed }) => [
                   styles.segmentedButton,
-                  activeTab === "departments" && styles.segmentedButtonActive,
+                  styles.segmentedButtonActive,
                   pressed && styles.pressed,
                 ]}
-                onPress={() => handleTabChange("departments")}
+                onPress={() => { setSelectedDepartment(null); setSelectedProgram(null); }}
               >
                 <Text
                   style={[
                     styles.segmentedButtonText,
-                    activeTab === "departments" &&
-                      styles.segmentedButtonTextActive,
+                    styles.segmentedButtonTextActive,
                   ]}
                 >
-                  Departments ({viewModel.departmentCount})
+                  Departments
                 </Text>
               </Pressable>
 
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: activeTab === "programs" }}
-                accessibilityLabel="Show Programmes catalog"
+                accessibilityState={{ selected: false }}
+                accessibilityLabel="Show Faculty directory"
                 style={({ pressed }) => [
                   styles.segmentedButton,
-                  activeTab === "programs" && styles.segmentedButtonActive,
                   pressed && styles.pressed,
                 ]}
-                onPress={() => handleTabChange("programs")}
+                onPress={() => router.push("/directory")}
               >
                 <Text
                   style={[
                     styles.segmentedButtonText,
-                    activeTab === "programs" &&
-                      styles.segmentedButtonTextActive,
                   ]}
                 >
-                  Programmes ({viewModel.programCount})
+                  Faculty
                 </Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Explore Faculty directory"
-                onPress={() => router.push("/directory")} style={styles.segmentedButton}>
-                <Text style={styles.segmentedButtonText}>Faculty ↗</Text>
               </Pressable>
             </View>
 
-            {activeTab === "departments" ? (
-              viewModel.departments.length > 0 ? (
-                <View style={styles.cardList}>
-                  {viewModel.departments.map((dept) => (
-                    <DepartmentCard
-                      key={dept.id}
-                      department={dept}
-                      onSelect={handleSelectDepartment}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <AcademicEmptyState message="No departments available in fixture repository." />
-              )
-            ) : viewModel.programs.length > 0 ? (
+            {viewModel.departments.length > 0 ? (
               <View style={styles.cardList}>
-                {viewModel.programs.map((prog) => (
-                  <ProgramCard
-                    key={prog.id}
-                    program={prog}
-                    onSelect={handleSelectProgram}
-                  />
+                {viewModel.departments.map((dept) => (
+                  <DepartmentCard key={dept.id} department={dept} onSelect={handleSelectDepartment} />
                 ))}
               </View>
             ) : (
-              <AcademicEmptyState message="No programmes available in fixture repository." />
+              <AcademicEmptyState message="No department pages are available in the current public snapshot." />
             )}
           </View>
         )}
@@ -204,7 +155,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#080D2B",
   },
-  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.55 },
+  backdrop: { position: "absolute", width: "100%", height: 410 },
+  heroScrim: { position: "absolute", width: "100%", height: 430 },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: 18,

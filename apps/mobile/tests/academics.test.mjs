@@ -318,19 +318,19 @@ test("13. app/academics.tsx no longer uses PublicRouteShell", () => {
   );
 });
 
-// 14. Screen contains Departments/Programmes segmented controls
-test("14. Screen contains Departments/Programmes segmented controls", () => {
+// 14. Screen contains Departments/Faculty segmented controls
+test("14. Screen contains Departments/Faculty segmented controls", () => {
   const academicsScreenSource = fs.readFileSync(
     path.join(mobileRoot, "app/academics.tsx"),
     "utf8"
   );
   assert.ok(
-    academicsScreenSource.includes("Departments ("),
+    academicsScreenSource.includes("Departments"),
     "app/academics.tsx must contain Departments segmented control"
   );
   assert.ok(
-    academicsScreenSource.includes("Programmes ("),
-    "app/academics.tsx must contain Programmes segmented control"
+    academicsScreenSource.includes("Faculty"),
+    "app/academics.tsx must contain Faculty segmented control"
   );
 });
 
