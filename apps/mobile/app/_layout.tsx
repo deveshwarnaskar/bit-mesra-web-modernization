@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, View } from "react-native";
 import { AppDock } from "../src/navigation/AppDock";
@@ -6,6 +6,7 @@ import { AppErrorBoundary } from "../src/quality/AppErrorBoundary";
 import { theme } from "../src/theme";
 
 export default function RootLayout() {
+  const pathname = usePathname();
   return (
     <AppErrorBoundary>
       <View style={styles.root}>
@@ -45,7 +46,7 @@ export default function RootLayout() {
           <Stack.Screen name="directory" options={{ title: "Faculty", headerShown: false }} />
           <Stack.Screen name="+not-found" options={{ title: "Page Not Found" }} />
         </Stack>
-        <AppDock />
+        {pathname === "/" ? null : <AppDock />}
       </View>
       <StatusBar style="light" />
     </AppErrorBoundary>
