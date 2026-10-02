@@ -177,9 +177,10 @@ test("7. root layout renders the persistent ERP-first AppDock", () => {
     "utf8"
   );
   assert.ok(
-    layoutContent.includes("<AppDock"),
-    "root layout must render AppDock"
+    layoutContent.includes("<AppDock />"),
+    "root layout must render AppDock on Home and child routes"
   );
+  assert.ok(!layoutContent.includes('pathname === "/"'), "Home must use the shared dock");
 });
 
 // 8. ERP-first app dock has exact primary destinations and guarded ERP handoff

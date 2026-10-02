@@ -1,7 +1,7 @@
-import { Link } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import SERVER_ART from "../assets/home/research-server-illustration.jpg";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
@@ -38,17 +38,11 @@ export default function ResearchScreen() {
     viewModel.researcherCount > 0;
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <Image source={SERVER_ART} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient colors={["rgba(4,8,31,0.48)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.homeLinkContainer}>
-        <Link href="/" style={styles.homeLink} accessibilityRole="link">
-          ← Return to Home
-        </Link>
-      </View>
-
-      <Text style={styles.eyebrow}>03 / RESEARCH FRONTIER</Text>
+       <Text style={styles.eyebrow}>03 / RESEARCH FRONTIER</Text>
       <Text accessibilityRole="header" style={styles.title}>Built for{"\n"}what's next.</Text>
       <Text style={styles.lead}>Compute, instruments and ideas across disciplines.</Text>
       <View style={styles.facilityPanel}>
@@ -86,7 +80,7 @@ export default function ResearchScreen() {
         </View>
       )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -94,9 +88,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#080D2B" },
   backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.73 },
   container: { padding: 20, paddingBottom: 34, gap: 14 },
-  homeLinkContainer: { marginBottom: 4 },
-  homeLink: { color: "#82ECFF", fontSize: 12, fontWeight: "800" },
-  eyebrow: { color: "#83EAFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
+   eyebrow: { color: "#83EAFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
   title: { color: "#FFFFFF", fontSize: 39, lineHeight: 43, fontWeight: "900", letterSpacing: -1.7 },
   lead: { color: "#D9E5F8", fontSize: 14, lineHeight: 21, maxWidth: 330 },
   facilityPanel: { marginTop: 16, borderRadius: 23, borderWidth: 1,

@@ -58,7 +58,7 @@ export default function FacultyScreen() {
     const campuses = resolvePersonCampuses(repository, selectedPerson.campusIds);
 
     return (
-      <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
         <LinearGradient colors={["rgba(7,12,40,0.76)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <ScrollView contentContainerStyle={styles.detailContent}>
@@ -122,7 +122,7 @@ export default function FacultyScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient colors={["rgba(7,12,40,0.76)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

@@ -41,8 +41,8 @@ export default function NewsEventsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
-      <Image source={ADROSONIC_IMAGE} resizeMode="cover" blurRadius={8} style={styles.backdrop} />
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <Image source={ADROSONIC_IMAGE} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient colors={["rgba(39,16,82,0.66)", "rgba(15,14,56,0.90)", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>

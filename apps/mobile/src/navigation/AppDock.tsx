@@ -1,13 +1,13 @@
 import { router, usePathname } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { openOfficialErp } from "../config/externalLinks";
 
 const TABS = [
   { label: "Home", path: "/", icon: "⌂", kind: "route" },
   { label: "Academics", path: "/academics", icon: "▦", kind: "route" },
-  { label: "Events", path: "/news-events", icon: "✦", kind: "route" },
   { label: "ERP", path: null, icon: "↗", kind: "erp" },
+  { label: "Events", path: "/news-events", icon: "✦", kind: "route" },
   { label: "Research", path: "/research", icon: "◈", kind: "route" },
 ] as const;
 
@@ -35,7 +35,9 @@ export function AppDock() {
               }
               onPress={() => {
                 if (isErp) {
-                  void openOfficialErp();
+                  void openOfficialErp().then((opened) => {
+                    if (!opened) Alert.alert("ERP could not open", "The official portal could not be opened on this device.");
+                  });
                 } else if (item.path) {
                   router.push(item.path as never);
                 }
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 2,
   },
-  erpTab: {},
+  erpTab: { transform: [{ translateY: -4 }] },
   tabActive: { backgroundColor: "rgba(112, 217, 255, 0.17)" },
   pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   erpHalo: {

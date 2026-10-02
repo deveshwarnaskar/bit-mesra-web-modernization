@@ -1,13 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AcademicEmptyState,
-  AcademicsHeader,
-  AcademicStatStrip,
+    AcademicStatStrip,
   DepartmentCard,
   DepartmentDetail,
   ProgramCard,
@@ -25,8 +24,8 @@ import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
 type ActiveTab = "departments" | "programs";
 
 export default function AcademicsScreen() {
-  const repository = createDefaultContentRepository();
-  const viewModel = createAcademicCatalogViewModel(repository);
+  const repository = useMemo(() => createDefaultContentRepository(), []);
+  const viewModel = useMemo(() => createAcademicCatalogViewModel(repository), [repository]);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("departments");
   const [selectedDepartment, setSelectedDepartment] =
@@ -69,20 +68,26 @@ export default function AcademicsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient colors={["rgba(5,10,35,0.70)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <AcademicsHeader title="Explore academics" eyebrow="01 / ACADEMICS" description="Departments, programmes and people at BIT Mesra." />
+        <View style={styles.cover}>
+          <Text style={styles.coverEyebrow}>01 / BIT MESRA · ACADEMICS</Text>
+          <Text accessibilityRole="header" style={styles.coverTitle}>Ideas take{"\n"}shape here.</Text>
+          <Text style={styles.coverLead}>Explore the departments, programmes and people building what comes next.</Text>
+          <Text style={styles.coverCue}>SCROLL TO EXPLORE  ↓</Text>
+        </View>
 
         <AcademicStatStrip
           departmentCount={viewModel.departmentCount}
           programCount={viewModel.programCount}
           campusCount={viewModel.campusCount}
         />
+        <Text style={styles.disclosure}>UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE · REVIEWED PUBLIC SNAPSHOT</Text>
 
         {/* Detail view when an item is selected */}
         {selectedDepartment ? (
@@ -188,16 +193,7 @@ export default function AcademicsScreen() {
           </View>
         )}
 
-        <Link href="/" asChild accessibilityRole="link">
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Return to home screen"
-            style={styles.backButton}
-          >
-            <Text style={styles.backButtonText}>Home</Text>
-          </Pressable>
-        </Link>
-      </ScrollView>
+       </ScrollView>
       <StatusBar style="light" />
     </SafeAreaView>
   );
@@ -211,12 +207,20 @@ const styles = StyleSheet.create({
   backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.55 },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.lg,
+    paddingTop: 18,
+    paddingBottom: 28,
     gap: theme.spacing.lg,
     maxWidth: 640,
     width: "100%",
     alignSelf: "center",
   },
+  cover: { minHeight: 266, justifyContent: "flex-end", paddingBottom: 22 },
+  coverEyebrow: { color: "#86EAFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
+  coverTitle: { color: "#FFFFFF", fontSize: 41, lineHeight: 44, fontWeight: "900",
+    letterSpacing: -1.8, marginTop: 15 },
+  coverLead: { color: "#DDE9F9", fontSize: 14, lineHeight: 20, maxWidth: 320, marginTop: 12 },
+  coverCue: { color: "#9FEFFF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2, marginTop: 22 },
+  disclosure: { color: "#A6BBDC", fontSize: 8, fontWeight: "700", letterSpacing: 0.5, marginTop: -6 },
   catalogContainer: {
     gap: theme.spacing.md,
   },

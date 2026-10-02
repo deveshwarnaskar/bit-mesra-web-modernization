@@ -477,8 +477,11 @@ test("13. production routes import the real repository directly while fixture ba
   );
   assert.ok(!barrel.includes("realSnapshotRepository"));
 
+  const homeSource = fs.readFileSync(path.join(mobileRoot, "app/index.tsx"), "utf8");
+  assert.ok(homeSource.includes("story-bitotsav.jpg"), "Home uses local reviewed public imagery");
+  assert.ok(!homeSource.includes("createDefaultFixtureRepository"));
+
   const productionRoutes = [
-    "index.tsx",
     "about.tsx",
     "academics.tsx",
     "admissions.tsx",
