@@ -54,7 +54,7 @@ export function StoryRail() {
         horizontal
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={276}
+        snapToInterval={226}
         contentContainerStyle={styles.rail}
       >
         {STORY_ITEMS.map((item) => (
@@ -81,7 +81,7 @@ export function StoryRail() {
               </View>
               <View style={styles.cardBody}>
                 <Text style={styles.title}>{item.label}</Text>
-                <Text style={styles.description}>{item.description}</Text>
+                <Text style={styles.description} numberOfLines={2}>{item.description}</Text>
               </View>
               <Text aria-hidden={true} style={styles.arrow}>
                 ↗
@@ -129,13 +129,13 @@ const styles = StyleSheet.create({
     paddingRight: theme.spacing.lg,
   },
   card: {
-    width: 260,
-    minHeight: 278,
+    width: 210,
+    minHeight: 176,
     borderRadius: theme.radii.xxl,
     backgroundColor: theme.home.panel,
     borderWidth: 1,
     borderColor: theme.home.hairline,
-    padding: theme.spacing.lg,
+    padding: theme.spacing.md,
     overflow: "hidden",
     justifyContent: "space-between",
   },
@@ -156,8 +156,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   index: {
-    fontSize: 34,
-    lineHeight: 38,
+    fontSize: 24,
+    lineHeight: 27,
     fontWeight: "800",
     color: "rgba(248,251,255,0.14)",
   },
@@ -172,8 +172,8 @@ const styles = StyleSheet.create({
   title: {
     ...theme.typography.title,
     color: theme.home.text,
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 22,
+    lineHeight: 26,
   },
   description: {
     ...theme.typography.body,
