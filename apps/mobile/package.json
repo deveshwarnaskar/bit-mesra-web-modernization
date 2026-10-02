@@ -25,7 +25,6 @@
   "scripts": {
     "start": "expo start",
     "start:clear": "expo start --clear",
-    "start:cloudflare": "bash ./scripts/start-cloudflare-tunnel.sh",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

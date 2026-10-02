@@ -4,9 +4,7 @@ MOB-011 completes mobile quality hardening for the real-data prototype: the revi
 
 ## Expo Go across different networks
 
-From WSL, run `pnpm start:cloudflare` in `apps/mobile`. The command starts Expo and prints an `exps://` address to enter in Expo Go. Keep that terminal open while testing; Ctrl+C stops the server and tunnel. The first run downloads the Cloudflare tunnel binary to `~/.local/bin`.
-
-This fallback is useful when Expo's ngrok tunnel refuses a session. The tunnel URL changes each run. In development, Expo Router loads secondary screens on demand so the initial Android bundle is much smaller; production Android exports still include the full public snapshot.
+From WSL, run `pnpm exec expo start --tunnel` in `apps/mobile`. Wait for “Tunnel ready” and open the new `exp://` address in Expo Go. Keep that terminal open; the address changes after a restart. Development routes load on demand to reduce the initial Android download, while the production export contains the full public snapshot.
 
 ## Status
 
