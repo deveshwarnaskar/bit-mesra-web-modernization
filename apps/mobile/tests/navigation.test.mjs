@@ -188,7 +188,7 @@ test("8. app dock exposes the intentional five primary actions", () => {
     path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  for (const label of ["Home", "Departments", "ERP", "Faculty", "Updates"]) {
+  for (const label of ["Home", "Academics", "Events", "ERP", "Research"]) {
     assert.ok(
       dockContent.includes('label: "' + label + '"'),
       "missing primary tab " + label
@@ -197,6 +197,7 @@ test("8. app dock exposes the intentional five primary actions", () => {
   assert.ok(!dockContent.includes('label: "Search"'));
   assert.ok(!dockContent.includes('label: "More"'));
   assert.ok(dockContent.includes("openOfficialErp"));
+  assert.ok(dockContent.includes('pathname === "/directory"'), "Faculty stays under Academics");
 });
 
 // 9. route shell component uses accessibilityRole="header"

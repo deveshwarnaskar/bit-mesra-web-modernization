@@ -5,10 +5,10 @@ import { openOfficialErp } from "../config/externalLinks";
 
 const TABS = [
   { label: "Home", path: "/", icon: "⌂", kind: "route" },
-  { label: "Departments", path: "/academics", icon: "▦", kind: "route" },
+  { label: "Academics", path: "/academics", icon: "▦", kind: "route" },
+  { label: "Events", path: "/news-events", icon: "✦", kind: "route" },
   { label: "ERP", path: null, icon: "↗", kind: "erp" },
-  { label: "Faculty", path: "/directory", icon: "◎", kind: "route" },
-  { label: "Updates", path: "/news-events", icon: "◉", kind: "route" },
+  { label: "Research", path: "/research", icon: "◈", kind: "route" },
 ] as const;
 
 export function AppDock() {
@@ -19,7 +19,9 @@ export function AppDock() {
       <View style={styles.dock}>
         {TABS.map((item) => {
           const isErp = item.kind === "erp";
-          const active = item.path ? pathname === item.path : false;
+          const active = item.path
+            ? pathname === item.path || (item.path === "/academics" && pathname === "/directory")
+            : false;
 
           return (
             <Pressable
@@ -75,16 +77,17 @@ export function AppDock() {
 }
 
 const styles = StyleSheet.create({
-  safeDock: { backgroundColor: "#FFFDF9" },
+  safeDock: { backgroundColor: "#080D2B", paddingHorizontal: 12, paddingTop: 4 },
   dock: {
-    height: 72,
+    height: 69,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    paddingHorizontal: 5,
-    borderTopWidth: 1,
-    borderTopColor: "#DED3C5",
-    backgroundColor: "#FFFDF9",
+    paddingHorizontal: 4,
+    borderWidth: 1,
+    borderColor: "rgba(131, 226, 255, 0.33)",
+    borderRadius: 22,
+    backgroundColor: "rgba(19, 27, 62, 0.94)",
   },
   tab: {
     width: "20%",
@@ -94,16 +97,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 2,
   },
-  erpTab: { transform: [{ translateY: -8 }] },
-  tabActive: { backgroundColor: "#F3E8E2" },
+  erpTab: {},
+  tabActive: { backgroundColor: "rgba(112, 217, 255, 0.17)" },
   pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   erpHalo: {
     position: "absolute",
-    top: -8,
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    backgroundColor: "rgba(122, 38, 53, 0.10)",
+    top: 4,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(111, 231, 255, 0.16)",
   },
   iconShell: {
     width: 30,
@@ -112,33 +115,33 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   erpIconShell: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: "#7A2635",
-    shadowColor: "#5E1826",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#65DFF5",
+    shadowColor: "#65DFF5",
     shadowOpacity: 0.18,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 7,
   },
   icon: {
-    color: "#6F7478",
+    color: "#B9C4E4",
     fontSize: 20,
     lineHeight: 22,
     fontWeight: "700",
   },
-  iconActive: { color: "#7A2635" },
-  erpIcon: { color: "#FFFFFF", fontSize: 20, fontWeight: "900" },
+  iconActive: { color: "#76E7FF" },
+  erpIcon: { color: "#101735", fontSize: 20, fontWeight: "900" },
   label: {
-    color: "#6F7478",
+    color: "#B9C4E4",
     fontSize: 9,
     lineHeight: 12,
     fontWeight: "700",
   },
-  labelActive: { color: "#7A2635", fontWeight: "900" },
+  labelActive: { color: "#FFFFFF", fontWeight: "900" },
   erpLabel: {
-    color: "#7A2635",
+    color: "#7DEBFF",
     fontSize: 10,
     fontWeight: "900",
   },

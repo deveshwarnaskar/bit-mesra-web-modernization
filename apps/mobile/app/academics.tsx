@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import { Link, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AcademicEmptyState,
@@ -19,6 +20,7 @@ import {
 } from "../src/academics";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { theme } from "../src/theme";
+import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
 
 type ActiveTab = "departments" | "programs";
 
@@ -68,11 +70,13 @@ export default function AcademicsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+      <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
+      <LinearGradient colors={["rgba(5,10,35,0.70)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <AcademicsHeader />
+        <AcademicsHeader title="Explore academics" eyebrow="01 / ACADEMICS" description="Departments, programmes and people at BIT Mesra." />
 
         <AcademicStatStrip
           departmentCount={viewModel.departmentCount}
@@ -148,6 +152,10 @@ export default function AcademicsScreen() {
                   Programmes ({viewModel.programCount})
                 </Text>
               </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Explore Faculty directory"
+                onPress={() => router.push("/directory")} style={styles.segmentedButton}>
+                <Text style={styles.segmentedButtonText}>Faculty ↗</Text>
+              </Pressable>
             </View>
 
             {activeTab === "departments" ? (
@@ -190,7 +198,7 @@ export default function AcademicsScreen() {
           </Pressable>
         </Link>
       </ScrollView>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </SafeAreaView>
   );
 }
@@ -198,8 +206,9 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F6F1E8",
+    backgroundColor: "#080D2B",
   },
+  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.55 },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.lg,
@@ -213,8 +222,8 @@ const styles = StyleSheet.create({
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: "#FFFDF9",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(15,22,56,0.86)",
+    borderColor: "rgba(121,219,255,0.32)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: 4,
@@ -229,18 +238,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: "#F3E8E2",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(99,224,255,0.21)",
+    borderColor: "rgba(121,219,255,0.42)",
     borderWidth: 1,
   },
   segmentedButtonText: {
     ...theme.typography.body,
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#5B6670",
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#BBC9E6",
   },
   segmentedButtonTextActive: {
-    color: "#7A2635",
+    color: "#FFFFFF",
   },
   pressed: {
     opacity: 0.85,
@@ -253,8 +262,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: "#FFFDF9",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(15,22,56,0.86)",
+    borderColor: "rgba(121,219,255,0.32)",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -263,6 +272,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#7A2635",
+    color: "#79E9FF",
   },
 });

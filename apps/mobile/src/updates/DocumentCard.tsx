@@ -65,8 +65,8 @@ export function DocumentCard({ document, onSelect }: DocumentCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFDF9",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(14, 21, 53, 0.88)",
+    borderColor: "rgba(131, 226, 255, 0.31)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.lg,
@@ -81,28 +81,28 @@ const styles = StyleSheet.create({
   },
   badge: {
     ...theme.typography.caption,
-    color: "#7A2635",
+    color: "#79E9FF",
     fontWeight: "700",
-    backgroundColor: "#F3E8E2",
+    backgroundColor: "rgba(103, 221, 255, 0.18)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
     borderRadius: theme.radii.sm,
   },
   date: {
     ...theme.typography.caption,
-    color: "#5B6670",
+    color: "#C4CEEA",
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#17212B",
+    color: "#FFFFFF",
   },
   summary: {
     ...theme.typography.body,
-    color: "#5B6670",
+    color: "#C4CEEA",
   },
   filename: {
     ...theme.typography.caption,
-    color: "#5B6670",
+    color: "#C4CEEA",
     fontStyle: "italic",
   },
   actionsRow: {
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   detailButton: {
-    backgroundColor: "#F3E8E2",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(103, 221, 255, 0.18)",
+    borderColor: "rgba(131, 226, 255, 0.31)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
@@ -124,15 +124,15 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   detailButtonPressed: {
-    backgroundColor: "#DED3C5",
+    backgroundColor: "rgba(131, 226, 255, 0.31)",
   },
   detailButtonText: {
     ...theme.typography.caption,
-    color: "#17212B",
+    color: "#FFFFFF",
     fontWeight: "600",
   },
   openButton: {
-    backgroundColor: "#7A2635",
+    backgroundColor: "#79E9FF",
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
     paddingHorizontal: theme.spacing.lg,

@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { Link } from "expo-router";
 import {
   Image,
   Pressable,
@@ -9,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
   createDirectoryViewModel,
@@ -56,6 +59,8 @@ export default function FacultyScreen() {
 
     return (
       <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
+        <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
+        <LinearGradient colors={["rgba(7,12,40,0.76)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <ScrollView contentContainerStyle={styles.detailContent}>
           <Pressable
             accessibilityRole="button"
@@ -118,15 +123,18 @@ export default function FacultyScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
+      <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
+      <LinearGradient colors={["rgba(7,12,40,0.76)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>FACULTY & STAFF</Text>
+          <Text style={styles.eyebrow}>01 / ACADEMICS · FACULTY</Text>
           <Text accessibilityRole="header" style={styles.title}>Find people</Text>
           <Text style={styles.subtitle}>
             Search names, departments, roles and official contact information.
           </Text>
         </View>
 
+        <Link href="/academics" style={styles.backText} accessibilityRole="link">← Departments & programmes</Link>
         <View style={styles.searchShell}>
           <Text style={styles.searchIcon}>⌕</Text>
           <TextInput
@@ -203,43 +211,44 @@ function DetailBlock({ label, value, accent = false }: { label: string; value: s
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F1E8" },
+  safeArea: { flex: 1, backgroundColor: "#080D2B" },
+  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.50 },
   content: { padding: 18, paddingBottom: 30, gap: 16 },
   header: { gap: 5, marginTop: 3 },
-  eyebrow: { color: "#7A2635", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
-  title: { color: "#17212B", fontSize: 31, lineHeight: 35, fontWeight: "900", letterSpacing: -0.7 },
-  subtitle: { color: "#5B6670", fontSize: 12, lineHeight: 17, maxWidth: 345 },
-  searchShell: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, paddingHorizontal: 14, backgroundColor: "#FFFDF9", borderWidth: 1, borderColor: "#DED3C5" },
-  searchIcon: { color: "#7A2635", fontSize: 20 },
-  searchInput: { flex: 1, color: "#17212B", fontSize: 13, paddingVertical: 0 },
-  clearText: { color: "#5B6670", fontSize: 24, lineHeight: 28 },
+  eyebrow: { color: "#79E9FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
+  title: { color: "#FFFFFF", fontSize: 31, lineHeight: 35, fontWeight: "900", letterSpacing: -0.7 },
+  subtitle: { color: "#C4CEEA", fontSize: 12, lineHeight: 17, maxWidth: 345 },
+  searchShell: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, paddingHorizontal: 14, backgroundColor: "rgba(14, 21, 53, 0.88)", borderWidth: 1, borderColor: "rgba(131, 226, 255, 0.31)" },
+  searchIcon: { color: "#79E9FF", fontSize: 20 },
+  searchInput: { flex: 1, color: "#FFFFFF", fontSize: 13, paddingVertical: 0 },
+  clearText: { color: "#C4CEEA", fontSize: 24, lineHeight: 28 },
   resultHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
-  resultLabel: { color: "#7A2635", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  resultCount: { color: "#746C65", fontSize: 10, fontWeight: "700" },
+  resultLabel: { color: "#79E9FF", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  resultCount: { color: "#AEBBD9", fontSize: 10, fontWeight: "700" },
   list: { gap: 9 },
-  personCard: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 13, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: "#FFFDF9", borderWidth: 1, borderColor: "#DED3C5" },
+  personCard: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 13, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: "rgba(14, 21, 53, 0.88)", borderWidth: 1, borderColor: "rgba(131, 226, 255, 0.31)" },
   pressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
   profileImage: { width: 50, height: 50, borderRadius: 25, backgroundColor: "#EFE3DA" },
   profileFallback: { width: 50, height: 50, borderRadius: 25, backgroundColor: "#EFE3DA", alignItems: "center", justifyContent: "center" },
-  profileInitial: { color: "#7A2635", fontSize: 18, fontWeight: "900" },
+  profileInitial: { color: "#79E9FF", fontSize: 18, fontWeight: "900" },
   personCopy: { flex: 1, gap: 3 },
-  personName: { color: "#17212B", fontSize: 14, fontWeight: "800" },
-  personMeta: { color: "#5B6670", fontSize: 10, lineHeight: 14 },
-  contact: { color: "#7A2635", fontSize: 10, lineHeight: 14 },
-  chevron: { color: "#746C65", fontSize: 24 },
+  personName: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  personMeta: { color: "#C4CEEA", fontSize: 10, lineHeight: 14 },
+  contact: { color: "#79E9FF", fontSize: 10, lineHeight: 14 },
+  chevron: { color: "#AEBBD9", fontSize: 24 },
   detailContent: { padding: 18, paddingBottom: 32, gap: 14 },
   backButton: { alignSelf: "flex-start", minHeight: 42, justifyContent: "center" },
-  backText: { color: "#7A2635", fontSize: 12, fontWeight: "800" },
+  backText: { color: "#79E9FF", fontSize: 12, fontWeight: "800" },
   profileHeader: { flexDirection: "row", alignItems: "center", gap: 15, paddingVertical: 7 },
   profileImageLarge: { width: 78, height: 78, borderRadius: 39, backgroundColor: "#EFE3DA" },
   profileFallbackLarge: { width: 78, height: 78, borderRadius: 39, backgroundColor: "#EFE3DA", alignItems: "center", justifyContent: "center" },
-  profileInitialLarge: { color: "#7A2635", fontSize: 28, fontWeight: "900" },
+  profileInitialLarge: { color: "#79E9FF", fontSize: 28, fontWeight: "900" },
   profileCopy: { flex: 1, gap: 4 },
-  detailEyebrow: { color: "#7A2635", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
-  detailName: { color: "#17212B", fontSize: 23, lineHeight: 27, fontWeight: "900" },
-  detailDesignation: { color: "#5B6670", fontSize: 11, lineHeight: 15 },
-  detailBlock: { borderRadius: 18, padding: 15, gap: 6, backgroundColor: "#FFFDF9", borderWidth: 1, borderColor: "#DED3C5" },
-  detailLabel: { color: "#746C65", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
-  detailValue: { color: "#17212B", fontSize: 12, lineHeight: 18 },
-  detailAccent: { color: "#7A2635" },
+  detailEyebrow: { color: "#79E9FF", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
+  detailName: { color: "#FFFFFF", fontSize: 23, lineHeight: 27, fontWeight: "900" },
+  detailDesignation: { color: "#C4CEEA", fontSize: 11, lineHeight: 15 },
+  detailBlock: { borderRadius: 18, padding: 15, gap: 6, backgroundColor: "rgba(14, 21, 53, 0.88)", borderWidth: 1, borderColor: "rgba(131, 226, 255, 0.31)" },
+  detailLabel: { color: "#AEBBD9", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
+  detailValue: { color: "#FFFFFF", fontSize: 12, lineHeight: 18 },
+  detailAccent: { color: "#79E9FF" },
 });

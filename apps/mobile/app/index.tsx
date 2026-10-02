@@ -24,11 +24,10 @@ const MORE_EVENTS = [
   { ...UPCOMING_EVENT_HIGHLIGHTS[2], image: INSPACE_ART },
 ] as const;
 const NAV = [
-  { label: "Departments", path: "/academics", number: "01" },
-  { label: "Faculty", path: "/directory", number: "02" },
-  { label: "Updates", path: "/news-events", number: "03" },
+  { label: "Academics", path: "/academics", number: "01" },
+  { label: "Events", path: "/news-events", number: "02" },
+  { label: "Research", path: "/research", number: "03" },
   { label: "Campus life", path: "/campus-life", number: "04" },
-  { label: "Research", path: "/research", number: "05" },
 ] as const;
 
 export default function HomeScreen() {
@@ -81,8 +80,7 @@ export default function HomeScreen() {
     setActiveScene(index);
     scroll.current?.scrollTo({ y: sceneHeight * index, animated: true });
   };
-  const nextScene = () => goScene(1);
-  const trackScene = (offset: number) => {
+   const trackScene = (offset: number) => {
     setActiveScene(Math.max(0, Math.min(2, Math.round(offset / sceneHeight))));
   };
 
@@ -123,19 +121,9 @@ export default function HomeScreen() {
               <Text style={styles.eyebrow}>01 / 03    THE CAMPUS</Text></View>
             <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: Math.min(48, width * 0.11), lineHeight: Math.min(52, width * 0.12) }]}>Where the{ "\n" }future begins.</Text>
             <Text style={styles.heroDescription}>A living campus for curious minds. Explore what is happening now and what comes next.</Text>
-            <View style={styles.heroActions}>
-              <Pressable accessibilityRole="button" onPress={nextScene} style={styles.mainAction}>
-                <Text style={styles.mainActionText}>ENTER THE STORY</Text><Text style={styles.actionArrow}>↓</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => goTo("/campuses")} style={styles.ghostAction}>
-                <Text style={styles.ghostText}>EXPLORE CAMPUS ↗</Text>
-              </Pressable>
+            <View style={styles.heroFoot}>
+              <Text style={styles.swipeCue}>SWIPE UP OR CHOOSE A SCENE BELOW  ↓</Text>
             </View>
-            <View style={styles.heroFoot}><View style={styles.slideDots}>
-              <Animated.View style={[styles.activeDot, { opacity: slideFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0.45] }) }]} />
-              <Animated.View style={[styles.dot, { opacity: slideFade.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }]} />
-            </View>
-              <Text style={styles.swipeCue}>SWIPE UP TO EXPLORE  ↓</Text></View>
           </Animated.View>
         </View>
 
@@ -296,18 +284,7 @@ const styles = StyleSheet.create({
   heroTitle: { color: "#FFFFFF", fontSize: 48, lineHeight: 51, fontWeight: "900", letterSpacing: -2.5,
     textShadowColor: "rgba(8,8,25,0.50)", textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 18 },
   heroDescription: { color: "#E6E7FF", fontSize: 15, lineHeight: 22, fontWeight: "600", maxWidth: 320, marginTop: 14 },
-  heroActions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 26 },
-  mainAction: { minHeight: 48, paddingHorizontal: 17, borderRadius: 14, backgroundColor: "#77E9FF",
-    flexDirection: "row", alignItems: "center", gap: 12 },
-  mainActionText: { color: "#101735", fontSize: 10, fontWeight: "900", letterSpacing: 0.8 },
-  actionArrow: { color: "#101735", fontSize: 17, fontWeight: "900" },
-  ghostAction: { minHeight: 48, paddingHorizontal: 12, justifyContent: "center", borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.7)" },
-  ghostText: { color: "#FFFFFF", fontSize: 10, fontWeight: "900", letterSpacing: 0.5 },
-  heroFoot: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 34 },
-  slideDots: { flexDirection: "row", gap: 6, alignItems: "center" },
-  activeDot: { width: 21, height: 4, borderRadius: 2, backgroundColor: "#6DE7FE" },
-  dot: { width: 7, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.55)" },
+  heroFoot: { marginTop: 28 },
   swipeCue: { color: "#E0DEFF", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
   sceneContent: { flex: 1, paddingHorizontal: 26 },
   sceneTitle: { color: "#FFFFFF", fontSize: 43, lineHeight: 47, fontWeight: "900", letterSpacing: -2,

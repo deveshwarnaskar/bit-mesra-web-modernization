@@ -270,12 +270,12 @@ test("10. quick actions are derived from PUBLIC_ROUTES and include required path
 });
 
 // 11. ERP-first persistent dock exposes the five intentional primary actions
-test("11. ERP-first app dock exposes Home, Departments, ERP, Faculty, and Updates only", () => {
+test("11. scene app dock exposes Home, Academics, Events, ERP, and Research", () => {
   const dockSource = fs.readFileSync(
     path.join(mobileRoot, "src/navigation/AppDock.tsx"),
     "utf8"
   );
-  for (const label of ["Home", "Departments", "ERP", "Faculty", "Updates"]) {
+  for (const label of ["Home", "Academics", "Events", "ERP", "Research"]) {
     assert.ok(
       dockSource.includes('label: "' + label + '"'),
       "AppDock must include " + label

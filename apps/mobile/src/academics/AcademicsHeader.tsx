@@ -14,6 +14,13 @@ export function AcademicsHeader({
 }: AcademicsHeaderProps) {
   return (
     <View style={styles.container}>
+      <View style={styles.headerBox}>
+        {eyebrow && <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>}
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        {description && <Text style={styles.description}>{description}</Text>}
+      </View>
       <View
         style={styles.disclosureBox}
         accessible
@@ -29,13 +36,6 @@ export function AcademicsHeader({
         </Text>
       </View>
 
-      <View style={styles.headerBox}>
-        {eyebrow && <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>}
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
-        {description && <Text style={styles.description}>{description}</Text>}
-      </View>
     </View>
   );
 }
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   disclosureBox: {
-    backgroundColor: "#F3E8E2",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(14, 21, 53, 0.72)",
+    borderColor: "rgba(131, 226, 255, 0.31)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
   disclosureTitle: {
     ...theme.typography.caption,
     fontWeight: "700",
-    color: "#17212B",
+    color: "#FFFFFF",
     letterSpacing: 0.8,
   },
   disclosureText: {
     ...theme.typography.caption,
-    color: "#5B6670",
+    color: "#C4CEEA",
     lineHeight: 18,
   },
   headerBox: {
@@ -68,14 +68,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#7A2635",
+    color: "#79E9FF",
   },
   title: {
     ...theme.typography.title,
-    color: "#17212B",
+    color: "#FFFFFF",
   },
   description: {
     ...theme.typography.body,
-    color: "#5B6670",
+    color: "#C4CEEA",
   },
 });

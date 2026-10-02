@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    backgroundColor: "#FFFDF9",
-    borderColor: "#DED3C5",
+    backgroundColor: "rgba(14, 21, 53, 0.88)",
+    borderColor: "rgba(131, 226, 255, 0.31)",
     borderWidth: 1,
     borderRadius: 18,
     paddingVertical: theme.spacing.md,
@@ -55,17 +55,17 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     ...theme.typography.subtitle,
-    color: "#7A2635",
+    color: "#79E9FF",
     fontWeight: "700",
   },
   statLabel: {
     ...theme.typography.caption,
-    color: "#5B6670",
+    color: "#C4CEEA",
     fontSize: 12,
   },
   statDivider: {
     width: 1,
     height: 28,
-    backgroundColor: "#DED3C5",
+    backgroundColor: "rgba(131, 226, 255, 0.31)",
   },
 });
