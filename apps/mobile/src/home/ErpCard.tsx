@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radii.pill,
     paddingVertical: 14,
     paddingHorizontal: theme.spacing.lg,
-    minHeight: 50,
+    minHeight: 48,
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
