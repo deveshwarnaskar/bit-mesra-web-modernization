@@ -10,12 +10,19 @@ import BIT_EMBLEM from "../assets/bit-emblem.png";
 import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
 import CAMPUS_LIFE from "../assets/home/life-at-bit.jpg";
 import EVENT_ART from "../assets/home/adrosonic.jpg";
+import MDP_ART from "../assets/home/mdp.jpeg";
+import INSPACE_ART from "../assets/home/inspace.jpg";
 import SERVER_ART from "../assets/home/research-server-illustration.jpg";
 import { openOfficialErp } from "../src/config/externalLinks";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { CURRENT_HOME_HIGHLIGHTS, UPCOMING_EVENT_HIGHLIGHTS } from "../src/home/currentHighlights";
 
 const PROTOTYPE_LABEL = "UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE";
+const SCENE_LABELS = ["CAMPUS", "EVENTS", "RESEARCH"] as const;
+const MORE_EVENTS = [
+  { ...UPCOMING_EVENT_HIGHLIGHTS[1], image: MDP_ART },
+  { ...UPCOMING_EVENT_HIGHLIGHTS[2], image: INSPACE_ART },
+] as const;
 const NAV = [
   { label: "Departments", path: "/academics", number: "01" },
   { label: "Faculty", path: "/directory", number: "02" },
@@ -27,12 +34,13 @@ const NAV = [
 export default function HomeScreen() {
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const sceneHeight = Math.max(580, height - insets.bottom);
+  const sceneHeight = Math.max(640, height - insets.bottom);
   const scroll = useRef<ScrollView>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const slideFade = useRef(new Animated.Value(0)).current;
   const arrival = useRef(new Animated.Value(0)).current;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeScene, setActiveScene] = useState(0);
   const repository = useMemo(() => createDefaultContentRepository(), []);
   const snapshotMetadata = repository.getSnapshotMetadata();
 
@@ -69,7 +77,14 @@ export default function HomeScreen() {
     outputRange: [-42, 0, 42], extrapolate: "clamp",
   });
   const goTo = (path: string) => { setMenuOpen(false); router.push(path as never); };
-  const nextScene = () => scroll.current?.scrollTo({ y: sceneHeight, animated: true });
+  const goScene = (index: number) => {
+    setActiveScene(index);
+    scroll.current?.scrollTo({ y: sceneHeight * index, animated: true });
+  };
+  const nextScene = () => goScene(1);
+  const trackScene = (offset: number) => {
+    setActiveScene(Math.max(0, Math.min(2, Math.round(offset / sceneHeight))));
+  };
 
   return (
     <View style={styles.root}>
@@ -79,6 +94,8 @@ export default function HomeScreen() {
         decelerationRate="fast"
         snapToInterval={sceneHeight}
         snapToAlignment="start"
+        onScrollEndDrag={(event) => trackScene(event.nativeEvent.contentOffset.y)}
+        onMomentumScrollEnd={(event) => trackScene(event.nativeEvent.contentOffset.y)}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
@@ -98,12 +115,9 @@ export default function HomeScreen() {
               <View><Text style={styles.identityTitle}>BIT MESRA</Text>
                 <Text style={styles.identityMeta}>RANCHI  /  EST. 1955</Text></View>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Open navigation"
-              onPress={() => setMenuOpen(true)} style={styles.menuButton}>
-              <Text style={styles.menuGlyph}>☰</Text><Text style={styles.menuText}>MENU</Text>
-            </Pressable>
+
           </View>
-          <Animated.View style={[styles.heroBody, { paddingBottom: insets.bottom + 34,
+          <Animated.View style={[styles.heroBody, { paddingBottom: insets.bottom + 96,
             opacity: arrival, transform: [{ translateY: arrival.interpolate({ inputRange: [0, 1], outputRange: [26, 0] }) }] }]}>
             <View style={styles.indexRow}><View style={styles.signal} />
               <Text style={styles.eyebrow}>01 / 03    THE CAMPUS</Text></View>
@@ -131,7 +145,7 @@ export default function HomeScreen() {
           <LinearGradient colors={["#28154A", "rgba(43,21,94,0.50)", "rgba(9,9,42,0.83)", "#0B102C"]}
             locations={[0, 0.38, 0.65, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.eventAura} pointerEvents="none" />
-          <View style={[styles.sceneContent, { paddingTop: insets.top + 46, paddingBottom: insets.bottom + 28 }]}>
+          <View style={[styles.sceneContent, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 76 }]}>
             <View style={styles.indexRow}><View style={[styles.signal, { backgroundColor: "#FF8AB6" }]} />
               <Text style={styles.eyebrow}>02 / 03    LIVE ON CAMPUS</Text></View>
             <Text accessibilityRole="header" style={styles.sceneTitle}>The campus{ "\n" }is alive.</Text>
@@ -146,12 +160,18 @@ export default function HomeScreen() {
                 <Text style={styles.inlineLinkText}>DISCOVER EVENTS</Text><Text style={styles.linkArrow}>↗</Text>
               </Pressable>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="See upcoming BIT Mesra events"
-              onPress={() => goTo("/news-events")} style={styles.nextEvent}>
-              <Text style={styles.nextDate}>{UPCOMING_EVENT_HIGHLIGHTS[2].date}</Text>
-              <Text style={styles.nextName} numberOfLines={2}>{UPCOMING_EVENT_HIGHLIGHTS[2].title}</Text>
-              <Text style={styles.nextArrow}>↗</Text>
-            </Pressable>
+            {MORE_EVENTS.map((item) => (
+              <Pressable key={item.title} accessibilityRole="button"
+                accessibilityLabel={item.date + ": " + item.title}
+                onPress={() => goTo("/news-events")} style={styles.nextEvent}>
+                <Image source={item.image} resizeMode="cover" style={styles.nextThumb} />
+                <View style={styles.nextCopy}>
+                  <Text style={styles.nextDate}>{item.date}</Text>
+                  <Text style={styles.nextName} numberOfLines={2}>{item.title}</Text>
+                </View>
+                <Text style={styles.nextArrow}>↗</Text>
+              </Pressable>
+            ))}
           </View>
         </View>
 
@@ -160,7 +180,7 @@ export default function HomeScreen() {
             style={[styles.backdrop, { transform: [{ translateY: researchDrift }, { scale: 1.06 }] }]} />
           <LinearGradient colors={["rgba(4,8,31,0.44)", "rgba(4,8,31,0.25)", "rgba(5,8,32,0.80)", "#05091C"]}
             locations={[0, 0.35, 0.62, 1]} style={StyleSheet.absoluteFill} />
-          <View style={[styles.sceneContent, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 14 }]}>
+          <View style={[styles.sceneContent, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 74 }]}>
             <View style={styles.indexRow}><View style={[styles.signal, { backgroundColor: "#68E9FF" }]} />
               <Text style={styles.eyebrow}>03 / 03    RESEARCH FRONTIER</Text></View>
             <Text accessibilityRole="header" style={styles.sceneTitle}>Built for{ "\n" }what's next.</Text>
@@ -190,6 +210,28 @@ export default function HomeScreen() {
         </View>
       </Animated.ScrollView>
 
+      <Pressable accessibilityRole="button" accessibilityLabel="Open navigation"
+        onPress={() => setMenuOpen(true)}
+        style={[styles.menuButton, styles.floatingMenu, { top: insets.top + 16 }]}>
+        <Text style={styles.menuGlyph}>☰</Text><Text style={styles.menuText}>MENU</Text>
+      </Pressable>
+      <Animated.View style={[styles.sceneDock, { bottom: insets.bottom + 10, opacity: arrival }]}>
+        {SCENE_LABELS.map((label, index) => (
+          <Pressable key={label} accessibilityRole="tab"
+            accessibilityLabel={label + " scene, " + (index + 1) + " of 3"}
+            accessibilityState={{ selected: activeScene === index }}
+            onPress={() => goScene(index)}
+            style={[styles.sceneTab, activeScene === index && styles.sceneTabActive]}>
+            <Text style={[styles.sceneTabNumber, activeScene === index && styles.sceneTabNumberActive]}>
+              {"0" + (index + 1)}
+            </Text>
+            <Text style={[styles.sceneTabLabel, activeScene === index && styles.sceneTabLabelActive]}>
+              {label}
+            </Text>
+          </Pressable>
+        ))}
+      </Animated.View>
+
       {menuOpen ? <View style={styles.menuOverlay}>
         <LinearGradient colors={["#121338", "#191044", "#070C27"]} style={StyleSheet.absoluteFill} />
         <View style={[styles.menuHead, { paddingTop: insets.top + 20 }]}>
@@ -218,6 +260,18 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#060A22" },
+  sceneDock: { position: "absolute", left: 16, right: 16, zIndex: 9, minHeight: 56,
+    flexDirection: "row", padding: 4, borderRadius: 19,
+    borderWidth: 1, borderColor: "rgba(173,227,255,0.43)",
+    backgroundColor: "rgba(7,13,39,0.70)", elevation: 8,
+    shadowColor: "#020515", shadowOpacity: 0.30, shadowRadius: 14 },
+  sceneTab: { flex: 1, minHeight: 46, borderRadius: 15,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  sceneTabActive: { backgroundColor: "rgba(123,229,255,0.20)" },
+  sceneTabNumber: { color: "#A8A7CC", fontSize: 9, fontWeight: "900" },
+  sceneTabNumberActive: { color: "#7DEBFF" },
+  sceneTabLabel: { color: "#C7C9E3", fontSize: 9, fontWeight: "800", letterSpacing: 0.5 },
+  sceneTabLabelActive: { color: "#FFFFFF" },
   scene: { overflow: "hidden", backgroundColor: "#080D2B" },
   backdrop: { position: "absolute", top: -55, left: 0, width: "100%", height: "116%" },
   heroAura: { position: "absolute", width: 290, height: 290, borderRadius: 145, right: -160, bottom: 45,
@@ -229,6 +283,7 @@ const styles = StyleSheet.create({
   emblem: { width: 39, height: 39 },
   identityTitle: { color: "#FFFFFF", fontWeight: "900", fontSize: 12, letterSpacing: 1.6 },
   identityMeta: { color: "#DADEFF", fontWeight: "700", fontSize: 8, letterSpacing: 1.1, marginTop: 3 },
+  floatingMenu: { position: "absolute", right: 24, zIndex: 10 },
   menuButton: { minWidth: 72, minHeight: 40, paddingHorizontal: 12, flexDirection: "row", alignItems: "center",
     justifyContent: "center", gap: 6, borderWidth: 1, borderColor: "rgba(255,255,255,0.5)", borderRadius: 20,
     backgroundColor: "rgba(9,12,39,0.50)" },
@@ -268,10 +323,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: "#FF9DDD", paddingBottom: 5, marginTop: 19 },
   inlineLinkText: { color: "#FFFFFF", fontSize: 10, fontWeight: "900", letterSpacing: 1 },
   linkArrow: { color: "#8DEAFF", fontSize: 17, fontWeight: "900" },
-  nextEvent: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 16,
+  nextEvent: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 9,
     borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.35)" },
-  nextDate: { color: "#FFB7D7", width: 59, fontSize: 9, lineHeight: 13, fontWeight: "900" },
-  nextName: { color: "#FFFFFF", flex: 1, fontSize: 12, lineHeight: 17, fontWeight: "800" },
+  nextThumb: { width: 42, height: 42, borderRadius: 9, backgroundColor: "#30265A" },
+  nextCopy: { flex: 1 },
+  nextDate: { color: "#FFB7D7", fontSize: 9, lineHeight: 13, fontWeight: "900" },
+  nextName: { color: "#FFFFFF", fontSize: 11, lineHeight: 15, fontWeight: "800", marginTop: 2 },
   nextArrow: { color: "#FFFFFF", fontSize: 20 },
   facilityPanel: { borderRadius: 20, borderWidth: 1, borderColor: "rgba(129,226,255,0.43)",
     backgroundColor: "rgba(5,13,43,0.83)", paddingHorizontal: 17, paddingTop: 5, paddingBottom: 15 },
