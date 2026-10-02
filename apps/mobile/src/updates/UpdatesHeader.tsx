@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.title,
-    color: "#F4F7FA",
+    color: "#2C2225",
   },
   description: {
     ...theme.typography.body,
