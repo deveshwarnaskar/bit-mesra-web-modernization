@@ -27,7 +27,9 @@ export function AppDock() {
               accessibilityRole={isErp ? "link" : "tab"}
               accessibilityState={isErp ? undefined : { selected: active }}
               accessibilityLabel={
-                isErp ? "Student Login / ERP: open official BIT Mesra ERP" : item.label
+                isErp
+                  ? "Student Login / ERP: open official BIT Mesra ERP"
+                  : item.label
               }
               onPress={() => {
                 if (isErp) {
@@ -73,9 +75,7 @@ export function AppDock() {
 }
 
 const styles = StyleSheet.create({
-  safeDock: {
-    backgroundColor: "#050A12",
-  },
+  safeDock: { backgroundColor: "#FFFDF9" },
   dock: {
     height: 72,
     flexDirection: "row",
@@ -83,8 +83,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     paddingHorizontal: 5,
     borderTopWidth: 1,
-    borderTopColor: "rgba(141, 162, 184, 0.18)",
-    backgroundColor: "rgba(7, 16, 27, 0.98)",
+    borderTopColor: "#DED3C5",
+    backgroundColor: "#FFFDF9",
   },
   tab: {
     width: "20%",
@@ -94,23 +94,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 2,
   },
-  erpTab: {
-    transform: [{ translateY: -8 }],
-  },
-  tabActive: {
-    backgroundColor: "rgba(80, 221, 251, 0.08)",
-  },
-  pressed: {
-    opacity: 0.68,
-    transform: [{ scale: 0.96 }],
-  },
+  erpTab: { transform: [{ translateY: -8 }] },
+  tabActive: { backgroundColor: "#F3E8E2" },
+  pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   erpHalo: {
     position: "absolute",
     top: -8,
     width: 62,
     height: 62,
     borderRadius: 31,
-    backgroundColor: "rgba(80, 221, 251, 0.12)",
+    backgroundColor: "rgba(122, 38, 53, 0.10)",
   },
   iconShell: {
     width: 30,
@@ -122,39 +115,31 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "#50DDFB",
-    shadowColor: "#50DDFB",
-    shadowOpacity: 0.28,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 8,
+    backgroundColor: "#7A2635",
+    shadowColor: "#5E1826",
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 7,
   },
   icon: {
-    color: "#8DA2B8",
+    color: "#6F7478",
     fontSize: 20,
     lineHeight: 22,
-    fontWeight: "600",
+    fontWeight: "700",
   },
-  iconActive: {
-    color: "#56E0FB",
-  },
-  erpIcon: {
-    color: "#04131B",
-    fontSize: 20,
-    fontWeight: "900",
-  },
+  iconActive: { color: "#7A2635" },
+  erpIcon: { color: "#FFFFFF", fontSize: 20, fontWeight: "900" },
   label: {
-    color: "#8DA2B8",
+    color: "#6F7478",
     fontSize: 9,
     lineHeight: 12,
-    fontWeight: "600",
+    fontWeight: "700",
   },
-  labelActive: {
-    color: "#F3F7FC",
-  },
+  labelActive: { color: "#7A2635", fontWeight: "900" },
   erpLabel: {
-    color: "#F3F7FC",
+    color: "#7A2635",
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "900",
   },
 });
