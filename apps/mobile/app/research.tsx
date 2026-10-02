@@ -1,107 +1,402 @@
+import { router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { useMemo } from "react";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  InteractionManager,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SERVER_ART from "../assets/home/research-server-illustration.jpg";
-import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import {
-  GenericPublicPage,
-  PublicInfoEmptyState,
-  ResearchHighlights,
-  createPublicInformationViewModel,
-  resolvePageDocuments,
-} from "../src/publicInfo";
+  createDefaultContentRepository,
+  getBundledProjectionManifest,
+} from "../src/content/realSnapshotRepository";
+
 const FACILITIES = [
-  { number: "01", title: "NVIDIA-powered Centre of Excellence", detail: "Announced with eight B200 GPU systems for AI, robotics, data science and interdisciplinary research." },
-  { number: "02", title: "Central Instrumentation Facility", detail: "Shared instrumentation supports material, chemical and physical characterization." },
-  { number: "03", title: "Aerospace wind tunnels", detail: "Space Engineering & Rocketry hosts subsonic and supersonic test facilities." },
+  {
+    number: "01",
+    title: "NVIDIA-powered Centre of Excellence",
+    detail:
+      "Announced with eight B200 GPU systems for AI, robotics, data science and interdisciplinary research.",
+  },
+  {
+    number: "02",
+    title: "Central Instrumentation Facility",
+    detail:
+      "Shared instrumentation supports material, chemical and physical characterization.",
+  },
+  {
+    number: "03",
+    title: "Aerospace wind tunnels",
+    detail:
+      "Space Engineering & Rocketry hosts subsonic and supersonic test facilities.",
+  },
 ] as const;
 
+const RESEARCH_PREVIEW_LIMIT = 6;
+
+type ArchiveKind = "achievements" | "publications";
+
+type ArchivePreviewItem = {
+  readonly id: string;
+  readonly title: string;
+  readonly meta?: string;
+  readonly summary?: string;
+};
+
 export default function ResearchScreen() {
-  const repository = useMemo(() => createDefaultContentRepository(), []);
-  const viewModel = useMemo(
-    () => createPublicInformationViewModel(repository),
-    [repository]
-  );
+  const manifest = useMemo(() => getBundledProjectionManifest(), []);
+  const [archiveKind, setArchiveKind] = useState<ArchiveKind | null>(null);
+  const [previewItems, setPreviewItems] = useState<readonly ArchivePreviewItem[]>([]);
+  const [loadingArchive, setLoadingArchive] = useState(false);
 
-  const resolvedDocs = useMemo(() => {
-    if (!viewModel.researchPage?.documentIds) {
-      return [];
-    }
-    return resolvePageDocuments(repository, viewModel.researchPage.documentIds);
-  }, [repository, viewModel.researchPage?.documentIds]);
+  const loadArchivePreview = useCallback((kind: ArchiveKind) => {
+    setArchiveKind(kind);
+    setPreviewItems([]);
+    setLoadingArchive(true);
 
-  const hasContent =
-    Boolean(viewModel.researchPage) ||
-    viewModel.achievementCount > 0 ||
-    viewModel.publicationCount > 0 ||
-    viewModel.researcherCount > 0;
+    InteractionManager.runAfterInteractions(() => {
+      const repository = createDefaultContentRepository();
+
+      if (kind === "achievements") {
+        const items = repository
+          .list("achievements")
+          .slice(0, RESEARCH_PREVIEW_LIMIT)
+          .map((item) => ({
+            id: item.id,
+            title: item.title,
+            meta: item.sourceDateLabel,
+            summary: item.summary,
+          }));
+        setPreviewItems(items);
+      } else {
+        const items = repository
+          .list("publications")
+          .slice(0, RESEARCH_PREVIEW_LIMIT)
+          .map((item) => ({
+            id: item.id,
+            title: item.title,
+            meta: [item.yearLabel, item.categoryLabel].filter(Boolean).join(" · "),
+            summary: item.citationText || item.summary,
+          }));
+        setPreviewItems(items);
+      }
+
+      setLoadingArchive(false);
+    });
+  }, []);
+
+  const selectedTotal =
+    archiveKind === "achievements"
+      ? manifest.collectionCounts.achievements
+      : archiveKind === "publications"
+        ? manifest.collectionCounts.publications
+        : 0;
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <Image source={SERVER_ART} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(4,8,31,0.48)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-       <Text style={styles.eyebrow}>03 / RESEARCH FRONTIER</Text>
-      <Text accessibilityRole="header" style={styles.title}>Built for{"\n"}what's next.</Text>
-      <Text style={styles.lead}>Compute, instruments and ideas across disciplines.</Text>
-      <View style={styles.facilityPanel}>
-        <Text style={styles.sectionTitle}>FACILITIES AT BIT MESRA</Text>
-        {FACILITIES.map((facility) => (
-          <View key={facility.number} style={styles.facilityRow}>
-            <Text style={styles.number}>{facility.number}</Text>
-            <View style={styles.facilityCopy}>
-              <Text style={styles.facilityTitle}>{facility.title}</Text>
-              <Text style={styles.facilityDetail}>{facility.detail}</Text>
+      <LinearGradient
+        colors={["rgba(4,8,31,0.48)", "#10153B", "#080D2B"]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.eyebrow}>03 / RESEARCH FRONTIER</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Built for{"\n"}what&apos;s next.
+        </Text>
+        <Text style={styles.lead}>
+          Compute, instruments and ideas across disciplines.
+        </Text>
+
+        <View style={styles.facilityPanel}>
+          <Text style={styles.sectionTitle}>FACILITIES AT BIT MESRA</Text>
+          {FACILITIES.map((facility) => (
+            <View key={facility.number} style={styles.facilityRow}>
+              <Text style={styles.number}>{facility.number}</Text>
+              <View style={styles.facilityCopy}>
+                <Text style={styles.facilityTitle}>{facility.title}</Text>
+                <Text style={styles.facilityDetail}>{facility.detail}</Text>
+              </View>
             </View>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.illustrationNote}>CONCEPT ILLUSTRATION · NOT BIT SERVER FOOTAGE</Text>
-      <Text style={styles.archiveLabel}>PUBLIC RESEARCH RECORDS</Text>
-      <Text style={styles.archiveMeta}>{viewModel.publicationCount} publications · {viewModel.achievementCount} achievements in the reviewed snapshot</Text>
-
-      {!hasContent ? (
-        <PublicInfoEmptyState message="Research information is currently unavailable in the repository." />
-      ) : (
-        <View style={styles.contentStack}>
-          {viewModel.researchPage ? (
-            <GenericPublicPage
-              page={viewModel.researchPage}
-              documents={resolvedDocs}
-            />
-          ) : null}
-
-          <ResearchHighlights
-            achievements={viewModel.achievements}
-            publications={viewModel.publications}
-            researchers={viewModel.researchers}
-          />
+          ))}
         </View>
-      )}
+
+        <Text style={styles.illustrationNote}>
+          CONCEPT ILLUSTRATION · NOT BIT SERVER FOOTAGE
+        </Text>
+
+        <View style={styles.archivePanel}>
+          <Text style={styles.sectionTitle}>PUBLIC RESEARCH ARCHIVE</Text>
+          <Text style={styles.archiveIntro}>
+            The opening screen stays lightweight. Research records load only when
+            you choose a category.
+          </Text>
+
+          <View style={styles.metricRow}>
+            <ArchiveMetric
+              value={manifest.collectionCounts.achievements}
+              label="Achievements"
+            />
+            <ArchiveMetric
+              value={manifest.collectionCounts.publications}
+              label="Publications"
+            />
+            <ArchiveMetric
+              value={manifest.collectionCounts.people}
+              label="People records"
+            />
+          </View>
+
+          <View style={styles.actionRow}>
+            <ArchiveButton
+              active={archiveKind === "achievements"}
+              label="Achievements"
+              onPress={() => loadArchivePreview("achievements")}
+            />
+            <ArchiveButton
+              active={archiveKind === "publications"}
+              label="Publications"
+              onPress={() => loadArchivePreview("publications")}
+            />
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open Faculty and Staff directory"
+            onPress={() => router.push("/directory")}
+            style={({ pressed }) => [
+              styles.peopleButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.peopleButtonText}>Researchers & faculty →</Text>
+            <Text style={styles.peopleButtonMeta}>
+              Opens the dedicated people directory instead of loading it here.
+            </Text>
+          </Pressable>
+
+          {loadingArchive ? (
+            <View style={styles.loadingBox}>
+              <ActivityIndicator color="#83EAFF" />
+              <Text style={styles.loadingText}>Loading a small local preview…</Text>
+            </View>
+          ) : archiveKind ? (
+            <View style={styles.previewSection}>
+              <View style={styles.previewHeader}>
+                <Text style={styles.previewTitle}>
+                  {archiveKind === "achievements"
+                    ? "Achievement preview"
+                    : "Publication preview"}
+                </Text>
+                <Text style={styles.previewCount}>
+                  Showing {previewItems.length} of {selectedTotal}
+                </Text>
+              </View>
+
+              {previewItems.map((item) => (
+                <View key={item.id} style={styles.previewCard}>
+                  <Text style={styles.previewItemTitle}>{item.title}</Text>
+                  {item.meta ? (
+                    <Text style={styles.previewMeta}>{item.meta}</Text>
+                  ) : null}
+                  {item.summary ? (
+                    <Text style={styles.previewSummary} numberOfLines={3}>
+                      {item.summary}
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+function ArchiveMetric({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={styles.metric}>
+      <Text style={styles.metricValue}>{value}</Text>
+      <Text style={styles.metricLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function ArchiveButton({
+  active,
+  label,
+  onPress,
+}: {
+  active: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.archiveButton,
+        active && styles.archiveButtonActive,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text
+        style={[
+          styles.archiveButtonText,
+          active && styles.archiveButtonTextActive,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#080D2B" },
-  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.73 },
+  backdrop: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+    opacity: 0.73,
+  },
   container: { padding: 20, paddingBottom: 34, gap: 14 },
-   eyebrow: { color: "#83EAFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
-  title: { color: "#FFFFFF", fontSize: 39, lineHeight: 43, fontWeight: "900", letterSpacing: -1.7 },
+  eyebrow: {
+    color: "#83EAFF",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  title: {
+    color: "#FFFFFF",
+    fontSize: 39,
+    lineHeight: 43,
+    fontWeight: "900",
+    letterSpacing: -1.7,
+  },
   lead: { color: "#D9E5F8", fontSize: 14, lineHeight: 21, maxWidth: 330 },
-  facilityPanel: { marginTop: 16, borderRadius: 23, borderWidth: 1,
-    borderColor: "rgba(122,231,255,0.42)", backgroundColor: "rgba(9,18,48,0.86)", padding: 17, gap: 12 },
-  sectionTitle: { color: "#83EAFF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
-  facilityRow: { flexDirection: "row", gap: 13, paddingVertical: 8,
-    borderTopWidth: 1, borderTopColor: "rgba(122,231,255,0.19)" },
+  facilityPanel: {
+    marginTop: 16,
+    borderRadius: 23,
+    borderWidth: 1,
+    borderColor: "rgba(122,231,255,0.42)",
+    backgroundColor: "rgba(9,18,48,0.86)",
+    padding: 17,
+    gap: 12,
+  },
+  sectionTitle: {
+    color: "#83EAFF",
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+  },
+  facilityRow: {
+    flexDirection: "row",
+    gap: 13,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(122,231,255,0.19)",
+  },
   number: { color: "#83EAFF", fontSize: 11, fontWeight: "900" },
   facilityCopy: { flex: 1, gap: 4 },
   facilityTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   facilityDetail: { color: "#C5D5EA", fontSize: 11, lineHeight: 16 },
-  illustrationNote: { color: "#AEC7DA", fontSize: 8, fontWeight: "800", letterSpacing: 0.6 },
-  archiveLabel: { color: "#83EAFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.3, marginTop: 22 },
-  archiveMeta: { color: "#CAD8EE", fontSize: 11, lineHeight: 16 },
-  contentStack: { gap: 18 },
+  illustrationNote: {
+    color: "#AEC7DA",
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+  },
+  archivePanel: {
+    marginTop: 8,
+    borderRadius: 23,
+    borderWidth: 1,
+    borderColor: "rgba(122,231,255,0.30)",
+    backgroundColor: "rgba(8,14,42,0.90)",
+    padding: 16,
+    gap: 13,
+  },
+  archiveIntro: { color: "#CAD8EE", fontSize: 11, lineHeight: 17 },
+  metricRow: { flexDirection: "row", gap: 8 },
+  metric: {
+    flex: 1,
+    minHeight: 70,
+    justifyContent: "center",
+    borderRadius: 16,
+    padding: 10,
+    backgroundColor: "rgba(36,49,87,0.76)",
+  },
+  metricValue: { color: "#FFFFFF", fontSize: 18, fontWeight: "900" },
+  metricLabel: { color: "#AEBBD9", fontSize: 8, lineHeight: 11 },
+  actionRow: { flexDirection: "row", gap: 8 },
+  archiveButton: {
+    flex: 1,
+    minHeight: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "rgba(131,234,255,0.30)",
+    backgroundColor: "rgba(36,49,87,0.68)",
+  },
+  archiveButtonActive: {
+    backgroundColor: "rgba(103,221,255,0.18)",
+    borderColor: "#83EAFF",
+  },
+  archiveButtonText: { color: "#DCE5F7", fontSize: 10, fontWeight: "800" },
+  archiveButtonTextActive: { color: "#83EAFF" },
+  peopleButton: {
+    borderRadius: 16,
+    padding: 13,
+    backgroundColor: "rgba(16,29,66,0.88)",
+    borderWidth: 1,
+    borderColor: "rgba(131,234,255,0.22)",
+    gap: 4,
+  },
+  peopleButtonText: { color: "#83EAFF", fontSize: 11, fontWeight: "900" },
+  peopleButtonMeta: { color: "#AEBBD9", fontSize: 9, lineHeight: 13 },
+  loadingBox: {
+    minHeight: 70,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 12,
+  },
+  loadingText: { color: "#CAD8EE", fontSize: 10 },
+  previewSection: { gap: 8 },
+  previewHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  previewTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
+  previewCount: { color: "#AEBBD9", fontSize: 8, fontWeight: "700" },
+  previewCard: {
+    borderRadius: 16,
+    padding: 12,
+    gap: 4,
+    backgroundColor: "rgba(14,21,53,0.84)",
+    borderWidth: 1,
+    borderColor: "rgba(131,226,255,0.20)",
+  },
+  previewItemTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  previewMeta: { color: "#83EAFF", fontSize: 8, fontWeight: "700" },
+  previewSummary: { color: "#C5D5EA", fontSize: 10, lineHeight: 15 },
+  pressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
 });
