@@ -25,6 +25,7 @@
   "scripts": {
     "start": "expo start",
     "start:clear": "expo start --clear",
+    "start:cloudflare": "bash ./scripts/start-cloudflare-tunnel.sh",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
@@ -43,5 +44,6 @@
     "test:quality": "node --test tests/quality.test.mjs",
     "test:release-candidate": "node --test tests/release-candidate.test.mjs"
   },
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@11.9.0"
 }

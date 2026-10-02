@@ -2,6 +2,12 @@
 
 MOB-011 completes mobile quality hardening for the real-data prototype: the reviewed public snapshot remains complete while its Android footprint is compressed/lazy-loaded, crash handling is bounded, external links are guarded, and the public-only/ERP security boundary remains unchanged.
 
+## Expo Go across different networks
+
+From WSL, run `pnpm start:cloudflare` in `apps/mobile`. The command starts Expo and prints an `exps://` address to enter in Expo Go. Keep that terminal open while testing; Ctrl+C stops the server and tunnel. The first run downloads the Cloudflare tunnel binary to `~/.local/bin`.
+
+This fallback is useful when Expo's ngrok tunnel refuses a session. The tunnel URL changes each run. In development, Expo Router loads secondary screens on demand so the initial Android bundle is much smaller; production Android exports still include the full public snapshot.
+
 ## Status
 
 - **Milestone**: MOB-011 Mobile Quality & Performance Hardening (Gate 6)

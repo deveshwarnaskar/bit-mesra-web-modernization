@@ -40,7 +40,10 @@
     "extra": {
       "prototype": true,
       "contentMode": "real-normalized-snapshot-v2",
-      "releaseCandidate": "MOB-012-RC1"
+      "releaseCandidate": "MOB-012-RC1",
+      "router": {
+        "asyncRoutes": "development"
+      }
     },
     "plugins": [
       "expo-router"
