@@ -55,8 +55,8 @@ export function UpdateCard({ item, kind, onSelect }: UpdateCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "rgba(14, 21, 53, 0.88)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.lg,
@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   cardPressed: {
-    borderColor: "#79E9FF",
-    backgroundColor: "rgba(103, 221, 255, 0.18)",
+    borderColor: "#A3263B",
+    backgroundColor: "rgba(163,38,59,0.10)",
   },
   badgeRow: {
     flexDirection: "row",
@@ -74,24 +74,24 @@ const styles = StyleSheet.create({
   },
   badge: {
     ...theme.typography.caption,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "700",
-    backgroundColor: "rgba(103, 221, 255, 0.18)",
+    backgroundColor: "rgba(163,38,59,0.10)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
     borderRadius: theme.radii.sm,
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#FFFFFF",
+    color: "#2C2225",
   },
   summary: {
     ...theme.typography.body,
-    color: "#C4CEEA",
+    color: "#675E62",
   },
   actionText: {
     ...theme.typography.caption,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "600",
     marginTop: theme.spacing.xs,
   },

@@ -61,7 +61,7 @@ export default function FacultyScreen() {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
-        <LinearGradient colors={["rgba(7,12,40,0.76)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <LinearGradient colors={["rgba(246,244,241,0.74)", "#F6F4F1", "#F6F4F1"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <ScrollView contentContainerStyle={styles.detailContent}>
           <Pressable
             accessibilityRole="button"
@@ -125,7 +125,7 @@ export default function FacultyScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(7,12,40,0.76)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <LinearGradient colors={["rgba(246,244,241,0.74)", "#F6F4F1", "#F6F4F1"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.eyebrow}>01 / ACADEMICS · FACULTY</Text>
@@ -220,49 +220,49 @@ function DetailBlock({ label, value, accent = false }: { label: string; value: s
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#080D2B" },
-  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.50 },
+  safeArea: { flex: 1, backgroundColor: "#F6F4F1" },
+  backdrop: { position: "absolute", width: "100%", height: 450, opacity: 0.34 },
   content: { padding: 18, paddingBottom: 30, gap: 16 },
   header: { gap: 5, marginTop: 3 },
-  eyebrow: { color: "#79E9FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
-  title: { color: "#FFFFFF", fontSize: 31, lineHeight: 35, fontWeight: "900", letterSpacing: -0.7 },
-  subtitle: { color: "#C4CEEA", fontSize: 12, lineHeight: 17, maxWidth: 345 },
-  searchShell: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, paddingHorizontal: 14, backgroundColor: "rgba(14, 21, 53, 0.88)", borderWidth: 1, borderColor: "rgba(131, 226, 255, 0.31)" },
-  searchIcon: { color: "#79E9FF", fontSize: 20 },
-  searchInput: { flex: 1, color: "#FFFFFF", fontSize: 13, paddingVertical: 0 },
-  clearText: { color: "#C4CEEA", fontSize: 24, lineHeight: 28 },
-  catalogTabs: { flexDirection: "row", alignItems: "center", borderRadius: 18, backgroundColor: "rgba(15,22,56,0.86)", borderWidth: 1, borderColor: "rgba(121,219,255,0.32)", padding: 4 },
-  catalogTabText: { flex: 1, textAlign: "center", paddingVertical: 15, color: "#BBC9E6", fontSize: 12, fontWeight: "800" },
-  catalogTabActive: { flex: 1, minHeight: 44, justifyContent: "center", alignItems: "center", borderRadius: 14, backgroundColor: "rgba(99,224,255,0.21)" },
-  catalogTabActiveText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
-  loadMore: { minHeight: 46, borderRadius: 16, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(99,224,255,0.21)" },
+  eyebrow: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
+  title: { color: "#2C2225", fontSize: 31, lineHeight: 35, fontWeight: "900", letterSpacing: -0.7 },
+  subtitle: { color: "#675E62", fontSize: 12, lineHeight: 17, maxWidth: 345 },
+  searchShell: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, paddingHorizontal: 14, backgroundColor: "rgba(255,253,250,0.96)", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)" },
+  searchIcon: { color: "#A3263B", fontSize: 20 },
+  searchInput: { flex: 1, color: "#2C2225", fontSize: 13, paddingVertical: 0 },
+  clearText: { color: "#675E62", fontSize: 24, lineHeight: 28 },
+  catalogTabs: { flexDirection: "row", alignItems: "center", borderRadius: 18, backgroundColor: "rgba(255,253,250,0.96)", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)", padding: 4 },
+  catalogTabText: { flex: 1, textAlign: "center", paddingVertical: 15, color: "#675E62", fontSize: 12, fontWeight: "800" },
+  catalogTabActive: { flex: 1, minHeight: 44, justifyContent: "center", alignItems: "center", borderRadius: 14, backgroundColor: "rgba(163,38,59,0.10)" },
+  catalogTabActiveText: { color: "#2C2225", fontSize: 12, fontWeight: "800" },
+  loadMore: { minHeight: 46, borderRadius: 16, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(163,38,59,0.10)" },
   resultHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
-  resultLabel: { color: "#79E9FF", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  resultCount: { color: "#AEBBD9", fontSize: 10, fontWeight: "700" },
+  resultLabel: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  resultCount: { color: "#766B70", fontSize: 10, fontWeight: "700" },
   list: { gap: 9 },
-  personCard: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 13, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: "rgba(14, 21, 53, 0.88)", borderWidth: 1, borderColor: "rgba(131, 226, 255, 0.31)" },
+  personCard: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 13, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: "rgba(255,253,250,0.96)", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)" },
   pressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
   profileImage: { width: 50, height: 50, borderRadius: 25, backgroundColor: "#EFE3DA" },
-  profileFallback: { width: 50, height: 50, borderRadius: 25, backgroundColor: "#EFE3DA", alignItems: "center", justifyContent: "center" },
-  profileInitial: { color: "#79E9FF", fontSize: 18, fontWeight: "900" },
+  profileFallback: { width: 50, height: 50, borderRadius: 25, backgroundColor: "#F4E4E3", alignItems: "center", justifyContent: "center" },
+  profileInitial: { color: "#A3263B", fontSize: 18, fontWeight: "900" },
   personCopy: { flex: 1, gap: 3 },
-  personName: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
-  personMeta: { color: "#C4CEEA", fontSize: 10, lineHeight: 14 },
-  contact: { color: "#79E9FF", fontSize: 10, lineHeight: 14 },
-  chevron: { color: "#AEBBD9", fontSize: 24 },
+  personName: { color: "#2C2225", fontSize: 14, fontWeight: "800" },
+  personMeta: { color: "#675E62", fontSize: 10, lineHeight: 14 },
+  contact: { color: "#A3263B", fontSize: 10, lineHeight: 14 },
+  chevron: { color: "#766B70", fontSize: 24 },
   detailContent: { padding: 18, paddingBottom: 32, gap: 14 },
   backButton: { alignSelf: "flex-start", minHeight: 42, justifyContent: "center" },
-  backText: { color: "#79E9FF", fontSize: 12, fontWeight: "800" },
+  backText: { color: "#A3263B", fontSize: 12, fontWeight: "800" },
   profileHeader: { flexDirection: "row", alignItems: "center", gap: 15, paddingVertical: 7 },
   profileImageLarge: { width: 78, height: 78, borderRadius: 39, backgroundColor: "#EFE3DA" },
-  profileFallbackLarge: { width: 78, height: 78, borderRadius: 39, backgroundColor: "#EFE3DA", alignItems: "center", justifyContent: "center" },
-  profileInitialLarge: { color: "#79E9FF", fontSize: 28, fontWeight: "900" },
+  profileFallbackLarge: { width: 78, height: 78, borderRadius: 39, backgroundColor: "#F4E4E3", alignItems: "center", justifyContent: "center" },
+  profileInitialLarge: { color: "#A3263B", fontSize: 28, fontWeight: "900" },
   profileCopy: { flex: 1, gap: 4 },
-  detailEyebrow: { color: "#79E9FF", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
-  detailName: { color: "#FFFFFF", fontSize: 23, lineHeight: 27, fontWeight: "900" },
-  detailDesignation: { color: "#C4CEEA", fontSize: 11, lineHeight: 15 },
-  detailBlock: { borderRadius: 18, padding: 15, gap: 6, backgroundColor: "rgba(14, 21, 53, 0.88)", borderWidth: 1, borderColor: "rgba(131, 226, 255, 0.31)" },
-  detailLabel: { color: "#AEBBD9", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
-  detailValue: { color: "#FFFFFF", fontSize: 12, lineHeight: 18 },
-  detailAccent: { color: "#79E9FF" },
+  detailEyebrow: { color: "#A3263B", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
+  detailName: { color: "#2C2225", fontSize: 23, lineHeight: 27, fontWeight: "900" },
+  detailDesignation: { color: "#675E62", fontSize: 11, lineHeight: 15 },
+  detailBlock: { borderRadius: 18, padding: 15, gap: 6, backgroundColor: "rgba(255,253,250,0.96)", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)" },
+  detailLabel: { color: "#766B70", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
+  detailValue: { color: "#2C2225", fontSize: 12, lineHeight: 18 },
+  detailAccent: { color: "#A3263B" },
 });

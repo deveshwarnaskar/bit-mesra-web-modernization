@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   backButton: {
-    backgroundColor: "rgba(36, 49, 87, 0.85)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(246,241,238,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
@@ -205,16 +205,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   backButtonPressed: {
-    backgroundColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(132,119,120,0.30)",
   },
   backButtonText: {
     ...theme.typography.caption,
-    color: "#FFFFFF",
+    color: "#2C2225",
     fontWeight: "700",
   },
   card: {
-    backgroundColor: "rgba(14, 21, 53, 0.88)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.xl,
     padding: theme.spacing.lg,
@@ -222,15 +222,15 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#79E9FF",
+    color: "#A3263B",
   },
   title: {
     ...theme.typography.title,
-    color: "#FFFFFF",
+    color: "#2C2225",
   },
   dateLabel: {
     ...theme.typography.caption,
-    color: "#AEBBD9",
+    color: "#766B70",
   },
   section: {
     gap: theme.spacing.xs,
@@ -239,23 +239,23 @@ const styles = StyleSheet.create({
   sectionHeading: {
     ...theme.typography.cardTitle,
     fontSize: 16,
-    color: "#FFFFFF",
+    color: "#2C2225",
   },
   summaryText: {
     ...theme.typography.body,
-    color: "#AEBBD9",
+    color: "#766B70",
   },
   fullSourceCopyText: {
     ...theme.typography.body,
-    color: "#DCE5F7",
+    color: "#51474B",
     lineHeight: 22,
   },
   metaItem: {
     ...theme.typography.body,
-    color: "#AEBBD9",
+    color: "#766B70",
   },
   docRow: {
-    backgroundColor: "rgba(36, 49, 87, 0.85)",
+    backgroundColor: "rgba(246,241,238,0.96)",
     padding: theme.spacing.md,
     borderRadius: theme.radii.md,
     gap: theme.spacing.xs,
@@ -263,10 +263,10 @@ const styles = StyleSheet.create({
   docTitle: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: "#2C2225",
   },
   docOpenButton: {
-    backgroundColor: "#79E9FF",
+    backgroundColor: "#A3263B",
     paddingVertical: theme.spacing.xs,
     paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radii.sm,
@@ -276,11 +276,11 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   docOpenButtonPressed: {
-    backgroundColor: "#A4F3FF",
+    backgroundColor: "#B94B5D",
   },
   docOpenButtonText: {
     ...theme.typography.caption,
-    color: "#101735",
+    color: "#FFFFFF",
     fontWeight: "700",
   },
   tagContainer: {
@@ -290,15 +290,15 @@ const styles = StyleSheet.create({
   },
   tagBadge: {
     ...theme.typography.caption,
-    color: "#79E9FF",
-    backgroundColor: "rgba(103, 221, 255, 0.18)",
+    color: "#A3263B",
+    backgroundColor: "rgba(163,38,59,0.10)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
     borderRadius: theme.radii.sm,
   },
   linkButton: {
-    backgroundColor: "rgba(36, 49, 87, 0.85)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(246,241,238,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.sm,
@@ -308,21 +308,21 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xs,
   },
   linkButtonPressed: {
-    backgroundColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(132,119,120,0.30)",
   },
   linkText: {
     ...theme.typography.caption,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "600",
   },
   provenanceBox: {
-    borderTopColor: "rgba(131, 226, 255, 0.31)",
+    borderTopColor: "rgba(132,119,120,0.30)",
     borderTopWidth: 1,
     paddingTop: theme.spacing.md,
     marginTop: theme.spacing.xs,
   },
   provenanceText: {
     ...theme.typography.caption,
-    color: "#AEBBD9",
+    color: "#766B70",
   },
 });

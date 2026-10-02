@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BIT_EMBLEM from "../assets/bit-emblem.png";
-import CAMPUS_AERIAL from "../assets/home/campus-aerial.jpeg";
+import HOME_PHOTO from "../assets/home/user-background-1.jpg";
 import BITOTSAV from "../assets/home/story-bitotsav.jpg";
 import CONVOCATION from "../assets/home/story-convocation.jpg";
 import JUBILEE from "../assets/home/story-jubilee.jpg";
@@ -43,9 +43,9 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <Image source={CAMPUS_AERIAL} resizeMode="cover" style={styles.backdrop} />
+      <Image source={HOME_PHOTO} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient
-        colors={["rgba(3,8,29,0.62)", "rgba(7,13,43,0.37)", "rgba(7,11,36,0.88)", "#080D2B"]}
+        colors={["rgba(255,253,250,0.28)", "rgba(255,253,250,0.06)", "rgba(246,244,241,0.92)", "#F6F4F1"]}
         locations={[0, 0.28, 0.73, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -131,7 +131,7 @@ export default function HomeScreen() {
 
       {menuOpen ? (
         <View style={styles.overlay}>
-          <LinearGradient colors={["#101A44", "#17123E", "#080D2B"]} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["#FFFDFC", "#F7F2EE", "#ECE7E4"]} style={StyleSheet.absoluteFill} />
           <View style={[styles.overlayTop, { paddingTop: insets.top + 20 }]}>
             <Text style={styles.overlayEyebrow}>BIT MESRA / MORE</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Close navigation"
@@ -150,7 +150,7 @@ export default function HomeScreen() {
             ))}
           </View>
           <Text style={[styles.menuFoot, { paddingBottom: insets.bottom + 32 }]}>
-            HOME · ACADEMICS · ERP · EVENTS · RESEARCH{"\n"}Use the dock below to move between main sections.
+            HOME · BRANCHES · ERP · EVENTS · FACILITIES{"\n"}Use the dock below to move between main sections.
           </Text>
         </View>
       ) : null}
@@ -159,62 +159,62 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#080D2B" },
+  root: { flex: 1, backgroundColor: "#F6F4F1" },
   backdrop: { position: "absolute", width: "100%", height: "100%" },
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: 17 },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 22 },
   identity: { flexDirection: "row", alignItems: "center", gap: 9 },
   emblem: { width: 40, height: 40 },
-  identityTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "900", letterSpacing: 1.5 },
-  identityMeta: { color: "#D8E4FA", fontSize: 8, fontWeight: "700", letterSpacing: 1, marginTop: 3 },
-  menuButton: { minHeight: 42, borderRadius: 21, borderWidth: 1, borderColor: "rgba(255,255,255,0.55)",
-    backgroundColor: "rgba(9,14,45,0.60)", paddingHorizontal: 13, justifyContent: "center" },
-  menuText: { color: "#FFFFFF", fontSize: 10, fontWeight: "900", letterSpacing: 0.7 },
+  identityTitle: { color: "#2C2225", fontSize: 12, fontWeight: "900", letterSpacing: 1.5 },
+  identityMeta: { color: "#56474C", fontSize: 8, fontWeight: "700", letterSpacing: 1, marginTop: 3 },
+  menuButton: { minHeight: 42, borderRadius: 21, borderWidth: 1, borderColor: "rgba(163,38,59,0.25)",
+    backgroundColor: "rgba(255,253,250,0.90)", paddingHorizontal: 13, justifyContent: "center" },
+  menuText: { color: "#2C2225", fontSize: 10, fontWeight: "900", letterSpacing: 0.7 },
   spacer: { flexGrow: 1, minHeight: 40 },
-  hero: { paddingHorizontal: 24, paddingBottom: 27 },
+  hero: { marginHorizontal: 17, marginBottom: 23, paddingHorizontal: 19, paddingTop: 20, paddingBottom: 21, borderRadius: 23, backgroundColor: "rgba(255,253,250,0.88)", borderWidth: 1, borderColor: "rgba(255,255,255,0.76)" },
   eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 12 },
-  signal: { width: 20, height: 3, borderRadius: 2, backgroundColor: "#73E8FF" },
-  eyebrow: { color: "#EAF9FF", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
-  title: { color: "#FFFFFF", lineHeight: 48, fontWeight: "900", letterSpacing: -2.2,
-    textShadowColor: "rgba(2,5,25,0.55)", textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 14 },
-  lead: { color: "#E5EDFF", fontSize: 13, lineHeight: 19, fontWeight: "600", maxWidth: 320, marginTop: 12 },
+  signal: { width: 20, height: 3, borderRadius: 2, backgroundColor: "#BC8B4C" },
+  eyebrow: { color: "#A3263B", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
+  title: { color: "#2C2225", lineHeight: 48, fontWeight: "900", letterSpacing: -2.2,
+    textShadowColor: "rgba(255,255,255,0.50)", textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 14 },
+  lead: { color: "#594D51", fontSize: 13, lineHeight: 19, fontWeight: "600", maxWidth: 320, marginTop: 12 },
   storyHeading: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between",
     paddingHorizontal: 22, marginBottom: 12 },
-  storyEyebrow: { color: "#88EDFF", fontSize: 9, fontWeight: "900", letterSpacing: 1.3 },
-  storyHeadingTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "900", marginTop: 3 },
-  counter: { color: "#D4E9F9", fontSize: 11, fontWeight: "900", letterSpacing: 1 },
+  storyEyebrow: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1.3 },
+  storyHeadingTitle: { color: "#2C2225", fontSize: 20, fontWeight: "900", marginTop: 3 },
+  counter: { color: "#816C65", fontSize: 11, fontWeight: "900", letterSpacing: 1 },
   carousel: { flexGrow: 0 },
   storyCard: { overflow: "hidden", borderRadius: 20, borderWidth: 1,
-    borderColor: "rgba(149,224,255,0.52)", backgroundColor: "rgba(9,17,48,0.90)" },
-  storyImage: { width: "100%", backgroundColor: "#0B1335" },
+    borderColor: "rgba(132,119,120,0.30)", backgroundColor: "rgba(255,253,250,0.96)" },
+  storyImage: { width: "100%", backgroundColor: "#EEE9E6" },
   storyCopy: { minHeight: 83, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 },
-  storyTag: { color: "#83E9FF", fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
-  storyTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "900", marginTop: 2 },
-  storyDetail: { color: "#C8D5EB", fontSize: 10, marginTop: 2 },
+  storyTag: { color: "#A3263B", fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
+  storyTitle: { color: "#2C2225", fontSize: 16, fontWeight: "900", marginTop: 2 },
+  storyDetail: { color: "#675E62", fontSize: 10, marginTop: 2 },
   storyControls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: 22, marginTop: 9 },
-  swipeHint: { color: "#C5D8F0", fontSize: 9, fontWeight: "800", letterSpacing: 0.8 },
+  swipeHint: { color: "#6D6265", fontSize: 9, fontWeight: "800", letterSpacing: 0.8 },
   arrowGroup: { flexDirection: "row", gap: 7 },
   arrowButton: { width: 42, height: 38, borderRadius: 13, borderWidth: 1,
-    borderColor: "rgba(131,227,255,0.52)", backgroundColor: "rgba(15,27,60,0.82)",
+    borderColor: "rgba(163,38,59,0.28)", backgroundColor: "rgba(255,253,250,0.94)",
     alignItems: "center", justifyContent: "center" },
-  arrowText: { color: "#FFFFFF", fontSize: 20, lineHeight: 22 },
+  arrowText: { color: "#2C2225", fontSize: 20, lineHeight: 22 },
   disabled: { opacity: 0.4 },
-  provenance: { color: "#9BB2D1", fontSize: 7, letterSpacing: 0.5,
+  provenance: { color: "#756B70", fontSize: 7, letterSpacing: 0.5,
     lineHeight: 11, marginHorizontal: 22, marginTop: 12 },
   overlay: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0,
     zIndex: 20, justifyContent: "space-between" },
   overlayTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24 },
-  overlayEyebrow: { color: "#84EAFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.3 },
+  overlayEyebrow: { color: "#A3263B", fontSize: 10, fontWeight: "900", letterSpacing: 1.3 },
   closeButton: { width: 42, height: 42, borderRadius: 21, borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.45)", alignItems: "center", justifyContent: "center" },
-  closeText: { color: "#FFFFFF", fontSize: 18 },
+    borderColor: "rgba(163,38,59,0.36)", alignItems: "center", justifyContent: "center" },
+  closeText: { color: "#2C2225", fontSize: 18 },
   menuLinks: { paddingHorizontal: 24 },
   menuLink: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 14,
-    borderBottomWidth: 1, borderBottomColor: "rgba(173,217,255,0.25)" },
-  menuNumber: { color: "#83E9FF", fontSize: 10, fontWeight: "900" },
-  menuLabel: { flex: 1, color: "#FFFFFF", fontSize: 23, fontWeight: "800" },
-  menuArrow: { color: "#BBEFFF", fontSize: 21 },
-  menuFoot: { paddingHorizontal: 24, color: "#BFD3EF", fontSize: 10, lineHeight: 17 },
+    borderBottomWidth: 1, borderBottomColor: "rgba(132,119,120,0.25)" },
+  menuNumber: { color: "#B98A48", fontSize: 10, fontWeight: "900" },
+  menuLabel: { flex: 1, color: "#2C2225", fontSize: 23, fontWeight: "800" },
+  menuArrow: { color: "#A3263B", fontSize: 21 },
+  menuFoot: { paddingHorizontal: 24, color: "#675E62", fontSize: 10, lineHeight: 17 },
 });

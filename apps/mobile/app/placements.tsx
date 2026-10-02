@@ -21,7 +21,7 @@ export default function PlacementsScreen() {
   return (
     <View style={styles.screen}>
       <Image source={SCENE_ART} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(8,13,44,0.70)", "#10153B", "#080D2B"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <LinearGradient colors={["rgba(255,253,250,0.64)", "#F6F4F1", "#F6F4F1"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.homeLinkContainer}>
         <Link href="/" style={styles.homeLink} accessibilityRole="link">
@@ -43,13 +43,13 @@ export default function PlacementsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#080D2B" },
-  backdrop: { position: "absolute", width: "100%", height: "100%", opacity: 0.57 },
+  screen: { flex: 1, backgroundColor: "#F6F4F1" },
+  backdrop: { position: "absolute", width: "100%", height: 360, opacity: 0.48 },
   container: { padding: 20, paddingBottom: 34, gap: 18 },
   homeLinkContainer: { marginBottom: 4 },
-  homeLink: { color: "#82ECFF", fontSize: 12, fontWeight: "800" },
-  eyebrow: { color: "#82ECFF", fontSize: 10, fontWeight: "900", letterSpacing: 1.4 },
-  title: { color: "#FFFFFF", fontSize: 36, lineHeight: 41, fontWeight: "900", letterSpacing: -1.5 },
-  lead: { color: "#D8E2F8", fontSize: 14, lineHeight: 21 },
-  count: { color: "#82ECFF", fontSize: 9, fontWeight: "900", letterSpacing: 1.1, marginTop: 8 },
+  homeLink: { color: "#A3263B", fontSize: 12, fontWeight: "800" },
+  eyebrow: { color: "#A3263B", fontSize: 10, fontWeight: "900", letterSpacing: 1.4 },
+  title: { color: "#2C2225", fontSize: 36, lineHeight: 41, fontWeight: "900", letterSpacing: -1.5 },
+  lead: { color: "#51474B", fontSize: 14, lineHeight: 21 },
+  count: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1.1, marginTop: 8 },
 });

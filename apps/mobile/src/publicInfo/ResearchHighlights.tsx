@@ -157,16 +157,16 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     ...theme.typography.subtitle,
-    color: "#FFFFFF",
+    color: "#2C2225",
   },
   emptyText: {
     ...theme.typography.body,
-    color: "#AEBBD9",
+    color: "#766B70",
     fontStyle: "italic",
   },
   itemCard: {
-    backgroundColor: "rgba(14, 21, 53, 0.88)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
@@ -180,22 +180,22 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     ...theme.typography.cardTitle,
-    color: "#FFFFFF",
+    color: "#2C2225",
     flex: 1,
   },
   dateLabel: {
     ...theme.typography.caption,
-    color: "#AEBBD9",
+    color: "#766B70",
     fontWeight: "600",
   },
   itemSummary: {
     ...theme.typography.body,
-    color: "#AEBBD9",
+    color: "#766B70",
     fontSize: 14,
   },
   itemCopy: {
     ...theme.typography.body,
-    color: "#DCE5F7",
+    color: "#51474B",
     fontSize: 14,
     lineHeight: 20,
   },
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   tag: {
-    backgroundColor: "rgba(36, 49, 87, 0.85)",
+    backgroundColor: "rgba(246,241,238,0.96)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -213,12 +213,12 @@ const styles = StyleSheet.create({
   tagText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: "#AEBBD9",
+    color: "#766B70",
     fontWeight: "600",
   },
   citationBox: {
-    backgroundColor: "rgba(36, 49, 87, 0.85)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(246,241,238,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.sm,
@@ -228,22 +228,22 @@ const styles = StyleSheet.create({
   citationLabel: {
     ...theme.typography.caption,
     fontWeight: "700",
-    color: "#AEBBD9",
+    color: "#766B70",
     fontSize: 11,
   },
   citationText: {
     ...theme.typography.body,
     fontSize: 13,
     lineHeight: 18,
-    color: "#DCE5F7",
+    color: "#51474B",
   },
   authorsText: {
     ...theme.typography.caption,
-    color: "#AEBBD9",
+    color: "#766B70",
   },
   designationText: {
     ...theme.typography.caption,
-    color: "#AEBBD9",
+    color: "#766B70",
     fontWeight: "500",
   },
   researchAreasContainer: {
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   areasLabel: {
     ...theme.typography.caption,
-    color: "#AEBBD9",
+    color: "#766B70",
     fontSize: 12,
   },
   areasBadgeRow: {
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   areaBadge: {
-    backgroundColor: "rgba(103, 221, 255, 0.18)",
+    backgroundColor: "rgba(163,38,59,0.10)",
     borderRadius: theme.radii.pill,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   areaBadgeText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "600",
   },
   linksContainer: {
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     ...theme.typography.caption,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "600",
     textDecorationLine: "underline",
   },

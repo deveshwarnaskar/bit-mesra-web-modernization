@@ -47,7 +47,7 @@ export default function RootLayout() {
         </Stack>
         <AppDock />
       </View>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </AppErrorBoundary>
   );
 }

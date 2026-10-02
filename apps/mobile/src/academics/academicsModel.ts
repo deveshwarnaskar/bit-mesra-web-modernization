@@ -53,6 +53,14 @@ export interface ResolvedRelation {
   readonly title: string;
 }
 
+/** Mesra department pages use campus id 1 in the reviewed source URL. */
+export function isMesraDepartmentRecord(dept: DepartmentEntity): boolean {
+  return dept.provenance?.some((source) =>
+    /^https?:\/\/[^/]*bitmesra\.ac\.in\/edudepartment\/1\/\d+(?:[/?#]|$)/i.test(source.sourceUrl)
+    && !/\/edudepartment\/1\/500(?:[/?#]|$)/.test(source.sourceUrl)
+  ) ?? false;
+}
+
 export function mapDepartmentToCardModel(
   dept: DepartmentEntity
 ): AcademicDepartmentCardModel {

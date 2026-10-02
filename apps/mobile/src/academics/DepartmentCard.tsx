@@ -58,20 +58,20 @@ export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
 
 function getDepartmentDecoration(title: string): { glyph: string; color: string } {
   const name = title.toLowerCase();
-  if (/computer|artificial intelligence|data science/.test(name)) return { glyph: "⌘", color: "#71DFF6" };
-  if (/electrical|electronics|communication/.test(name)) return { glyph: "ϟ", color: "#F9CD70" };
-  if (/mechanical|production|industrial/.test(name)) return { glyph: "⚙", color: "#F4A98A" };
-  if (/bio|pharma|chemical|chemistry/.test(name)) return { glyph: "⌬", color: "#8BE2BD" };
-  if (/space|rocket|remote sensing/.test(name)) return { glyph: "✦", color: "#C0A9FF" };
-  if (/architecture|civil|planning/.test(name)) return { glyph: "▱", color: "#B9DFF3" };
-  if (/mathematics|physics|economics/.test(name)) return { glyph: "∑", color: "#DFB2FA" };
-  return { glyph: "◈", color: "#A9D7E9" };
+  if (/computer|artificial intelligence|data science/.test(name)) return { glyph: "⌘", color: "#9E3549" };
+  if (/electrical|electronics|communication/.test(name)) return { glyph: "ϟ", color: "#AD7B39" };
+  if (/mechanical|production|industrial/.test(name)) return { glyph: "⚙", color: "#A75242" };
+  if (/bio|pharma|chemical|chemistry/.test(name)) return { glyph: "⌬", color: "#4D8072" };
+  if (/space|rocket|remote sensing/.test(name)) return { glyph: "✦", color: "#7E63A1" };
+  if (/architecture|civil|planning/.test(name)) return { glyph: "▱", color: "#7B879A" };
+  if (/mathematics|physics|economics/.test(name)) return { glyph: "∑", color: "#9A6D91" };
+  return { glyph: "◈", color: "#8C747B" };
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "rgba(14, 21, 53, 0.88)",
-    borderColor: "rgba(131, 226, 255, 0.31)",
+    backgroundColor: "rgba(255,253,250,0.96)",
+    borderColor: "rgba(132,119,120,0.30)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.md,
@@ -79,11 +79,11 @@ const styles = StyleSheet.create({
     minHeight: 64,
     overflow: "hidden",
   },
-  decoration: { position: "absolute", right: -19, bottom: -24, width: 103, height: 103, borderRadius: 52, borderWidth: 1, alignItems: "center", justifyContent: "center", opacity: 0.32 },
+  decoration: { position: "absolute", right: -19, bottom: -24, width: 103, height: 103, borderRadius: 52, borderWidth: 1, alignItems: "center", justifyContent: "center", opacity: 0.45 },
   decorationGlyph: { fontSize: 52, fontWeight: "700" },
   pressed: {
     opacity: 0.85,
-    borderColor: "#79E9FF",
+    borderColor: "#A3263B",
   },
   headerRow: {
     flexDirection: "row",
@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#FFFFFF",
+    color: "#2C2225",
     flex: 1,
   },
   codeBadge: {
-    backgroundColor: "rgba(103, 221, 255, 0.18)",
+    backgroundColor: "rgba(163,38,59,0.10)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -105,22 +105,22 @@ const styles = StyleSheet.create({
   codeText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "700",
   },
   locationText: {
     ...theme.typography.caption,
-    color: "#C4CEEA",
+    color: "#675E62",
   },
   summaryText: {
     ...theme.typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: "#DBE2F6",
+    color: "#51474B",
   },
   previewText: {
     ...theme.typography.caption,
-    color: "#C4CEEA",
+    color: "#675E62",
     lineHeight: 18,
   },
   footerRow: {
@@ -131,12 +131,12 @@ const styles = StyleSheet.create({
   },
   metaText: {
     ...theme.typography.caption,
-    color: "#C4CEEA",
+    color: "#675E62",
     fontWeight: "500",
   },
   actionText: {
     ...theme.typography.caption,
-    color: "#79E9FF",
+    color: "#A3263B",
     fontWeight: "600",
   },
 });

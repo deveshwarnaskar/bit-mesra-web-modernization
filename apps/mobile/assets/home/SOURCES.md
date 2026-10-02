@@ -6,6 +6,14 @@
 - `mdp.jpeg` and `inspace.jpg`: existing event artwork. The additional home listings are verified on BIT Mesra's [MDP event page](https://bitmesra.ac.in/show/event-details/1/506) and [Space Engineering events page](https://bitmesra.ac.in/Show_Events/1/167).
 - `research-server-illustration.jpg`: AI-generated concept illustration for this prototype. It does not depict BIT Mesra's actual server room or hardware. Prompt: “cinematic illustrative GPU compute room, towering dark server racks, luminous cyan and violet light strips, subtle magenta reflections, atmospheric depth and prismatic light; vertical 9:16, dark lower third for interface text, vivid sci-fi editorial art with anime-background color sensibility, no characters, logos, readable labels, text or branded hardware.” Generated with the built-in image generation tool and encoded as a 900 px wide JPEG for the app.
 
+## User-supplied scene backgrounds
+
+- `user-background-1.jpg`: first supplied image, the main building, used behind Home.
+- `user-background-2.jpg`: second supplied image, auditorium seating, used behind Branches.
+- `user-background-3.jpg`: third supplied image, a watermarked stock server-room photograph, used behind Facilities. The interface explicitly identifies it as illustrative rather than BIT Mesra facility footage. A licensed replacement is needed before public distribution.
+
+The three uploads were encoded as optimized local JPEG assets for the mobile prototype. Source and reuse rights for these user-supplied images have not been independently verified.
+
 ## Home story banners
 
 The following four images were downloaded from BIT Mesra's public [homepage](https://bitmesra.ac.in/) on 2 October 2026 and resized to 1100 px JPEGs for mobile delivery. They are historical/public highlights; the app does not present them as upcoming events or current rankings.

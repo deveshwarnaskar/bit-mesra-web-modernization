@@ -119,6 +119,15 @@ test("3. View model preserves deterministic repository order", () => {
   }
 });
 
+test("Mesra department filter rejects off-campus duplicates and source home pages", () => {
+  const record = (sourceUrl) => ({ provenance: [{ sourceUrl }] });
+  assert.equal(academicsModule.isMesraDepartmentRecord(record("https://bitmesra.ac.in/edudepartment/1/72")), true);
+  assert.equal(academicsModule.isMesraDepartmentRecord(record("https://bitmesra.ac.in/edudepartment/8/93")), false);
+  assert.equal(academicsModule.isMesraDepartmentRecord(record("https://bitmesra.ac.in/edudepartment/4/109")), false);
+  assert.equal(academicsModule.isMesraDepartmentRecord(record("https://bitmesra.ac.in/edudepartment/1/500")), false);
+  assert.equal(academicsModule.isMesraDepartmentRecord({ provenance: [] }), false);
+});
+
 // 4. Empty repository returns empty arrays/counts and does not throw
 test("4. Empty repository returns empty arrays/counts safely", () => {
   const emptyRepo = {

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#55DEFA",
+    color: "#A3263B",
   },
   title: {
     ...theme.typography.title,
@@ -34,6 +34,6 @@ const styles = StyleSheet.create({
   },
   description: {
     ...theme.typography.body,
-    color: "#8FA3B6",
+    color: "#675E62",
   },
 });
