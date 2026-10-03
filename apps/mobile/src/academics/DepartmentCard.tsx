@@ -71,7 +71,7 @@ function getDepartmentDecoration(title: string): { glyph: string; color: string 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(195,148,63,0.42)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.md,
