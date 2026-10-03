@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "BIT Mesra V2 Vibrant",
-    "slug": "bit-mesra-v2-vibrant",
+    "name": "BIT Mesra V5 Photo Aura",
+    "slug": "bit-mesra-v5-photo-aura",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,22 +11,22 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F6F1E8"
+      "backgroundColor": "#F7C6A8"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype.v2"
+      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype.v5"
     },
     "android": {
-      "package": "com.deveshwarnaskar.bitmesraprototype.v2",
+      "package": "com.deveshwarnaskar.bitmesraprototype.v5",
       "adaptiveIcon": {
-        "backgroundColor": "#F6F1E8",
+        "backgroundColor": "#F7C6A8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true,
-      "versionCode": 3,
+      "versionCode": 6,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -40,7 +40,7 @@
     "extra": {
       "prototype": true,
       "contentMode": "real-normalized-snapshot-v2",
-      "releaseCandidate": "MOB-014-V2-VIBRANT",
+      "releaseCandidate": "MOB-017-V5-PHOTO-AURA",
       "router": {
         "asyncRoutes": "development"
       }

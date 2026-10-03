@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { router, usePathname } from "expo-router";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,6 +18,7 @@ export function AppDock() {
   return (
     <SafeAreaView edges={["bottom"]} style={styles.safeDock}>
       <View style={styles.dock}>
+        <LinearGradient colors={["#FFE1B7","#F3A9A1","#DAA3CA"]} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill} pointerEvents="none" />
         {TABS.map((item) => {
           const isErp = item.kind === "erp";
           const active = item.path
@@ -79,7 +81,7 @@ export function AppDock() {
 }
 
 const styles = StyleSheet.create({
-  safeDock: { backgroundColor: "#F4ECE7", paddingHorizontal: 12, paddingTop: 4 },
+  safeDock: { backgroundColor: "#EAA19F", paddingHorizontal: 12, paddingTop: 4 },
   dock: {
     height: 69,
     flexDirection: "row",
@@ -87,9 +89,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     paddingHorizontal: 4,
     borderWidth: 1,
-    borderColor: "rgba(181,34,71,0.22)",
-    borderRadius: 22,
-    backgroundColor: "rgba(255,248,243,0.93)",
+    borderColor: "rgba(100,60,120,0.36)",
+    borderRadius: 17,
+    overflow: "hidden",
+    backgroundColor: "#F3A9A1",
   },
   tab: {
     width: "20%",
@@ -100,7 +103,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   erpTab: { transform: [{ translateY: -4 }] },
-  tabActive: { backgroundColor: "rgba(181,34,71,0.15)" },
+  tabActive: { backgroundColor: "rgba(255,242,218,0.54)" },
   pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   erpHalo: {
     position: "absolute",
@@ -108,7 +111,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "rgba(210,154,75,0.24)",
+    backgroundColor: "rgba(51,101,176,0.22)",
   },
   iconShell: {
     width: 30,
@@ -120,30 +123,30 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#C22A50",
-    shadowColor: "#C22A50",
+    backgroundColor: "#356BB2",
+    shadowColor: "#356BB2",
     shadowOpacity: 0.18,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 7,
   },
   icon: {
-    color: "#71565E",
+    color: "#55436C",
     fontSize: 20,
     lineHeight: 22,
     fontWeight: "700",
   },
-  iconActive: { color: "#B52247" },
+  iconActive: { color: "#305F9A" },
   erpIcon: { color: "#FFFFFF", fontSize: 20, fontWeight: "900" },
   label: {
-    color: "#71565E",
+    color: "#55436C",
     fontSize: 9,
     lineHeight: 12,
     fontWeight: "700",
   },
-  labelActive: { color: "#B52247", fontWeight: "900" },
+  labelActive: { color: "#305F9A", fontWeight: "900" },
   erpLabel: {
-    color: "#B52247",
+    color: "#305F9A",
     fontSize: 10,
     fontWeight: "900",
   },

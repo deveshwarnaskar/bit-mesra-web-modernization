@@ -101,9 +101,10 @@ export default function ResearchScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <Image source={SERVER_ART} resizeMode="cover" style={styles.backdrop} />
+      <LinearGradient colors={["#D5DDDE","#A9D5CB","#5ABCAF","#A9D5C4"]} style={StyleSheet.absoluteFill} />
+      <Image source={SERVER_ART} resizeMode="contain" style={styles.backdrop} />
       <LinearGradient
-        colors={["rgba(255,221,205,0.03)", "rgba(244,236,231,0.32)", "rgba(244,236,231,0.90)"]}
+        colors={["rgba(213,221,222,0.00)", "rgba(169,213,203,0.05)", "#5ABCAF"]}
         style={styles.photoScrim}
         pointerEvents="none"
       />
@@ -191,7 +192,7 @@ export default function ResearchScreen() {
 
           {loadingArchive ? (
             <View style={styles.loadingBox}>
-              <ActivityIndicator color="#A3263B" />
+              <ActivityIndicator color="#B52661" />
               <Text style={styles.loadingText}>Loading a small local preview…</Text>
             </View>
           ) : archiveKind ? (
@@ -275,25 +276,25 @@ function ArchiveButton({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4ECE7" },
+  screen: { flex: 1, backgroundColor: "#A9D5C4" },
   backdrop: {
     position: "absolute",
     width: "100%",
-    height: 500,
-    opacity: 0.96,
+    height: 280,
+    backgroundColor: "#D5DDDE",
   },
-  photoScrim: { position: "absolute", width: "100%", height: 570 },
+  photoScrim: { position: "absolute", width: "100%", height: 430 },
   container: { padding: 20, paddingBottom: 34, gap: 14 },
-  hero: { minHeight: 280, justifyContent: "flex-end" },
-  heroCopy: { borderRadius: 22, padding: 16, backgroundColor: "rgba(255,247,241,0.78)", borderWidth: 1, borderColor: "rgba(255,255,255,0.82)" },
+  hero: { minHeight: 290, justifyContent: "flex-end" },
+  heroCopy: { paddingHorizontal: 2, paddingBottom: 9 },
   eyebrow: {
-    color: "#B52247",
+    color: "#205F75",
     fontSize: 10,
     fontWeight: "900",
     letterSpacing: 1.5,
   },
   title: {
-    color: "#2A1E28",
+    color: "#243B56",
     fontSize: 39,
     lineHeight: 43,
     fontWeight: "900",
@@ -305,12 +306,12 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     borderWidth: 1,
     borderColor: "rgba(181,34,71,0.28)",
-    backgroundColor: "rgba(255,248,243,0.90)",
+    backgroundColor: "rgba(192,231,211,0.85)",
     padding: 17,
     gap: 12,
   },
   sectionTitle: {
-    color: "#B52247",
+    color: "#205F75",
     fontSize: 9,
     fontWeight: "900",
     letterSpacing: 1.2,
@@ -322,10 +323,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "rgba(132,119,120,0.24)",
   },
-  number: { color: "#B52247", fontSize: 11, fontWeight: "900" },
+  number: { color: "#205F75", fontSize: 11, fontWeight: "900" },
   facilityCopy: { flex: 1, gap: 4 },
-  facilityTitle: { color: "#2A1E28", fontSize: 14, fontWeight: "800" },
-  facilityDetail: { color: "#72565E", fontSize: 11, lineHeight: 16 },
+  facilityTitle: { color: "#243B56", fontSize: 14, fontWeight: "800" },
+  facilityDetail: { color: "#574360", fontSize: 11, lineHeight: 16 },
   illustrationNote: {
     color: "#80666D",
     fontSize: 8,
@@ -336,12 +337,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 23,
     borderWidth: 1,
-    borderColor: "rgba(181,34,71,0.20)",
-    backgroundColor: "rgba(255,248,243,0.92)",
+    borderColor: "rgba(195,41,89,0.28)",
+    backgroundColor: "rgba(232,226,197,0.86)",
     padding: 16,
     gap: 13,
   },
-  archiveIntro: { color: "#72565E", fontSize: 11, lineHeight: 17 },
+  archiveIntro: { color: "#574360", fontSize: 11, lineHeight: 17 },
   metricRow: { flexDirection: "row", gap: 8 },
   metric: {
     flex: 1,
@@ -349,9 +350,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 16,
     padding: 10,
-    backgroundColor: "rgba(245,226,222,0.88)",
+    backgroundColor: "rgba(130,202,188,0.28)",
   },
-  metricValue: { color: "#2A1E28", fontSize: 18, fontWeight: "900" },
+  metricValue: { color: "#243B56", fontSize: 18, fontWeight: "900" },
   metricLabel: { color: "#85666D", fontSize: 8, lineHeight: 11 },
   actionRow: { flexDirection: "row", gap: 8 },
   archiveButton: {
@@ -361,15 +362,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "rgba(181,34,71,0.20)",
-    backgroundColor: "rgba(245,226,222,0.88)",
+    borderColor: "rgba(195,41,89,0.28)",
+    backgroundColor: "rgba(130,202,188,0.28)",
   },
   archiveButtonActive: {
     backgroundColor: "rgba(163,38,59,0.10)",
-    borderColor: "#A3263B",
+    borderColor: "#B52661",
   },
   archiveButtonText: { color: "#5B424A", fontSize: 10, fontWeight: "800" },
-  archiveButtonTextActive: { color: "#B52247" },
+  archiveButtonTextActive: { color: "#205F75" },
   peopleButton: {
     borderRadius: 16,
     padding: 13,
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(132,119,120,0.25)",
     gap: 4,
   },
-  peopleButtonText: { color: "#B52247", fontSize: 11, fontWeight: "900" },
+  peopleButtonText: { color: "#205F75", fontSize: 11, fontWeight: "900" },
   peopleButtonMeta: { color: "#85666D", fontSize: 9, lineHeight: 13 },
   loadingBox: {
     minHeight: 70,
@@ -387,7 +388,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 12,
   },
-  loadingText: { color: "#72565E", fontSize: 10 },
+  loadingText: { color: "#574360", fontSize: 10 },
   previewSection: { gap: 8 },
   previewHeader: {
     flexDirection: "row",
@@ -395,18 +396,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  previewTitle: { color: "#2A1E28", fontSize: 12, fontWeight: "900" },
+  previewTitle: { color: "#243B56", fontSize: 12, fontWeight: "900" },
   previewCount: { color: "#85666D", fontSize: 8, fontWeight: "700" },
   previewCard: {
     borderRadius: 16,
     padding: 12,
     gap: 4,
-    backgroundColor: "rgba(255,248,243,0.92)",
+    backgroundColor: "rgba(232,226,197,0.86)",
     borderWidth: 1,
     borderColor: "rgba(132,119,120,0.25)",
   },
-  previewItemTitle: { color: "#2A1E28", fontSize: 12, fontWeight: "800" },
-  previewMeta: { color: "#B52247", fontSize: 8, fontWeight: "700" },
-  previewSummary: { color: "#72565E", fontSize: 10, lineHeight: 15 },
+  previewItemTitle: { color: "#243B56", fontSize: 12, fontWeight: "800" },
+  previewMeta: { color: "#205F75", fontSize: 8, fontWeight: "700" },
+  previewSummary: { color: "#574360", fontSize: 10, lineHeight: 15 },
   pressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
 });

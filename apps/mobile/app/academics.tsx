@@ -57,6 +57,7 @@ export default function AcademicsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <LinearGradient colors={["#CD8D6B","#EEA06E","#F0A47D"]} style={StyleSheet.absoluteFill} />
       <Image source={AUDITORIUM_PHOTO} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient colors={["rgba(255,236,221,0.04)", "rgba(255,217,200,0.16)", "rgba(244,236,231,0.96)"]} style={styles.heroScrim} pointerEvents="none" />
       <ScrollView
@@ -161,9 +162,9 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F4ECE7",
+    backgroundColor: "#F0A47D",
   },
-  backdrop: { position: "absolute", width: "100%", height: 410 },
+  backdrop: { position: "absolute", width: "100%", height: 350 },
   heroScrim: { position: "absolute", width: "100%", height: 430 },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
@@ -174,21 +175,21 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
-  cover: { minHeight: 315, justifyContent: "flex-end", paddingBottom: 12 },
-  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,247,241,0.82)", borderWidth: 1, borderColor: "rgba(255,255,255,0.68)" },
-  coverEyebrow: { color: "#B52247", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
-  coverTitle: { color: "#2A1E28", fontSize: 41, lineHeight: 44, fontWeight: "900",
+  cover: { minHeight: 320, justifyContent: "flex-end", paddingBottom: 10 },
+  coverCopy: { paddingHorizontal: 2, paddingBottom: 8 },
+  coverEyebrow: { color: "#80254C", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
+  coverTitle: { color: "#282A4B", fontSize: 41, lineHeight: 44, fontWeight: "900",
     letterSpacing: -1.8, marginTop: 15 },
-  coverLead: { color: "#5B424A", fontSize: 14, lineHeight: 20, maxWidth: 320, marginTop: 12 },
-  coverCue: { color: "#B52247", fontSize: 9, fontWeight: "900", letterSpacing: 1.2, marginTop: 22 },
+  coverLead: { color: "#39364D", fontSize: 14, lineHeight: 20, maxWidth: 320, marginTop: 12 },
+  coverCue: { color: "#9B2752", fontSize: 9, fontWeight: "900", letterSpacing: 1.2, marginTop: 22 },
   disclosure: { color: "#80666D", fontSize: 8, fontWeight: "700", letterSpacing: 0.5, marginTop: -6 },
   catalogContainer: {
     gap: theme.spacing.md,
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: "rgba(255,248,243,0.92)",
-    borderColor: "rgba(181,34,71,0.20)",
+    backgroundColor: "rgba(255,214,180,0.82)",
+    borderColor: "rgba(195,41,89,0.28)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: 4,
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: "rgba(181,34,71,0.13)",
+    backgroundColor: "#CE4270",
     borderColor: "rgba(181,34,71,0.36)",
     borderWidth: 1,
   },
@@ -211,10 +212,10 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     fontSize: 11,
     fontWeight: "800",
-    color: "#72565E",
+    color: "#574360",
   },
   segmentedButtonTextActive: {
-    color: "#2A1E28",
+    color: "#FFFFFF",
   },
   pressed: {
     opacity: 0.85,
@@ -227,8 +228,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: "rgba(255,248,243,0.92)",
-    borderColor: "rgba(181,34,71,0.20)",
+    backgroundColor: "rgba(255,214,180,0.82)",
+    borderColor: "rgba(195,41,89,0.28)",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -237,6 +238,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#B52247",
+    color: "#C32959",
   },
 });

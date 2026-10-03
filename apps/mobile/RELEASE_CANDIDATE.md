@@ -116,3 +116,7 @@ This release candidate does not include:
 - production APIs requiring BIT authorization.
 
 Those remain post-authorization work.
+
+## V5 Photo Aura owner preview
+
+MOB-017-V5-PHOTO-AURA is a separate arm64-v8a app from the V2 source. The photo-led gradients continue the campus, auditorium and illustrative research image colours into the typography and content. It is a public-information prototype. The APK uses a debug keystore for owner testing, not Play Store production signing.

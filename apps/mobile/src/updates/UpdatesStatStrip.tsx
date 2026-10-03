@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     backgroundColor: "#FFFDFC",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.md,
@@ -41,10 +41,10 @@ const styles = StyleSheet.create({
   value: {
     ...theme.typography.title,
     fontSize: 20,
-    color: "#A3263B",
+    color: "#B52661",
   },
   label: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#574360",
   },
 });
