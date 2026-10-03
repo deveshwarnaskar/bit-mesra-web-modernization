@@ -11,10 +11,10 @@ import JUBILEE from "../assets/home/story-jubilee.jpg";
 import RANKINGS from "../assets/home/story-rankings.jpg";
 
 const STORIES = [
-  { title: "Bitotsav 2026", detail: "The campus festival in full colour.", image: BITOTSAV, tag: "CAMPUS LIFE" },
-  { title: "Convocation at BIT Mesra", detail: "A celebration of the next generation.", image: CONVOCATION, tag: "MILESTONES" },
-  { title: "President Murmu at BIT Mesra", detail: "The 70 Years Platinum Jubilee celebration.", image: JUBILEE, tag: "OUR LEGACY" },
-  { title: "Recognition and rankings", detail: "A look at the institute's public highlights.", image: RANKINGS, tag: "ACHIEVEMENTS" },
+  { title: "Bitotsav 2026", detail: "The campus festival in full colour.", image: BITOTSAV, tag: "CAMPUS LIFE", wash: ["#9C1D47", "#C53A54"] as const },
+  { title: "Convocation at BIT Mesra", detail: "A celebration of the next generation.", image: CONVOCATION, tag: "MILESTONES", wash: ["#A6462C", "#B75C38"] as const },
+  { title: "President Murmu at BIT Mesra", detail: "The 70 Years Platinum Jubilee celebration.", image: JUBILEE, tag: "OUR LEGACY", wash: ["#6B3B7F", "#935081"] as const },
+  { title: "Recognition and rankings", detail: "A look at the institute's public highlights.", image: RANKINGS, tag: "ACHIEVEMENTS", wash: ["#275D80", "#3D7898"] as const },
 ] as const;
 const MORE = [
   { label: "Campus life", path: "/campus-life" },
@@ -45,7 +45,7 @@ export default function HomeScreen() {
     <View style={styles.root}>
       <Image source={HOME_PHOTO} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient
-        colors={["rgba(255,235,220,0.16)", "rgba(255,215,196,0.05)", "rgba(246,226,220,0.72)", "#F4ECE7"]}
+        colors={["rgba(255,235,220,0.12)", "rgba(255,215,196,0.03)", "rgba(230,157,143,0.68)", "#EAA7B1"]}
         locations={[0, 0.28, 0.73, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -101,11 +101,11 @@ export default function HomeScreen() {
             <View key={story.title} style={[styles.storyCard, { width: storyWidth }]}>
               <Image source={story.image} resizeMode="contain"
                 style={[styles.storyImage, { height: Math.round(storyWidth * 0.34) }]} />
-              <View style={styles.storyCopy}>
+              <LinearGradient colors={story.wash} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.storyCopy}>
                 <Text style={styles.storyTag}>{story.tag}</Text>
                 <Text style={styles.storyTitle}>{story.title}</Text>
                 <Text style={styles.storyDetail}>{story.detail}</Text>
-              </View>
+              </LinearGradient>
             </View>
           ))}
         </ScrollView>
@@ -159,7 +159,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F4ECE7" },
+  root: { flex: 1, backgroundColor: "#EAA7B1" },
   backdrop: { position: "absolute", width: "100%", height: "100%" },
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: 17 },
@@ -180,18 +180,18 @@ const styles = StyleSheet.create({
     textShadowColor: "rgba(255,255,255,0.50)", textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 14 },
   lead: { color: "#60464E", fontSize: 13, lineHeight: 19, fontWeight: "600", maxWidth: 320, marginTop: 12 },
   storyHeading: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between",
-    paddingHorizontal: 22, marginBottom: 12 },
+    paddingHorizontal: 22, marginBottom: 12, paddingTop: 14, borderTopWidth: 1, borderTopColor: "rgba(205,164,83,0.72)" },
   storyEyebrow: { color: "#A8294C", fontSize: 9, fontWeight: "900", letterSpacing: 1.3 },
   storyHeadingTitle: { color: "#2A1E28", fontSize: 20, fontWeight: "900", marginTop: 3 },
-  counter: { color: "#8C6462", fontSize: 11, fontWeight: "900", letterSpacing: 1 },
+  counter: { color: "#6D3E65", fontSize: 11, fontWeight: "900", letterSpacing: 1 },
   carousel: { flexGrow: 0 },
   storyCard: { overflow: "hidden", borderRadius: 20, borderWidth: 1,
     borderColor: "rgba(192,145,58,0.66)", backgroundColor: "#FFFCF7", elevation: 3 },
   storyImage: { width: "100%", backgroundColor: "#F0E0DD" },
-  storyCopy: { minHeight: 83, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 },
-  storyTag: { color: "#B52247", fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
-  storyTitle: { color: "#2A1E28", fontSize: 16, fontWeight: "900", marginTop: 2 },
-  storyDetail: { color: "#71565E", fontSize: 10, marginTop: 2 },
+  storyCopy: { minHeight: 90, paddingHorizontal: 15, paddingTop: 11, paddingBottom: 14, borderTopWidth: 3, borderTopColor: "#E7B850" },
+  storyTag: { color: "#FFF0D8", fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
+  storyTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "900", marginTop: 2 },
+  storyDetail: { color: "#FFF2E8", fontSize: 10, marginTop: 2 },
   storyControls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: 22, marginTop: 9 },
   swipeHint: { color: "#765A63", fontSize: 9, fontWeight: "800", letterSpacing: 0.8 },

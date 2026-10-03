@@ -58,7 +58,7 @@ export default function AcademicsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={AUDITORIUM_PHOTO} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(255,236,221,0.04)", "rgba(255,217,200,0.16)", "rgba(244,236,231,0.96)"]} style={styles.heroScrim} pointerEvents="none" />
+      <LinearGradient colors={["rgba(255,236,221,0.03)", "rgba(238,163,151,0.16)", "rgba(245,186,160,0.98)"]} style={styles.heroScrim} pointerEvents="none" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -161,7 +161,7 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F4ECE7",
+    backgroundColor: "#F5BAA0",
   },
   backdrop: { position: "absolute", width: "100%", height: 410 },
   heroScrim: { position: "absolute", width: "100%", height: 430 },
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   cover: { minHeight: 315, justifyContent: "flex-end", paddingBottom: 12 },
-  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,253,247,0.86)", borderWidth: 1.5, borderColor: "rgba(196,150,62,0.69)", shadowColor: "#875D58", shadowOpacity: 0.11, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,253,247,0.86)", borderWidth: 1.5, borderColor: "rgba(206,156,63,0.85)", shadowColor: "#875D58", shadowOpacity: 0.11, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   coverEyebrow: { color: "#B52247", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
   coverTitle: { color: "#2A1E28", fontSize: 41, lineHeight: 44, fontWeight: "900",
     letterSpacing: -1.8, marginTop: 15 },
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: "rgba(255,248,243,0.92)",
+    backgroundColor: "rgba(255,247,230,0.90)",
     borderColor: "rgba(181,34,71,0.20)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: "#B52247",
+    backgroundColor: "#C72D55",
     borderColor: "#9D1E3E",
     borderWidth: 1,
   },
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     fontSize: 11,
     fontWeight: "800",
-    color: "#72565E",
+    color: "#664754",
   },
   segmentedButtonTextActive: {
     color: "#FFFFFF",
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: "rgba(255,248,243,0.92)",
+    backgroundColor: "rgba(255,247,230,0.90)",
     borderColor: "rgba(181,34,71,0.20)",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
