@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.title,
-    color: "#2C2225",
+    color: "#282A4B",
   },
   summary: {
     ...theme.typography.body,
@@ -117,20 +117,20 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   contentSection: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(255,218,193,0.87)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
   },
   sourceCopyText: {
     ...theme.typography.body,
-    color: "#51474B",
+    color: "#453B59",
     lineHeight: 24,
   },
   section: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(255,218,193,0.87)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     ...theme.typography.cardTitle,
-    color: "#2C2225",
+    color: "#282A4B",
   },
   list: {
     gap: theme.spacing.sm,
@@ -146,13 +146,13 @@ const styles = StyleSheet.create({
   documentItem: {
     paddingVertical: theme.spacing.xs,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(132,119,120,0.30)",
+    borderBottomColor: "rgba(96,60,97,0.28)",
     gap: 2,
   },
   documentTitle: {
     ...theme.typography.cardTitle,
     fontSize: 15,
-    color: "#2C2225",
+    color: "#282A4B",
   },
   documentMeta: {
     ...theme.typography.caption,
@@ -164,14 +164,14 @@ const styles = StyleSheet.create({
   linkText: {
     ...theme.typography.body,
     fontSize: 14,
-    color: "#A3263B",
+    color: "#B52661",
     fontWeight: "600",
     textDecorationLine: "underline",
   },
   provenanceContainer: {
     paddingVertical: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: "rgba(132,119,120,0.30)",
+    borderTopColor: "rgba(96,60,97,0.28)",
     gap: 2,
   },
   provenanceText: {

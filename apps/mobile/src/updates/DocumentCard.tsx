@@ -65,8 +65,8 @@ export function DocumentCard({ document, onSelect }: DocumentCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(255,218,193,0.87)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.lg,
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     ...theme.typography.caption,
-    color: "#A3263B",
+    color: "#B52661",
     fontWeight: "700",
     backgroundColor: "rgba(163,38,59,0.10)",
     paddingHorizontal: theme.spacing.sm,
@@ -90,19 +90,19 @@ const styles = StyleSheet.create({
   },
   date: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#574360",
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#2C2225",
+    color: "#282A4B",
   },
   summary: {
     ...theme.typography.body,
-    color: "#675E62",
+    color: "#574360",
   },
   filename: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#574360",
     fontStyle: "italic",
   },
   actionsRow: {
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   detailButton: {
     backgroundColor: "rgba(163,38,59,0.10)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
@@ -124,15 +124,15 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   detailButtonPressed: {
-    backgroundColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(96,60,97,0.28)",
   },
   detailButtonText: {
     ...theme.typography.caption,
-    color: "#2C2225",
+    color: "#282A4B",
     fontWeight: "600",
   },
   openButton: {
-    backgroundColor: "#A3263B",
+    backgroundColor: "#B52661",
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
     paddingHorizontal: theme.spacing.lg,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   openButtonText: {
     ...theme.typography.caption,
-    color: "#2C2225",
+    color: "#282A4B",
     fontWeight: "700",
   },
 });

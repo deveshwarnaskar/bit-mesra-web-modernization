@@ -22,7 +22,7 @@ test("foundation uses Expo and strict verification scripts", () => {
 });
 
 test("prototype identity is explicit and does not claim official status", () => {
-  assert.equal(appJson.expo.name, "BIT Mesra V2 Vibrant");
+  assert.equal(appJson.expo.name, "BIT Mesra V5 Photo Aura");
   assert.equal(appJson.expo.extra.prototype, true);
   assert.equal(appJson.expo.extra.contentMode, "real-normalized-snapshot-v2");
   assert.match(homeSource, /UNOFFICIAL PUBLIC-INFORMATION PROTOTYPE/);
@@ -36,7 +36,7 @@ test("foundation keeps protected systems out of the application", () => {
 test("android and deep-link identifiers use prototype-owned namespace", () => {
   assert.equal(
     appJson.expo.android.package,
-    "com.deveshwarnaskar.bitmesraprototype.v2",
+    "com.deveshwarnaskar.bitmesraprototype.v5",
   );
   assert.equal(appJson.expo.scheme, "bitmesra-modernization");
   assert.deepEqual(appJson.expo.plugins, ["expo-router"]);

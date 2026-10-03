@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     ...theme.typography.subtitle,
-    color: "#2C2225",
+    color: "#282A4B",
   },
   emptyText: {
     ...theme.typography.body,
@@ -165,8 +165,8 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
   },
   itemCard: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(255,218,193,0.87)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: theme.spacing.md,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     ...theme.typography.cardTitle,
-    color: "#2C2225",
+    color: "#282A4B",
     flex: 1,
   },
   dateLabel: {
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   },
   itemCopy: {
     ...theme.typography.body,
-    color: "#51474B",
+    color: "#453B59",
     fontSize: 14,
     lineHeight: 20,
   },
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   citationBox: {
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.sm,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     fontSize: 13,
     lineHeight: 18,
-    color: "#51474B",
+    color: "#453B59",
   },
   authorsText: {
     ...theme.typography.caption,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   areaBadgeText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: "#A3263B",
+    color: "#B52661",
     fontWeight: "600",
   },
   linksContainer: {
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     ...theme.typography.caption,
-    color: "#A3263B",
+    color: "#B52661",
     fontWeight: "600",
     textDecorationLine: "underline",
   },

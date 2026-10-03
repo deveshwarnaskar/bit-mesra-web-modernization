@@ -57,8 +57,8 @@ export function ProgramCard({ program, onSelect }: ProgramCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(255,218,193,0.87)",
+    borderColor: "rgba(96,60,97,0.28)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.md,
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.85,
-    borderColor: "#A3263B",
+    borderColor: "#B52661",
   },
   headerRow: {
     flexDirection: "row",
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#2C2225",
+    color: "#282A4B",
     flex: 1,
   },
   degreeBadge: {
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   degreeText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: "#A3263B",
+    color: "#B52661",
     fontWeight: "700",
   },
   metaRow: {
@@ -99,18 +99,18 @@ const styles = StyleSheet.create({
   },
   metaBadgeText: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#574360",
     fontSize: 12,
   },
   summaryText: {
     ...theme.typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: "#51474B",
+    color: "#453B59",
   },
   previewText: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#574360",
     lineHeight: 18,
   },
   footerRow: {
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     ...theme.typography.caption,
-    color: "#A3263B",
+    color: "#B52661",
     fontWeight: "600",
   },
 });
