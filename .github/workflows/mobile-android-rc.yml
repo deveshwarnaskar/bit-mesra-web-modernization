@@ -140,7 +140,7 @@ jobs:
       - name: Verify and package APK
         shell: bash
         env:
-          RC_NAME: bit-mesra-modernization-prototype-0.1.0-rc1-arm64-v8a
+          RC_NAME: bit-mesra-mobile-V2-VIBRANT-arm64-v8a
         run: |
           set -euo pipefail
 
@@ -165,9 +165,9 @@ jobs:
           "${build_tools}/aapt" dump permissions "$apk" \
             > release-candidate/aapt-permissions.txt
 
-          grep -q "package: name='com.deveshwarnaskar.bitmesraprototype'" \
+          grep -q "package: name='com.deveshwarnaskar.bitmesraprototype.v2'" \
             release-candidate/aapt-badging.txt
-          grep -q "versionCode='1'" release-candidate/aapt-badging.txt
+          grep -q "versionCode='3'" release-candidate/aapt-badging.txt
           grep -q "versionName='0.1.0'" release-candidate/aapt-badging.txt
 
           python3 - <<'PY'
@@ -186,7 +186,7 @@ jobs:
           print("Effective APK permissions:", permissions)
           expected = sorted([
               "android.permission.INTERNET",
-              "com.deveshwarnaskar.bitmesraprototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+              "com.deveshwarnaskar.bitmesraprototype.v2.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
           ])
           if permissions != expected:
               raise SystemExit(
@@ -197,11 +197,11 @@ jobs:
           sha256sum "$apk" | tee release-candidate/SHA256SUMS.txt
 
           {
-            echo "release_candidate=MOB-012-RC1"
+            echo "release_candidate=MOB-014-V2-VIBRANT"
             echo "git_sha=${GITHUB_SHA}"
-            echo "package=com.deveshwarnaskar.bitmesraprototype"
+            echo "package=com.deveshwarnaskar.bitmesraprototype.v2"
             echo "version_name=0.1.0"
-            echo "version_code=1"
+            echo "version_code=3"
             echo "architectures=arm64-v8a"
             echo "signing=prototype debug key (owner testing only; not Play Store signing)"
             echo "source_snapshot_sha256=77ddf8792d68ed1ca78460fbb88b3bbdac66b73ec4eef551a9504f36f78d574b"
@@ -212,7 +212,7 @@ jobs:
       - name: Upload Android release-candidate artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bit-mesra-mobile-MOB-012-RC1-arm64-v8a
+          name: bit-mesra-mobile-V2-VIBRANT-arm64-v8a
           path: apps/mobile/release-candidate/
           if-no-files-found: error
           retention-days: 14

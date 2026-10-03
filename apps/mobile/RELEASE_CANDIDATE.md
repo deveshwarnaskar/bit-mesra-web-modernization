@@ -4,10 +4,10 @@ This document defines the owner-test Android build for the BIT Mesra public-info
 
 ## Build identity
 
-- Release candidate: `MOB-012-RC1`
+- Release candidate: `MOB-014-V2-VIBRANT`
 - Owner-test APK architecture: `arm64-v8a` (modern physical Android phones)
 - App name: `BIT Mesra Modernization Prototype`
-- Android package: `com.deveshwarnaskar.bitmesraprototype`
+- Android package: `com.deveshwarnaskar.bitmesraprototype.v2`
 - Version name: `0.1.0`
 - Version code: `1`
 - Public-content mode: reviewed normalized snapshot v2
@@ -61,7 +61,7 @@ The RC workflow requires the generated source manifest to actively request only:
 
 The final merged APK is additionally allowed the package-scoped AndroidX receiver permission:
 
-- `com.deveshwarnaskar.bitmesraprototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+- `com.deveshwarnaskar.bitmesraprototype.v2.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
 
 That second entry is an app-defined receiver-isolation permission, not a protected device capability. The verifier rejects any other effective APK permission.
 
@@ -71,7 +71,7 @@ This is a build-time release guard.
 
 After a successful `Mobile Android Release Candidate` GitHub Actions run:
 
-1. Download the `bit-mesra-mobile-MOB-012-RC1-arm64-v8a` artifact.
+1. Download the `bit-mesra-mobile-V2-VIBRANT-arm64-v8a` artifact.
 2. Extract the ZIP.
 3. Copy the `.apk` to the Android phone.
 4. Open the APK from the phone's file manager.
