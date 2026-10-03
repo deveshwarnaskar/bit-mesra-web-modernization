@@ -116,3 +116,7 @@ This release candidate does not include:
 - production APIs requiring BIT authorization.
 
 Those remain post-authorization work.
+
+## V4 colour play owner preview
+
+MOB-016-V4-COLOUR-PLAY is a separate arm64-v8a Android package (com.deveshwarnaskar.bitmesraprototype.v4). Its colour-led scenes use coral, cobalt, lilac and citron with the same public content and official external ERP handoff. The APK uses a debug keystore for owner testing, not Play Store production signing.

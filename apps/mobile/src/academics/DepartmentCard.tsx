@@ -58,9 +58,9 @@ export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
 
 function getDepartmentDecoration(title: string): { glyph: string; color: string } {
   const name = title.toLowerCase();
-  if (/computer|artificial intelligence|data science/.test(name)) return { glyph: "⌘", color: "#FF3D8D" };
-  if (/electrical|electronics|communication/.test(name)) return { glyph: "ϟ", color: "#2DE2E6" };
-  if (/mechanical|production|industrial/.test(name)) return { glyph: "⚙", color: "#FF7A45" };
+  if (/computer|artificial intelligence|data science/.test(name)) return { glyph: "⌘", color: "#FF705F" };
+  if (/electrical|electronics|communication/.test(name)) return { glyph: "ϟ", color: "#BDF56B" };
+  if (/mechanical|production|industrial/.test(name)) return { glyph: "⚙", color: "#FFC455" };
   if (/bio|pharma|chemical|chemistry/.test(name)) return { glyph: "⌬", color: "#5EEAD4" };
   if (/space|rocket|remote sensing/.test(name)) return { glyph: "✦", color: "#A78BFA" };
   if (/architecture|civil|planning/.test(name)) return { glyph: "▱", color: "#60A5FA" };
@@ -70,8 +70,8 @@ function getDepartmentDecoration(title: string): { glyph: string; color: string 
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "rgba(21,16,47,0.92)",
-    borderColor: "rgba(124,58,237,0.30)",
+    backgroundColor: "rgba(35,27,82,0.92)",
+    borderColor: "rgba(128,104,240,0.30)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.md,
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   decorationGlyph: { fontSize: 52, fontWeight: "700" },
   pressed: {
     opacity: 0.85,
-    borderColor: "#FF3D8D",
+    borderColor: "#FF705F",
   },
   headerRow: {
     flexDirection: "row",
@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#F8F4FF",
+    color: "#FFF8F3",
     flex: 1,
   },
   codeBadge: {
-    backgroundColor: "rgba(255,61,141,0.14)",
+    backgroundColor: "rgba(255,112,95,0.14)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -105,12 +105,12 @@ const styles = StyleSheet.create({
   codeText: {
     ...theme.typography.caption,
     fontSize: 11,
-    color: "#FF3D8D",
+    color: "#FF705F",
     fontWeight: "700",
   },
   locationText: {
     ...theme.typography.caption,
-    color: "#B8AED0",
+    color: "#D8CDEC",
   },
   summaryText: {
     ...theme.typography.body,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   previewText: {
     ...theme.typography.caption,
-    color: "#B8AED0",
+    color: "#D8CDEC",
     lineHeight: 18,
   },
   footerRow: {
@@ -131,12 +131,12 @@ const styles = StyleSheet.create({
   },
   metaText: {
     ...theme.typography.caption,
-    color: "#B8AED0",
+    color: "#D8CDEC",
     fontWeight: "500",
   },
   actionText: {
     ...theme.typography.caption,
-    color: "#FF3D8D",
+    color: "#FF705F",
     fontWeight: "600",
   },
 });

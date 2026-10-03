@@ -143,14 +143,14 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#FF3D8D",
+    color: "#FF705F",
   },
   pressed: {
     opacity: 0.85,
   },
   card: {
-    backgroundColor: "rgba(21,16,47,0.92)",
-    borderColor: "rgba(124,58,237,0.30)",
+    backgroundColor: "rgba(35,27,82,0.92)",
+    borderColor: "rgba(128,104,240,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.xl,
     padding: theme.spacing.lg,
@@ -163,10 +163,10 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#FF3D8D",
+    color: "#FF705F",
   },
   degreeBadge: {
-    backgroundColor: "rgba(255,61,141,0.14)",
+    backgroundColor: "rgba(255,112,95,0.14)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -174,16 +174,16 @@ const styles = StyleSheet.create({
   degreeText: {
     ...theme.typography.caption,
     fontSize: 12,
-    color: "#FF3D8D",
+    color: "#FF705F",
     fontWeight: "700",
   },
   title: {
     ...theme.typography.subtitle,
-    color: "#F8F4FF",
+    color: "#FFF8F3",
   },
   summaryBox: {
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(124,58,237,0.30)",
+    borderColor: "rgba(128,104,240,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     ...theme.typography.cardTitle,
     fontSize: 15,
-    color: "#F8F4FF",
+    color: "#FFF8F3",
   },
   metaText: {
     ...theme.typography.body,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontWeight: "600",
-    color: "#F8F4FF",
+    color: "#FFF8F3",
   },
   countGrid: {
     flexDirection: "row",
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(124,58,237,0.30)",
+    borderColor: "rgba(128,104,240,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -247,16 +247,16 @@ const styles = StyleSheet.create({
   relatedItemText: {
     ...theme.typography.body,
     fontWeight: "500",
-    color: "#F8F4FF",
+    color: "#FFF8F3",
     flex: 1,
   },
   relatedItemArrow: {
     ...theme.typography.body,
     fontWeight: "700",
-    color: "#FF3D8D",
+    color: "#FF705F",
   },
   provenanceBox: {
-    borderTopColor: "rgba(124,58,237,0.30)",
+    borderTopColor: "rgba(128,104,240,0.30)",
     borderTopWidth: 1,
     paddingTop: theme.spacing.sm,
     marginTop: theme.spacing.xs,

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "BIT Mesra V3 Art Fusion",
-    "slug": "bit-mesra-v3-art-fusion",
+    "name": "BIT Mesra V4 Colour Play",
+    "slug": "bit-mesra-v4-colour-play",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,10 +15,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype.v3"
+      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype.v4"
     },
     "android": {
-      "package": "com.deveshwarnaskar.bitmesraprototype.v3",
+      "package": "com.deveshwarnaskar.bitmesraprototype.v4",
       "adaptiveIcon": {
         "backgroundColor": "#09071C",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,7 +26,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true,
-      "versionCode": 4,
+      "versionCode": 5,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -40,7 +40,7 @@
     "extra": {
       "prototype": true,
       "contentMode": "real-normalized-snapshot-v2",
-      "releaseCandidate": "MOB-015-V3-ART-FUSION",
+      "releaseCandidate": "MOB-016-V4-COLOUR-PLAY",
       "router": {
         "asyncRoutes": "development"
       }
