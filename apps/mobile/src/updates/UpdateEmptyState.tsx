@@ -21,8 +21,8 @@ export function UpdateEmptyState({
 const styles = StyleSheet.create({
   container: {
     padding: theme.spacing.xl,
-    backgroundColor: "rgba(21,16,47,0.92)",
-    borderColor: "rgba(124,58,237,0.30)",
+    backgroundColor: "rgba(35,27,82,0.92)",
+    borderColor: "rgba(128,104,240,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     alignItems: "center",
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#F8F4FF",
+    color: "#FFF8F3",
   },
   message: {
     ...theme.typography.body,

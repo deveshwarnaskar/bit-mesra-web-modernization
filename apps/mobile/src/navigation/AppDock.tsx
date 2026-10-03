@@ -79,7 +79,7 @@ export function AppDock() {
 }
 
 const styles = StyleSheet.create({
-  safeDock: { backgroundColor: "#09071C", paddingHorizontal: 12, paddingTop: 4 },
+  safeDock: { backgroundColor: "#171338", paddingHorizontal: 12, paddingTop: 4 },
   dock: {
     height: 69,
     flexDirection: "row",
@@ -87,9 +87,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     paddingHorizontal: 4,
     borderWidth: 1,
-    borderColor: "rgba(45,226,230,0.26)",
-    borderRadius: 22,
-    backgroundColor: "rgba(13,9,35,0.96)",
+    borderColor: "rgba(189,245,107,0.26)",
+    borderRadius: 12,
+    backgroundColor: "rgba(23,19,56,0.96)",
   },
   tab: {
     width: "20%",
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   erpTab: { transform: [{ translateY: -4 }] },
-  tabActive: { backgroundColor: "rgba(124,58,237,0.28)" },
+  tabActive: { backgroundColor: "rgba(255,112,95,0.32)" },
   pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   erpHalo: {
     position: "absolute",
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "rgba(45,226,230,0.18)",
+    backgroundColor: "rgba(189,245,107,0.18)",
   },
   iconShell: {
     width: 30,
@@ -120,30 +120,30 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#2DE2E6",
-    shadowColor: "#2DE2E6",
+    backgroundColor: "#FF705F",
+    shadowColor: "#FF705F",
     shadowOpacity: 0.18,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 7,
   },
   icon: {
-    color: "#A99CC9",
+    color: "#C5B4E5",
     fontSize: 20,
     lineHeight: 22,
     fontWeight: "700",
   },
-  iconActive: { color: "#FF3D8D" },
-  erpIcon: { color: "#09071C", fontSize: 20, fontWeight: "900" },
+  iconActive: { color: "#FF705F" },
+  erpIcon: { color: "#FFF8F3", fontSize: 20, fontWeight: "900" },
   label: {
-    color: "#A99CC9",
+    color: "#C5B4E5",
     fontSize: 9,
     lineHeight: 12,
     fontWeight: "700",
   },
-  labelActive: { color: "#FF3D8D", fontWeight: "900" },
+  labelActive: { color: "#FF705F", fontWeight: "900" },
   erpLabel: {
-    color: "#FF3D8D",
+    color: "#FF705F",
     fontSize: 10,
     fontWeight: "900",
   },
