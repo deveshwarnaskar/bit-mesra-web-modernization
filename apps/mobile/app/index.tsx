@@ -11,10 +11,10 @@ import JUBILEE from "../assets/home/story-jubilee.jpg";
 import RANKINGS from "../assets/home/story-rankings.jpg";
 
 const STORIES = [
-  { title: "Bitotsav 2026", detail: "The campus festival in full colour.", image: BITOTSAV, tag: "CAMPUS LIFE", wash: ["#AB2146", "#D75757"] as const },
-  { title: "Convocation at BIT Mesra", detail: "A celebration of the next generation.", image: CONVOCATION, tag: "MILESTONES", wash: ["#BE5A39", "#E89A61"] as const },
-  { title: "President Murmu at BIT Mesra", detail: "The 70 Years Platinum Jubilee celebration.", image: JUBILEE, tag: "OUR LEGACY", wash: ["#784A86", "#B6769F"] as const },
-  { title: "Recognition and rankings", detail: "A look at the institute's public highlights.", image: RANKINGS, tag: "ACHIEVEMENTS", wash: ["#376789", "#79A6B8"] as const },
+  { title: "Bitotsav 2026", detail: "The campus festival in full colour.", image: BITOTSAV, tag: "CAMPUS LIFE", wash: ["#9C1D47", "#C53A54"] as const },
+  { title: "Convocation at BIT Mesra", detail: "A celebration of the next generation.", image: CONVOCATION, tag: "MILESTONES", wash: ["#A6462C", "#B75C38"] as const },
+  { title: "President Murmu at BIT Mesra", detail: "The 70 Years Platinum Jubilee celebration.", image: JUBILEE, tag: "OUR LEGACY", wash: ["#6B3B7F", "#935081"] as const },
+  { title: "Recognition and rankings", detail: "A look at the institute's public highlights.", image: RANKINGS, tag: "ACHIEVEMENTS", wash: ["#275D80", "#3D7898"] as const },
 ] as const;
 const MORE = [
   { label: "Campus life", path: "/campus-life" },
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   storyCard: { overflow: "hidden", borderRadius: 20, borderWidth: 1,
     borderColor: "rgba(192,145,58,0.66)", backgroundColor: "#FFFCF7", elevation: 3 },
   storyImage: { width: "100%", backgroundColor: "#F0E0DD" },
-  storyCopy: { minHeight: 90, paddingHorizontal: 15, paddingTop: 11, paddingBottom: 14 },
+  storyCopy: { minHeight: 90, paddingHorizontal: 15, paddingTop: 11, paddingBottom: 14, borderTopWidth: 3, borderTopColor: "#E7B850" },
   storyTag: { color: "#FFF0D8", fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
   storyTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "900", marginTop: 2 },
   storyDetail: { color: "#FFF2E8", fontSize: 10, marginTop: 2 },
