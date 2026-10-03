@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "BIT Mesra V2 Vibrant",
-    "slug": "bit-mesra-v2-vibrant",
+    "name": "BIT Mesra Vibrant V2.2",
+    "slug": "bit-mesra-vibrant-v2-2",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,10 +15,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype.v2"
+      "bundleIdentifier": "com.deveshwarnaskar.bitmesraprototype.v22"
     },
     "android": {
-      "package": "com.deveshwarnaskar.bitmesraprototype.v2",
+      "package": "com.deveshwarnaskar.bitmesraprototype.v22",
       "adaptiveIcon": {
         "backgroundColor": "#F6F1E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,7 +26,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true,
-      "versionCode": 3,
+      "versionCode": 7,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -40,7 +40,7 @@
     "extra": {
       "prototype": true,
       "contentMode": "real-normalized-snapshot-v2",
-      "releaseCandidate": "MOB-014-V2-VIBRANT",
+      "releaseCandidate": "MOB-019-VIBRANT-V2.2",
       "router": {
         "asyncRoutes": "development"
       }

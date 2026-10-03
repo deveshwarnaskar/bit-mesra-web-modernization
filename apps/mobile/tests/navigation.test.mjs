@@ -311,7 +311,7 @@ test("17. tsconfig.json maintains strict: true", () => {
 test("18. only mobile-owned package IDs and schemes configured", () => {
   assert.equal(
     appJson.expo.android.package,
-    "com.deveshwarnaskar.bitmesraprototype.v2"
+    "com.deveshwarnaskar.bitmesraprototype.v22"
   );
   assert.equal(appJson.expo.scheme, "bitmesra-modernization");
 });

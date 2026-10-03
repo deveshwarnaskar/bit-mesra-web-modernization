@@ -26,15 +26,15 @@ const externalLinks = fs.readFileSync(
 );
 
 test("1. MOB-012 RC identity is explicit and prototype-owned", () => {
-  assert.equal(appJson.expo.name, "BIT Mesra V2 Vibrant");
+  assert.equal(appJson.expo.name, "BIT Mesra Vibrant V2.2");
   assert.equal(appJson.expo.version, "0.1.0");
   assert.equal(
     appJson.expo.android.package,
-    "com.deveshwarnaskar.bitmesraprototype.v2"
+    "com.deveshwarnaskar.bitmesraprototype.v22"
   );
-  assert.equal(appJson.expo.android.versionCode, 3);
+  assert.equal(appJson.expo.android.versionCode, 7);
   assert.equal(appJson.expo.extra.prototype, true);
-  assert.equal(appJson.expo.extra.releaseCandidate, "MOB-014-V2-VIBRANT");
+  assert.equal(appJson.expo.extra.releaseCandidate, "MOB-019-VIBRANT-V2.2");
 });
 
 test("2. unneeded sensitive Android permissions are explicitly blocked", () => {
@@ -60,7 +60,7 @@ test("3. RC workflow builds Android 36 release APK and verifies it", () => {
     "aapt",
     "sha256sum",
     "actions/upload-artifact@v4",
-    "bit-mesra-mobile-V2-VIBRANT-arm64-v8a",
+    "bit-mesra-mobile-VIBRANT-V2.2-arm64-v8a",
   ]) {
     assert.ok(workflow.includes(expected), expected);
   }
@@ -74,7 +74,7 @@ test("4. RC workflow enforces source and final-APK permission boundaries", () =>
   assert.ok(workflow.includes("Unexpected effective APK permissions"));
   assert.ok(
     workflow.includes(
-      "com.deveshwarnaskar.bitmesraprototype.v2.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      "com.deveshwarnaskar.bitmesraprototype.v22.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
     )
   );
   assert.ok(workflow.includes("dump permissions"));
@@ -106,6 +106,6 @@ test("7. RC documentation discloses prototype signing and install scope", () => 
   assert.ok(releaseDoc.includes("debug keystore"));
   assert.ok(releaseDoc.includes("not** Play Store production signing"));
   assert.ok(releaseDoc.includes("Owner-test checklist"));
-  assert.ok(releaseDoc.includes("MOB-014-V2-VIBRANT"));
+  assert.ok(releaseDoc.includes("MOB-019-VIBRANT-V2.2"));
   assert.ok(releaseDoc.includes("arm64-v8a"));
 });

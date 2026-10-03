@@ -116,3 +116,7 @@ This release candidate does not include:
 - production APIs requiring BIT authorization.
 
 Those remain post-authorization work.
+
+## Vibrant V2.2 owner preview
+
+MOB-019-VIBRANT-V2.2 packages the reviewed V2 gold and white dock design as a separate arm64-v8a Android app (com.deveshwarnaskar.bitmesraprototype.v22). It keeps the original V2 photos and public data. The APK uses a debug keystore for owner testing, not Play Store production signing.
