@@ -15,7 +15,7 @@ export function DepartmentCard({ department, onSelect }: DepartmentCardProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Department: ${department.title}${department.code ? `, code ${department.code}` : ""}. View details.`}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { backgroundColor: decoration.color + "1F", borderLeftColor: decoration.color }, pressed && styles.pressed]}
       onPress={() => onSelect(department)}
     >
       <View pointerEvents="none" style={[styles.decoration, { borderColor: decoration.color }]}>
@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,253,250,0.96)",
     borderColor: "rgba(195,148,63,0.42)",
     borderWidth: 1,
+    borderLeftWidth: 5,
     borderRadius: 18,
     padding: theme.spacing.md,
     gap: theme.spacing.xs,
@@ -93,11 +94,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#2C2225",
+    color: "#29202C",
     flex: 1,
   },
   codeBadge: {
-    backgroundColor: "rgba(163,38,59,0.10)",
+    backgroundColor: "rgba(255,250,234,0.82)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
