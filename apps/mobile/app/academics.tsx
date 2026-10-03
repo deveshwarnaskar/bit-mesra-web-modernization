@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   cover: { minHeight: 315, justifyContent: "flex-end", paddingBottom: 12 },
-  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,247,241,0.82)", borderWidth: 1, borderColor: "rgba(255,255,255,0.68)" },
+  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,253,247,0.86)", borderWidth: 1.5, borderColor: "rgba(196,150,62,0.69)", shadowColor: "#875D58", shadowOpacity: 0.11, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   coverEyebrow: { color: "#B52247", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
   coverTitle: { color: "#2A1E28", fontSize: 41, lineHeight: 44, fontWeight: "900",
     letterSpacing: -1.8, marginTop: 15 },
@@ -203,8 +203,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: "rgba(181,34,71,0.13)",
-    borderColor: "rgba(181,34,71,0.36)",
+    backgroundColor: "#B52247",
+    borderColor: "#9D1E3E",
     borderWidth: 1,
   },
   segmentedButtonText: {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     color: "#72565E",
   },
   segmentedButtonTextActive: {
-    color: "#2A1E28",
+    color: "#FFFFFF",
   },
   pressed: {
     opacity: 0.85,
