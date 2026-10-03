@@ -65,8 +65,8 @@ export function DocumentCard({ document, onSelect }: DocumentCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(21,16,47,0.92)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: 18,
     padding: theme.spacing.lg,
@@ -81,28 +81,28 @@ const styles = StyleSheet.create({
   },
   badge: {
     ...theme.typography.caption,
-    color: "#A3263B",
+    color: "#FF3D8D",
     fontWeight: "700",
-    backgroundColor: "rgba(163,38,59,0.10)",
+    backgroundColor: "rgba(255,61,141,0.14)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
     borderRadius: theme.radii.sm,
   },
   date: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#B8AED0",
   },
   title: {
     ...theme.typography.cardTitle,
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   summary: {
     ...theme.typography.body,
-    color: "#675E62",
+    color: "#B8AED0",
   },
   filename: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#B8AED0",
     fontStyle: "italic",
   },
   actionsRow: {
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   detailButton: {
-    backgroundColor: "rgba(163,38,59,0.10)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(255,61,141,0.14)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
@@ -124,15 +124,15 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   detailButtonPressed: {
-    backgroundColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(124,58,237,0.30)",
   },
   detailButtonText: {
     ...theme.typography.caption,
-    color: "#2C2225",
+    color: "#F8F4FF",
     fontWeight: "600",
   },
   openButton: {
-    backgroundColor: "#A3263B",
+    backgroundColor: "#FF3D8D",
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
     paddingHorizontal: theme.spacing.lg,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   openButtonText: {
     ...theme.typography.caption,
-    color: "#2C2225",
+    color: "#F8F4FF",
     fontWeight: "700",
   },
 });

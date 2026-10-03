@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   disclosureBox: {
-    backgroundColor: "rgba(255,253,250,0.94)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(21,16,47,0.90)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
   disclosureTitle: {
     ...theme.typography.caption,
     fontWeight: "700",
-    color: "#2C2225",
+    color: "#F8F4FF",
     letterSpacing: 0.8,
   },
   disclosureText: {
     ...theme.typography.caption,
-    color: "#675E62",
+    color: "#B8AED0",
     lineHeight: 18,
   },
   headerBox: {
@@ -68,14 +68,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#A3263B",
+    color: "#FF3D8D",
   },
   title: {
     ...theme.typography.title,
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   description: {
     ...theme.typography.body,
-    color: "#675E62",
+    color: "#B8AED0",
   },
 });

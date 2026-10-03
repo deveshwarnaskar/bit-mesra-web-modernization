@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ArtBackdrop } from "../src/visual/ArtBackdrop";
 import ADROSONIC_IMAGE from "../assets/home/adrosonic.jpg";
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import BITOTSAV_IMAGE from "../assets/home/story-bitotsav.jpg";
@@ -79,7 +80,8 @@ export default function NewsEventsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={BITOTSAV_IMAGE} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(255,253,250,0.14)", "rgba(255,253,250,0.66)", "#F6F4F1"]} style={styles.heroScrim} pointerEvents="none" />
+      <LinearGradient colors={["rgba(9,7,28,0.06)", "rgba(9,7,28,0.50)", "#09071C"]} style={styles.heroScrim} pointerEvents="none" />
+      <ArtBackdrop variant="events" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.eyebrow}>02 / EVENTS · BIT MESRA</Text>
@@ -228,44 +230,44 @@ export default function NewsEventsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F4F1" },
-  backdrop: { position: "absolute", width: "100%", height: 360 },
+  safeArea: { flex: 1, backgroundColor: "#09071C" },
+  backdrop: { position: "absolute", width: "100%", height: 390, opacity: 0.62 },
   heroScrim: { position: "absolute", width: "100%", height: 390 },
   content: { padding: 18, paddingBottom: 30, gap: 16 },
-  header: { gap: 5, padding: 15, borderRadius: 19, backgroundColor: "rgba(255,253,250,0.84)", borderWidth: 1, borderColor: "rgba(255,255,255,0.75)" },
-  eyebrow: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
-  title: { color: "#2C2225", fontSize: 31, lineHeight: 35, fontWeight: "900", letterSpacing: -0.7 },
-  subtitle: { color: "#675E62", fontSize: 12, lineHeight: 17 },
-  tabs: { flexDirection: "row", padding: 4, borderRadius: 18, backgroundColor: "#FAF8F5", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)" },
+  header: { gap: 5, padding: 15, borderRadius: 19, backgroundColor: "rgba(16,11,40,0.78)", borderWidth: 1, borderColor: "rgba(255,61,141,0.30)" },
+  eyebrow: { color: "#FF3D8D", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
+  title: { color: "#F8F4FF", fontSize: 31, lineHeight: 35, fontWeight: "900", letterSpacing: -0.7 },
+  subtitle: { color: "#B8AED0", fontSize: 12, lineHeight: 17 },
+  tabs: { flexDirection: "row", padding: 4, borderRadius: 18, backgroundColor: "#15102F", borderWidth: 1, borderColor: "rgba(124,58,237,0.30)" },
   tab: { flex: 1, minHeight: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  tabActive: { backgroundColor: "rgba(163,38,59,0.10)" },
-  tabText: { color: "#675E62", fontSize: 11, fontWeight: "700" },
-  tabTextActive: { color: "#A3263B" },
+  tabActive: { backgroundColor: "rgba(255,61,141,0.16)" },
+  tabText: { color: "#B8AED0", fontSize: 11, fontWeight: "700" },
+  tabTextActive: { color: "#FF3D8D" },
   eventSection: { gap: 14 },
   periodTabs: { flexDirection: "row", gap: 8 },
-  periodTab: { flex: 1, minHeight: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,253,250,0.96)", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)" },
-  periodTabActive: { backgroundColor: "rgba(163,38,59,0.10)" },
-  emptyText: { color: "#675E62", fontSize: 12, lineHeight: 18 },
-  loadMore: { minHeight: 46, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(163,38,59,0.10)" },
+  periodTab: { flex: 1, minHeight: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(21,16,47,0.90)", borderWidth: 1, borderColor: "rgba(124,58,237,0.30)" },
+  periodTabActive: { backgroundColor: "rgba(255,61,141,0.16)" },
+  emptyText: { color: "#B8AED0", fontSize: 12, lineHeight: 18 },
+  loadMore: { minHeight: 46, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,61,141,0.16)" },
   eventThumb: { width: 78, height: 56, borderRadius: 12 },
   currentEvent: { height: 235, overflow: "hidden", borderRadius: 24, justifyContent: "flex-end",
     borderWidth: 1, borderColor: "rgba(255,190,236,0.60)" },
   currentEventImage: { borderRadius: 24 },
-  currentEventPlain: { backgroundColor: "#9B263A" },
-  eventScrim: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(45, 17, 23, 0.46)" },
+  currentEventPlain: { backgroundColor: "#7C3AED" },
+  eventScrim: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(9,7,28,0.48)" },
   currentEventCopy: { padding: 17, gap: 5 },
-  currentLabel: { color: "#FFD79A", fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
+  currentLabel: { color: "#FFD166", fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
   currentTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 28, fontWeight: "900" },
   currentMeta: { color: "#FFFFFF", fontSize: 11, fontWeight: "600" },
   upNextHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionLabel: { color: "#A3263B", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  sectionLabel: { color: "#FF3D8D", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
   verified: { color: "#756B70", fontSize: 7, fontWeight: "700", letterSpacing: 0.5 },
   eventList: { gap: 8 },
-  eventRow: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 18, padding: 11, backgroundColor: "rgba(255,253,250,0.96)", borderWidth: 1, borderColor: "rgba(132,119,120,0.30)" },
-  dateBox: { width: 78, alignSelf: "stretch", borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(185,137,76,0.13)" },
-  dateText: { color: "#A3263B", fontSize: 8, lineHeight: 12, fontWeight: "900", textAlign: "center" },
+  eventRow: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 18, padding: 11, backgroundColor: "rgba(21,16,47,0.90)", borderWidth: 1, borderColor: "rgba(124,58,237,0.30)" },
+  dateBox: { width: 78, alignSelf: "stretch", borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(45,226,230,0.14)" },
+  dateText: { color: "#FF3D8D", fontSize: 8, lineHeight: 12, fontWeight: "900", textAlign: "center" },
   eventCopy: { flex: 1, gap: 4 },
-  eventTitle: { color: "#2C2225", fontSize: 12, lineHeight: 16, fontWeight: "800" },
-  eventMeta: { color: "#675E62", fontSize: 9, lineHeight: 13 },
+  eventTitle: { color: "#F8F4FF", fontSize: 12, lineHeight: 16, fontWeight: "800" },
+  eventMeta: { color: "#B8AED0", fontSize: 9, lineHeight: 13 },
   list: { gap: 8 },
 });

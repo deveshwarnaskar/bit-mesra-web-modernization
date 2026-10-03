@@ -20,6 +20,7 @@ import {
 import { createDefaultContentRepository } from "../src/content/realSnapshotRepository";
 import { theme } from "../src/theme";
 import AUDITORIUM_PHOTO from "../assets/home/user-background-2.jpg";
+import { ArtBackdrop } from "../src/visual/ArtBackdrop";
 
 export default function AcademicsScreen() {
   const repository = useMemo(() => createDefaultContentRepository(), []);
@@ -58,7 +59,8 @@ export default function AcademicsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <Image source={AUDITORIUM_PHOTO} resizeMode="cover" style={styles.backdrop} />
-      <LinearGradient colors={["rgba(255,236,221,0.04)", "rgba(255,217,200,0.16)", "rgba(244,236,231,0.96)"]} style={styles.heroScrim} pointerEvents="none" />
+      <LinearGradient colors={["rgba(9,7,28,0.08)", "rgba(9,7,28,0.48)", "#09071C"]} style={styles.heroScrim} pointerEvents="none" />
+      <ArtBackdrop variant="academics" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -153,7 +155,7 @@ export default function AcademicsScreen() {
         )}
 
        </ScrollView>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </SafeAreaView>
   );
 }
@@ -161,9 +163,9 @@ export default function AcademicsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F4ECE7",
+    backgroundColor: "#09071C",
   },
-  backdrop: { position: "absolute", width: "100%", height: 410 },
+  backdrop: { position: "absolute", width: "100%", height: 430, opacity: 0.68 },
   heroScrim: { position: "absolute", width: "100%", height: 430 },
   scrollContent: {
     paddingHorizontal: theme.spacing.lg,
@@ -175,20 +177,20 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   cover: { minHeight: 315, justifyContent: "flex-end", paddingBottom: 12 },
-  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(255,247,241,0.82)", borderWidth: 1, borderColor: "rgba(255,255,255,0.68)" },
-  coverEyebrow: { color: "#B52247", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
-  coverTitle: { color: "#2A1E28", fontSize: 41, lineHeight: 44, fontWeight: "900",
+  coverCopy: { padding: 18, borderRadius: 20, backgroundColor: "rgba(16,11,40,0.78)", borderWidth: 1, borderColor: "rgba(45,226,230,0.28)" },
+  coverEyebrow: { color: "#2DE2E6", fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
+  coverTitle: { color: "#F8F4FF", fontSize: 41, lineHeight: 44, fontWeight: "900",
     letterSpacing: -1.8, marginTop: 15 },
-  coverLead: { color: "#5B424A", fontSize: 14, lineHeight: 20, maxWidth: 320, marginTop: 12 },
-  coverCue: { color: "#B52247", fontSize: 9, fontWeight: "900", letterSpacing: 1.2, marginTop: 22 },
-  disclosure: { color: "#80666D", fontSize: 8, fontWeight: "700", letterSpacing: 0.5, marginTop: -6 },
+  coverLead: { color: "#DDD4EE", fontSize: 14, lineHeight: 20, maxWidth: 320, marginTop: 12 },
+  coverCue: { color: "#2DE2E6", fontSize: 9, fontWeight: "900", letterSpacing: 1.2, marginTop: 22 },
+  disclosure: { color: "#9E94B7", fontSize: 8, fontWeight: "700", letterSpacing: 0.5, marginTop: -6 },
   catalogContainer: {
     gap: theme.spacing.md,
   },
   segmentedControlGroup: {
     flexDirection: "row",
-    backgroundColor: "rgba(255,248,243,0.92)",
-    borderColor: "rgba(181,34,71,0.20)",
+    backgroundColor: "rgba(21,16,47,0.90)",
+    borderColor: "rgba(124,58,237,0.34)",
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     padding: 4,
@@ -203,18 +205,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   segmentedButtonActive: {
-    backgroundColor: "rgba(181,34,71,0.13)",
-    borderColor: "rgba(181,34,71,0.36)",
+    backgroundColor: "rgba(255,61,141,0.18)",
+    borderColor: "rgba(255,61,141,0.48)",
     borderWidth: 1,
   },
   segmentedButtonText: {
     ...theme.typography.body,
     fontSize: 11,
     fontWeight: "800",
-    color: "#72565E",
+    color: "#B8AED0",
   },
   segmentedButtonTextActive: {
-    color: "#2A1E28",
+    color: "#F8F4FF",
   },
   pressed: {
     opacity: 0.85,
@@ -227,8 +229,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radii.md,
-    backgroundColor: "rgba(255,248,243,0.92)",
-    borderColor: "rgba(181,34,71,0.20)",
+    backgroundColor: "rgba(21,16,47,0.90)",
+    borderColor: "rgba(124,58,237,0.34)",
     borderWidth: 1,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -237,6 +239,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#B52247",
+    color: "#2DE2E6",
   },
 });

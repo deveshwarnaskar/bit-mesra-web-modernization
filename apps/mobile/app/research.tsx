@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SERVER_ART from "../assets/home/user-background-3.jpg";
+import { ArtBackdrop } from "../src/visual/ArtBackdrop";
 import {
   createDefaultContentRepository,
   getBundledProjectionManifest,
@@ -103,10 +104,11 @@ export default function ResearchScreen() {
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <Image source={SERVER_ART} resizeMode="cover" style={styles.backdrop} />
       <LinearGradient
-        colors={["rgba(255,221,205,0.03)", "rgba(244,236,231,0.32)", "rgba(244,236,231,0.90)"]}
+        colors={["rgba(9,7,28,0.04)", "rgba(9,7,28,0.38)", "rgba(9,7,28,0.88)"]}
         style={styles.photoScrim}
         pointerEvents="none"
       />
+      <ArtBackdrop variant="research" />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -275,42 +277,42 @@ function ArchiveButton({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4ECE7" },
+  screen: { flex: 1, backgroundColor: "#09071C" },
   backdrop: {
     position: "absolute",
     width: "100%",
     height: 500,
-    opacity: 0.96,
+    opacity: 0.72,
   },
   photoScrim: { position: "absolute", width: "100%", height: 570 },
   container: { padding: 20, paddingBottom: 34, gap: 14 },
   hero: { minHeight: 280, justifyContent: "flex-end" },
-  heroCopy: { borderRadius: 22, padding: 16, backgroundColor: "rgba(255,247,241,0.78)", borderWidth: 1, borderColor: "rgba(255,255,255,0.82)" },
+  heroCopy: { borderRadius: 22, padding: 16, backgroundColor: "rgba(14,10,36,0.76)", borderWidth: 1, borderColor: "rgba(45,226,230,0.34)" },
   eyebrow: {
-    color: "#B52247",
+    color: "#2DE2E6",
     fontSize: 10,
     fontWeight: "900",
     letterSpacing: 1.5,
   },
   title: {
-    color: "#2A1E28",
+    color: "#F8F4FF",
     fontSize: 39,
     lineHeight: 43,
     fontWeight: "900",
     letterSpacing: -1.7,
   },
-  lead: { color: "#5B424A", fontSize: 14, lineHeight: 21, maxWidth: 330 },
+  lead: { color: "#DDD4EE", fontSize: 14, lineHeight: 21, maxWidth: 330 },
   facilityPanel: {
     marginTop: 16,
     borderRadius: 23,
     borderWidth: 1,
-    borderColor: "rgba(181,34,71,0.28)",
-    backgroundColor: "rgba(255,248,243,0.90)",
+    borderColor: "rgba(45,226,230,0.30)",
+    backgroundColor: "rgba(17,12,43,0.90)",
     padding: 17,
     gap: 12,
   },
   sectionTitle: {
-    color: "#B52247",
+    color: "#2DE2E6",
     fontSize: 9,
     fontWeight: "900",
     letterSpacing: 1.2,
@@ -320,14 +322,14 @@ const styles = StyleSheet.create({
     gap: 13,
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: "rgba(132,119,120,0.24)",
+    borderTopColor: "rgba(45,226,230,0.16)",
   },
-  number: { color: "#B52247", fontSize: 11, fontWeight: "900" },
+  number: { color: "#2DE2E6", fontSize: 11, fontWeight: "900" },
   facilityCopy: { flex: 1, gap: 4 },
-  facilityTitle: { color: "#2A1E28", fontSize: 14, fontWeight: "800" },
-  facilityDetail: { color: "#72565E", fontSize: 11, lineHeight: 16 },
+  facilityTitle: { color: "#F8F4FF", fontSize: 14, fontWeight: "800" },
+  facilityDetail: { color: "#B8AED0", fontSize: 11, lineHeight: 16 },
   illustrationNote: {
-    color: "#80666D",
+    color: "#9E94B7",
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 0.6,
@@ -336,12 +338,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 23,
     borderWidth: 1,
-    borderColor: "rgba(181,34,71,0.20)",
-    backgroundColor: "rgba(255,248,243,0.92)",
+    borderColor: "rgba(124,58,237,0.32)",
+    backgroundColor: "rgba(17,12,43,0.92)",
     padding: 16,
     gap: 13,
   },
-  archiveIntro: { color: "#72565E", fontSize: 11, lineHeight: 17 },
+  archiveIntro: { color: "#B8AED0", fontSize: 11, lineHeight: 17 },
   metricRow: { flexDirection: "row", gap: 8 },
   metric: {
     flex: 1,
@@ -349,10 +351,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 16,
     padding: 10,
-    backgroundColor: "rgba(245,226,222,0.88)",
+    backgroundColor: "rgba(29,22,59,0.92)",
   },
-  metricValue: { color: "#2A1E28", fontSize: 18, fontWeight: "900" },
-  metricLabel: { color: "#85666D", fontSize: 8, lineHeight: 11 },
+  metricValue: { color: "#F8F4FF", fontSize: 18, fontWeight: "900" },
+  metricLabel: { color: "#A99CC9", fontSize: 8, lineHeight: 11 },
   actionRow: { flexDirection: "row", gap: 8 },
   archiveButton: {
     flex: 1,
@@ -361,25 +363,25 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "rgba(181,34,71,0.20)",
-    backgroundColor: "rgba(245,226,222,0.88)",
+    borderColor: "rgba(124,58,237,0.32)",
+    backgroundColor: "rgba(29,22,59,0.92)",
   },
   archiveButtonActive: {
-    backgroundColor: "rgba(163,38,59,0.10)",
-    borderColor: "#A3263B",
+    backgroundColor: "rgba(255,61,141,0.15)",
+    borderColor: "#FF3D8D",
   },
-  archiveButtonText: { color: "#5B424A", fontSize: 10, fontWeight: "800" },
-  archiveButtonTextActive: { color: "#B52247" },
+  archiveButtonText: { color: "#DDD4EE", fontSize: 10, fontWeight: "800" },
+  archiveButtonTextActive: { color: "#2DE2E6" },
   peopleButton: {
     borderRadius: 16,
     padding: 13,
-    backgroundColor: "rgba(255,239,231,0.94)",
+    backgroundColor: "rgba(24,18,50,0.94)",
     borderWidth: 1,
     borderColor: "rgba(132,119,120,0.25)",
     gap: 4,
   },
-  peopleButtonText: { color: "#B52247", fontSize: 11, fontWeight: "900" },
-  peopleButtonMeta: { color: "#85666D", fontSize: 9, lineHeight: 13 },
+  peopleButtonText: { color: "#2DE2E6", fontSize: 11, fontWeight: "900" },
+  peopleButtonMeta: { color: "#A99CC9", fontSize: 9, lineHeight: 13 },
   loadingBox: {
     minHeight: 70,
     flexDirection: "row",
@@ -387,7 +389,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 12,
   },
-  loadingText: { color: "#72565E", fontSize: 10 },
+  loadingText: { color: "#B8AED0", fontSize: 10 },
   previewSection: { gap: 8 },
   previewHeader: {
     flexDirection: "row",
@@ -395,18 +397,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  previewTitle: { color: "#2A1E28", fontSize: 12, fontWeight: "900" },
-  previewCount: { color: "#85666D", fontSize: 8, fontWeight: "700" },
+  previewTitle: { color: "#F8F4FF", fontSize: 12, fontWeight: "900" },
+  previewCount: { color: "#A99CC9", fontSize: 8, fontWeight: "700" },
   previewCard: {
     borderRadius: 16,
     padding: 12,
     gap: 4,
-    backgroundColor: "rgba(255,248,243,0.92)",
+    backgroundColor: "rgba(17,12,43,0.92)",
     borderWidth: 1,
     borderColor: "rgba(132,119,120,0.25)",
   },
-  previewItemTitle: { color: "#2A1E28", fontSize: 12, fontWeight: "800" },
-  previewMeta: { color: "#B52247", fontSize: 8, fontWeight: "700" },
-  previewSummary: { color: "#72565E", fontSize: 10, lineHeight: 15 },
+  previewItemTitle: { color: "#F8F4FF", fontSize: 12, fontWeight: "800" },
+  previewMeta: { color: "#2DE2E6", fontSize: 8, fontWeight: "700" },
+  previewSummary: { color: "#B8AED0", fontSize: 10, lineHeight: 15 },
   pressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
 });

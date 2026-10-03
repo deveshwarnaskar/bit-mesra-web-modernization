@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.md,
@@ -205,16 +205,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   backButtonPressed: {
-    backgroundColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(124,58,237,0.30)",
   },
   backButtonText: {
     ...theme.typography.caption,
-    color: "#2C2225",
+    color: "#F8F4FF",
     fontWeight: "700",
   },
   card: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(21,16,47,0.92)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.xl,
     padding: theme.spacing.lg,
@@ -222,11 +222,11 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#A3263B",
+    color: "#FF3D8D",
   },
   title: {
     ...theme.typography.title,
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   dateLabel: {
     ...theme.typography.caption,
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     ...theme.typography.cardTitle,
     fontSize: 16,
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   summaryText: {
     ...theme.typography.body,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   fullSourceCopyText: {
     ...theme.typography.body,
-    color: "#51474B",
+    color: "#DDD4EE",
     lineHeight: 22,
   },
   metaItem: {
@@ -263,10 +263,10 @@ const styles = StyleSheet.create({
   docTitle: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   docOpenButton: {
-    backgroundColor: "#A3263B",
+    backgroundColor: "#FF3D8D",
     paddingVertical: theme.spacing.xs,
     paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radii.sm,
@@ -290,15 +290,15 @@ const styles = StyleSheet.create({
   },
   tagBadge: {
     ...theme.typography.caption,
-    color: "#A3263B",
-    backgroundColor: "rgba(163,38,59,0.10)",
+    color: "#FF3D8D",
+    backgroundColor: "rgba(255,61,141,0.14)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
     borderRadius: theme.radii.sm,
   },
   linkButton: {
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     paddingVertical: theme.spacing.sm,
@@ -308,15 +308,15 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xs,
   },
   linkButtonPressed: {
-    backgroundColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(124,58,237,0.30)",
   },
   linkText: {
     ...theme.typography.caption,
-    color: "#A3263B",
+    color: "#FF3D8D",
     fontWeight: "600",
   },
   provenanceBox: {
-    borderTopColor: "rgba(132,119,120,0.30)",
+    borderTopColor: "rgba(124,58,237,0.30)",
     borderTopWidth: 1,
     paddingTop: theme.spacing.md,
     marginTop: theme.spacing.xs,

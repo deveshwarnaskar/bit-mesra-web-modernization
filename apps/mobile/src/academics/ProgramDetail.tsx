@@ -143,14 +143,14 @@ const styles = StyleSheet.create({
   backButtonText: {
     ...theme.typography.body,
     fontWeight: "600",
-    color: "#A3263B",
+    color: "#FF3D8D",
   },
   pressed: {
     opacity: 0.85,
   },
   card: {
-    backgroundColor: "rgba(255,253,250,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    backgroundColor: "rgba(21,16,47,0.92)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.xl,
     padding: theme.spacing.lg,
@@ -163,10 +163,10 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...theme.typography.eyebrow,
-    color: "#A3263B",
+    color: "#FF3D8D",
   },
   degreeBadge: {
-    backgroundColor: "rgba(163,38,59,0.10)",
+    backgroundColor: "rgba(255,61,141,0.14)",
     borderRadius: theme.radii.sm,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -174,16 +174,16 @@ const styles = StyleSheet.create({
   degreeText: {
     ...theme.typography.caption,
     fontSize: 12,
-    color: "#A3263B",
+    color: "#FF3D8D",
     fontWeight: "700",
   },
   title: {
     ...theme.typography.subtitle,
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   summaryBox: {
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   summaryBody: {
     ...theme.typography.body,
-    color: "#51474B",
+    color: "#DDD4EE",
   },
   metaSection: {
     gap: theme.spacing.xs,
@@ -206,16 +206,16 @@ const styles = StyleSheet.create({
   sectionHeading: {
     ...theme.typography.cardTitle,
     fontSize: 15,
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   metaText: {
     ...theme.typography.body,
     fontSize: 14,
-    color: "#51474B",
+    color: "#DDD4EE",
   },
   metaLabel: {
     fontWeight: "600",
-    color: "#2C2225",
+    color: "#F8F4FF",
   },
   countGrid: {
     flexDirection: "row",
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   fullSourceCopyText: {
     ...theme.typography.body,
-    color: "#51474B",
+    color: "#DDD4EE",
     lineHeight: 22,
   },
   relatedSection: {
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     backgroundColor: "rgba(246,241,238,0.96)",
-    borderColor: "rgba(132,119,120,0.30)",
+    borderColor: "rgba(124,58,237,0.30)",
     borderWidth: 1,
     borderRadius: theme.radii.md,
     padding: theme.spacing.md,
@@ -247,16 +247,16 @@ const styles = StyleSheet.create({
   relatedItemText: {
     ...theme.typography.body,
     fontWeight: "500",
-    color: "#2C2225",
+    color: "#F8F4FF",
     flex: 1,
   },
   relatedItemArrow: {
     ...theme.typography.body,
     fontWeight: "700",
-    color: "#A3263B",
+    color: "#FF3D8D",
   },
   provenanceBox: {
-    borderTopColor: "rgba(132,119,120,0.30)",
+    borderTopColor: "rgba(124,58,237,0.30)",
     borderTopWidth: 1,
     paddingTop: theme.spacing.sm,
     marginTop: theme.spacing.xs,
