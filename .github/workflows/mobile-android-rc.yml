@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - mobile/MOB-012-android-release-candidate
+      - mobile/MOB-021-v22-apk-build
 
 permissions:
   contents: read
