@@ -1,0 +1,84 @@
+name: Vibrant V2.2 APK Fallback
+
+on:
+  push:
+    branches:
+      - mobile/MOB-021-v22-apk-fallback
+
+permissions:
+  contents: read
+
+jobs:
+  build-v22-fallback:
+    name: Build Vibrant V2.2 APK fallback
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: apps/mobile
+
+    steps:
+      - name: Checkout exact V2.2 + icon source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK 36
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager -perm -111 | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install frozen known-good V2.2 dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Android project
+        run: pnpm exec expo prebuild --platform android --clean --no-install
+
+      - name: Build arm64 release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd android
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+
+      - name: Verify and stage APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_apk="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$source_apk"
+          mkdir -p fallback-apk
+          apk="fallback-apk/bit-mesra-mobile-VIBRANT-V2.2-icon-fixed-arm64-v8a.apk"
+          cp "$source_apk" "$apk"
+          build_tools="${ANDROID_HOME}/build-tools/36.0.0"
+          "${build_tools}/apksigner" verify --verbose "$apk"
+          "${build_tools}/aapt" dump badging "$apk" > fallback-apk/aapt-badging.txt
+          grep -q "package: name='com.deveshwarnaskar.bitmesraprototype.v22'" fallback-apk/aapt-badging.txt
+          grep -q "versionCode='7'" fallback-apk/aapt-badging.txt
+          sha256sum "$apk" | tee fallback-apk/SHA256SUMS.txt
+          ls -lh fallback-apk
+
+      - name: Upload fallback APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bit-mesra-mobile-VIBRANT-V2.2-icon-fixed-fallback
+          path: apps/mobile/fallback-apk/
+          if-no-files-found: error
+          retention-days: 14
